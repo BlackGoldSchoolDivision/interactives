@@ -62,3 +62,12 @@ main{position:relative;padding:4px 0 58px}.browse{scroll-margin-top:20px}.search
 .screenshot-choices button{min-height:44px;padding:.25rem .6rem;background:transparent;border:0;border-radius:6px;color:#36545b;font:inherit;font-size:.8125rem;font-weight:750;cursor:pointer}
 .screenshot-choices button[aria-pressed=true]{background:#e7f3ef;color:#154e43}
 .screenshot-choices button:focus-visible{outline:2px solid #196961;outline-offset:1px}
+
+.card[data-id="typing-trail"] .credit {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
