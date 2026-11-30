@@ -2667,7 +2667,7 @@
     "typing-trail": {
       "kind": "html",
       "title": "Typing Trail",
-      "credit": "",
+      "credit": "Darren Maltais adapted Typing Trail from the original app by Dirk Meyer, Program Specialist, Rocky View Schools.",
       "category": "Reading & writing",
       "versions": [
         {
@@ -11335,7 +11335,7 @@
     "BlackGoldSchoolDivision/interactives/typing-trail": [
       {
         "path": "typing-trail/index.html",
-        "bytes": 952881
+        "bytes": 953551
       }
     ]
   },

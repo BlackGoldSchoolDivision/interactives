@@ -12,6 +12,7 @@
 .preview-bar button{cursor:pointer}.preview-bar button[aria-pressed="true"]{background:#1f5546;color:#fff;border-color:#1f5546;font-weight:650}
 .preview-bar label{display:flex;align-items:center;gap:6px;font-size:13px}.preview-bar .spacer{flex:1}.preview-note{margin:0;font-size:12px;color:#496559;line-height:1.4}
 #app{display:block;border:0;width:100%;flex:1;min-height:0;background:#f3f7ff}body{height:100dvh;display:flex;flex-direction:column}header{flex:none}
+.preview-credit{flex:none;padding:4px 12px;border-top:1px solid #c8d5c8;background:#e9ede4;color:#324d43;font-size:.75rem;line-height:1.4;text-align:center}
 #status{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:90%;padding:12px 18px;background:#17213e;color:white;border-radius:10px;z-index:100;box-shadow:0 5px 22px #0003;font-size:14px}
 dialog{width:min(980px,94vw);max-height:88dvh;border:1px solid #b9c8e7;border-radius:14px;padding:24px;color:#17213e;background:#fff}dialog::backdrop{background:#10193099}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-head h2{margin:0}.dialog-head button{font:inherit;padding:8px 14px;cursor:pointer}dialog p{color:#4b5878}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px;text-align:left;border-bottom:1px solid #dce3ef}.table-wrap{overflow:auto}button:focus-visible,select:focus-visible{outline:3px solid #c9a7ff;outline-offset:3px}
 @media(max-width:900px){.preview-note{display:none}}
@@ -31,6 +32,10 @@ dialog{width:min(980px,94vw);max-height:88dvh;border:1px solid #b9c8e7;border-ra
   </div>
 </header>
 <iframe id="app" title="Typing Trail app preview" allow="autoplay; clipboard-write"></iframe>
+<footer class="preview-credit">
+  <span id="credit-en" lang="en">Darren Maltais adapted Typing Trail from the original app by <strong>Dirk Meyer</strong>, Program Specialist, Rocky View Schools.</span>
+  <span id="credit-fr" lang="fr" hidden>Darren Maltais a adapté Typing Trail à partir de l’application originale de <strong>Dirk Meyer</strong>, <span lang="en">Program Specialist, Rocky View Schools</span>.</span>
+</footer>
 <div id="status" role="status" hidden></div>
 <dialog id="sheet"><div class="dialog-head"><h2>Preview class records</h2><button id="closeSheet">Close</button></div><p>These sample records are stored in this browser. In the deployed app, records live in a Google Sheet.</p><div class="table-wrap"><table><thead><tr><th>Student</th><th>Lesson</th><th>Stars</th><th>Accuracy</th><th>WPM</th><th>Time</th></tr></thead><tbody id="sheetRows"></tbody></table></div></dialog>
 <script>
@@ -151,6 +156,8 @@ function render(){
   syncControls();const isTeacher=context.role==='teacher';
   if(isTeacher){try{localStorage.setItem('tt-class',context.classId)}catch(e){}}
   const language=isTeacher?context.lang:currentClass().lang;
+  $('credit-en').hidden=language==='fr';
+  $('credit-fr').hidden=language!=='fr';
   const key=(isTeacher?'Teacher':'Student')+(language==='fr'?'_fr':'');
   const teacherUrl='preview:teacher?lang='+context.lang;
   let html=PAGES[key].replaceAll('<?= classId ?>',context.classId).replaceAll('<?= teacherUrl ?>',teacherUrl).replaceAll('<?= lang ?>',language);
