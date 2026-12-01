@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polygon Scaling & Dilation Explorer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', ' system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Smooth range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+      cursor: pointer;
+    }
+
+    /* Subtle floating animation for front card artwork */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes pulseRay {
+      0%, 100% { stroke-dashoffset: 0; }
+      50% { stroke-dashoffset: 16; }
+    }
+    .animated-ray {
+      animation: pulseRay 4s linear infinite;
+    }
+
+    /* Print styles for clean student lab report export */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: VISUALLY APPEALING FRONT-FACING LAUNCH CARD       -->
+  <!-- ========================================================= -->
+  <section id="welcomeScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10 relative overflow-hidden no-print">
+    <!-- Decorative Ambient Background Blobs -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-200/50 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/2 -right-24 w-96 h-96 bg-amber-200/40 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 left-1/3 w-80 h-80 bg-teal-200/40 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Main Front Card -->
+    <div class="relative z-10 w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      
+      <!-- Left Visual Showcase Panel -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-900 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <!-- Subtle coordinate grid pattern overlay -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none"
+             style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 28px 28px;">
+        </div>
+
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold tracking-wide uppercase text-indigo-200 mb-5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Interactive Geometry Lab
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
+            Polygon Scaling &amp; Dilation Studio
+          </h1>
+          <p class="text-indigo-200 text-sm sm:text-base leading-relaxed">
+            Plot custom polygons, transform them with dynamic scale factors, and uncover how coordinates, side lengths, and orientation respond.
+          </p>
+        </div>
+
+        <!-- Animated Geometric Dilation Preview Graphic -->
+        <div class="relative z-10 my-8 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 animate-float">
+          <svg viewBox="0 0 280 185" class="w-full h-auto overflow-visible">
+            <!-- Origin Point -->
+            <circle cx="24" cy="160" r="5" fill="#fbbf24" />
+            <text x="12" y="177" fill="#fde68a" font-size="10" font-weight="700">O(0,0)</text>
+
+            <!-- Dilation Rays -->
+            <line x1="24" y1="160" x2="244" y2="28" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="5 5" class="animated-ray" />
+            <line x1="24" y1="160" x2="254" y2="128" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="5 5" class="animated-ray" />
+            <line x1="24" y1="160" x2="152" y2="144" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="5 5" class="animated-ray" />
+
+            <!-- Pre-Image Polygon (Blue) -->
+            <polygon points="100,114 138,144 88,151" fill="rgba(56, 189, 248, 0.28)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="100" cy="114" r="4" fill="#38bdf8" />
+            <circle cx="138" cy="144" r="4" fill="#38bdf8" />
+            <circle cx="88" cy="151" r="4" fill="#38bdf8" />
+            <text x="86" y="106" fill="#bae6fd" font-size="10" font-weight="700">A</text>
+
+            <!-- Scaled Image Polygon k=2 (Emerald/Amber) -->
+            <polygon points="212,47 254,128 152,144" fill="rgba(52, 211, 153, 0.25)" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="212" cy="47" r="4.5" fill="#34d399" />
+            <circle cx="254" cy="128" r="4.5" fill="#34d399" />
+            <circle cx="152" cy="144" r="4.5" fill="#34d399" />
+            <text x="206" y="36" fill="#a7f3d0" font-size="11" font-weight="800">A' (k = 2)</text>
+          </svg>
+          <div class="flex items-center justify-between text-xs text-indigo-200 pt-2 border-t border-white/10">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Pre-Image</span>
+            <span class="font-mono text-emerald-300">(x, y) &rarr; (kx, ky)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Scaled Image</span>
+          </div>
+        </div>
+
+        <!-- 4 Sequenced Milestones Preview -->
+        <div class="relative z-10">
+          <p class="text-xs uppercase tracking-wider text-indigo-300 font-semibold mb-2.5">4 Guided Investigation Missions</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/10 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-lg bg-emerald-400/20 text-emerald-300 font-bold flex items-center justify-center">1</span>
+              <span>Enlargement (k &gt; 1)</span>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/10 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-lg bg-amber-400/20 text-amber-300 font-bold flex items-center justify-center">2</span>
+              <span>Reduction (0 &lt; k &lt; 1)</span>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/10 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-lg bg-sky-400/20 text-sky-300 font-bold flex items-center justify-center">3</span>
+              <span>Congruence (k = 1)</span>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/10 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-lg bg-rose-400/20 text-rose-300 font-bold flex items-center justify-center">4</span>
+              <span>Negative Scale (k &lt; 0)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Setup & Launch Panel -->
+      <div class="lg:col-span-7 p-8 sm:p-10 lg:p-12 flex flex-col justify-between bg-white">
+        <div>
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900">Set Up Your Investigation</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Customize your workspace before entering the lab—no login needed.</p>
+            </div>
+            <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+              Zero-Login Activity
+            </span>
+          </div>
+
+          <!-- Student Name Input -->
+          <div class="mb-6">
+            <label for="studentNameInput" class="block text-sm font-semibold text-slate-700 mb-2">
+              Mathematician's Name <span class="text-slate-400 font-normal">(optional, shown on printable report)</span>
+            </label>
+            <input
+              id="studentNameInput"
+              type="text"
+              placeholder="e.g., Jordan Rivera"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition text-slate-800"
+            />
+          </div>
+
+          <!-- Coordinate Grid Mode Selector -->
+          <div class="mb-6">
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Choose Coordinate Plane Mode</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                id="modeAllQuadBtn"
+                onclick="selectLaunchGridMode('all')"
+                class="text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/60 transition flex items-start gap-3"
+              >
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 font-bold text-sm mt-0.5">
+                  4Q
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">All Four Quadrants</div>
+                  <div class="text-xs text-slate-600 mt-0.5 leading-relaxed">Includes negative coordinates &amp; negative scale factors (k &lt; 0).</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                id="modeQuad1Btn"
+                onclick="selectLaunchGridMode('quad1')"
+                class="text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white transition flex items-start gap-3"
+              >
+                <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 font-bold text-sm mt-0.5">
+                  Q1
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Quadrant I Focus</div>
+                  <div class="text-xs text-slate-600 mt-0.5 leading-relaxed">Positive coordinates (0 to 16) ideal for introducing positive scale factors.</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Starting Polygon Selector -->
+          <div class="mb-8">
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Starting Polygon</label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" onclick="selectLaunchPreset('triangle')" id="presetBtn-triangle"
+                class="preset-launch-btn py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-indigo-900 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                <span>&#9651;</span> Right Triangle
+              </button>
+              <button type="button" onclick="selectLaunchPreset('quad')" id="presetBtn-quad"
+                class="preset-launch-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                <span>&#9645;</span> Trapezoid
+              </button>
+              <button type="button" onclick="selectLaunchPreset('blank')" id="presetBtn-blank"
+                class="preset-launch-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                <span>&#9998;</span> Plot My Own
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- How it works + Launch CTA -->
+        <div class="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <div class="flex -space-x-1.5">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 font-bold flex items-center justify-center ring-2 ring-white">1</span>
+              <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center ring-2 ring-white">2</span>
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center ring-2 ring-white">3</span>
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center ring-2 ring-white">4</span>
+            </div>
+            <span><strong>Plot</strong> &rarr; <strong>Label (x,y)</strong> &rarr; <strong>Scale &amp; Label (x',y')</strong> &rarr; <strong>Describe</strong></span>
+          </div>
+
+          <button
+            type="button"
+            onclick="launchWorkspace()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2"
+          >
+            <span>Start Exploration</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: MAIN INTERACTIVE WORKSPACE                        -->
+  <!-- ========================================================= -->
+  <main id="workspaceScreen" class="hidden min-h-screen pb-14 no-print">
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="returnToWelcome()"
+            title="Return to Setup Card"
+            class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Polygon Scaling &amp; Dilation Studio</h1>
+              <span id="studentBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100"></span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Click grid points to plot or drag vertices, adjust scale factor <em>k</em>, and record what changes.</p>
+          </div>
+        </div>
+
+        <!-- Progress & Export Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden md:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700">
+            <span>Missions Completed:</span>
+            <span id="missionProgressBadge" class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-bold">0 / 4</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="copyReportToClipboard()"
+            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy Log</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Responsive Grid -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- ===================================================== -->
+      <!-- LEFT COLUMN: INTERACTIVE COORDINATE PLANE & STATS     -->
+      <!-- ===================================================== -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        
+        <!-- Graph Card -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Canvas Toolbar -->
+          <div class="p-3.5 sm:px-5 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <!-- Plotting Controls -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                id="plotModeBtn"
+                onclick="togglePlotMode()"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-sky-600 text-white shadow-sm"
+              >
+                <span>+ Add / Drag Vertices</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="undoLastVertex()"
+                title="Remove Last Vertex"
+                class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
+              >
+                Undo Point
+              </button>
+
+              <button
+                type="button"
+                onclick="clearPolygon()"
+                class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 text-xs font-semibold transition"
+              >
+                Clear Shape
+              </button>
+
+              <!-- Quick Shape Dropdown -->
+              <select
+                id="quickPresetSelect"
+                onchange="loadPresetShape(this.value)"
+                aria-label="Load preset shape"
+                class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold outline-none focus:border-indigo-500"
+              >
+                <option value="" disabled>Starter Shapes...</option>
+                <option value="triangle" selected>Right Triangle</option>
+                <option value="quad">Trapezoid</option>
+                <option value="lshape">L-Polygon (6 pts)</option>
+                <option value="square">Square</option>
+              </select>
+            </div>
+
+            <!-- View Toggles -->
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="raysToggleBtn"
+                onclick="toggleRays()"
+                class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold transition"
+              >
+                Rays: ON
+              </button>
+
+              <button
+                type="button"
+                id="gridModeToggleBtn"
+                onclick="switchGridModeInApp()"
+                class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
+              >
+                4 Quadrants
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Coordinate Grid Container -->
+          <div class="relative bg-white p-2 sm:p-4 flex justify-center items-center select-none">
+            <svg
+              id="coordSvg"
+              viewBox="0 0 560 560"
+              class="w-full max-w-[540px] h-auto aspect-square rounded-2xl border border-slate-200 bg-white touch-none cursor-crosshair"
+            ></svg>
+
+            <!-- Floating Legend Overlay -->
+            <div class="absolute top-5 left-5 bg-white/95 backdrop-blur-sm border border-slate-200/90 rounded-xl px-3 py-2 shadow-sm pointer-events-none text-[11px] sm:text-xs flex flex-col gap-1">
+              <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <span class="w-3 h-3 rounded-sm bg-sky-500/30 border-2 border-sky-600 inline-block"></span>
+                <span>Pre-Image (Original)</span>
+              </div>
+              <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <span class="w-3 h-3 rounded-sm bg-emerald-500/30 border-2 border-emerald-600 inline-block"></span>
+                <span>Scaled Image (k = <span id="legendKVal">2</span>)</span>
+              </div>
+              <div class="flex items-center gap-2 font-semibold text-slate-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block ml-0.5"></span>
+                <span>Center P(<span id="legendCenterVal">0, 0</span>)</span>
+              </div>
+            </div>
+
+            <!-- Helper Banner when fewer than 3 vertices -->
+            <div id="needVerticesBanner" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-2xl shadow-lg pointer-events-none text-center">
+              Click at least <strong>3 grid intersections</strong> to form a polygon!
+            </div>
+          </div>
+
+          <!-- Footer Tip inside Graph Card -->
+          <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span><strong>Tip:</strong> Verified <em>(x, y)</em> labels appear right on the graph! Drag blue vertices to reshape.</span>
+            <button type="button" onclick="resetCenterToOrigin()" class="text-amber-700 hover:text-amber-800 font-semibold underline">
+              Drag amber point P to move center (Reset P to 0,0)
+            </button>
+          </div>
+        </div>
+
+        <!-- Student Coordinate Labeling & Measure Card -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base font-bold text-slate-900">Label Polygon Coordinates (Before &amp; After Scaling)</h2>
+                <span id="coordRulePill" class="hidden font-mono text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">
+                  (x, y) &rarr; (2x, 2y)
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Type the <strong>Pre-Image (x, y)</strong> coordinates first, then label the <strong>Scaled Image (x', y')</strong> coordinates after each scale change. Fractions like <span class="font-mono">1/2</span> or decimals like <span class="font-mono">0.5</span> both work!
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="toggleCoordinateHint()"
+                id="coordHintBtn"
+                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition"
+              >
+                Rule Hint
+              </button>
+              <button
+                type="button"
+                onclick="checkStudentCoordinates()"
+                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Check Labels</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Status Strips for Before & After Labeling -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+            <div id="preLabelStatusCard" class="px-3.5 py-2.5 rounded-2xl border border-sky-200 bg-sky-50/60 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+                <span class="text-xs font-bold text-sky-950">Step A: Original Pre-Image (x, y)</span>
+              </div>
+              <span id="preLabelCountBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white text-sky-700 border border-sky-200">0 / 3 Labeled</span>
+            </div>
+
+            <div id="imgLabelStatusCard" class="px-3.5 py-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/60 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                <span class="text-xs font-bold text-emerald-950">Step B: Scaled Image (x', y') at k = <span id="stepBKVal">2</span></span>
+              </div>
+              <span id="imgLabelCountBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white text-emerald-700 border border-emerald-200">0 / 3 Labeled</span>
+            </div>
+          </div>
+
+          <!-- Interactive Coordinate Labeling Table -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 mb-4">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold">Vertex</th>
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold text-sky-700">Before: Pre-Image (x, y)</th>
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold text-emerald-700">After: Scaled Image (x', y')</th>
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold">Distance from P</th>
+                </tr>
+              </thead>
+              <tbody id="coordTableBody" class="divide-y divide-slate-100 font-mono text-xs">
+                <!-- Populated dynamically with student coordinate inputs -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Quantitative Summary Pills -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-100">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-700">Pre-Image Area</div>
+              <div id="statPreArea" class="text-lg font-extrabold text-slate-900 mt-0.5">4.5 sq u</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Scaled Image Area</div>
+              <div id="statImgArea" class="text-lg font-extrabold text-slate-900 mt-0.5">18 sq u</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">Perimeter Multiplier</div>
+              <div id="statPerimRatio" class="text-lg font-extrabold text-slate-900 mt-0.5">&times; 2</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-violet-50/70 border border-violet-100">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Area Multiplier (k&sup2;)</div>
+              <div id="statAreaRatio" class="text-lg font-extrabold text-slate-900 mt-0.5">&times; 4</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================== -->
+      <!-- RIGHT COLUMN: SCALE CONTROLS, SEQUENCED PROMPTS & LOG -->
+      <!-- ===================================================== -->
+      <div class="lg:col-span-5 flex flex-col gap-5">
+
+        <!-- Scale Factor Control Card -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Scale Factor Control (<em>k</em>)</h2>
+              <p class="text-xs text-slate-500">Slide or pick a milestone value to transform your polygon.</p>
+            </div>
+            <!-- Transformation Classification Badge -->
+            <span id="scaleTypeBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              Enlargement (k &gt; 1)
+            </span>
+          </div>
+
+          <!-- Big Scale Factor Readout & Numeric Input -->
+          <div class="flex items-center justify-between gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 mb-4">
+            <div class="flex items-baseline gap-2">
+              <span class="text-sm font-bold text-slate-500">Scale Factor</span>
+              <span class="text-2xl font-extrabold text-indigo-600 font-mono">k =</span>
+            </div>
+            <input
+              id="scaleNumberInput"
+              type="number"
+              step="0.25"
+              min="-3"
+              max="4"
+              value="2"
+              onchange="handleScaleInput(this.value)"
+              aria-label="Scale factor numeric input"
+              class="w-28 text-center font-mono text-xl font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl py-1.5 px-2 focus:border-indigo-600 outline-none"
+            />
+          </div>
+
+          <!-- Slider -->
+          <div class="mb-4 px-1">
+            <input
+              id="scaleSlider"
+              type="range"
+              min="-3"
+              max="4"
+              step="0.25"
+              value="2"
+              oninput="handleScaleSlider(this.value)"
+              aria-label="Scale factor slider"
+              class="w-full"
+            />
+            <div id="sliderTicks" class="flex justify-between text-[11px] font-mono text-slate-400 mt-1.5">
+              <span>-3</span>
+              <span>-1</span>
+              <span>0</span>
+              <span>1</span>
+              <span>2</span>
+              <span>4</span>
+            </div>
+          </div>
+
+          <!-- Quick Preset Scale Buttons -->
+          <div>
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Quick Test Values</span>
+            <div id="quickScaleBtns" class="flex flex-wrap gap-1.5">
+              <!-- Populated dynamically based on Quadrant mode -->
+            </div>
+          </div>
+        </div>
+
+        <!-- =================================================== -->
+        <!-- SEQUENCED PEDAGOGICAL PROMPTS CARD                  -->
+        <!-- =================================================== -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-5 sm:px-6 border-b border-slate-100 bg-gradient-to-r from-indigo-50/80 via-white to-violet-50/70">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Guided Sense-Making Sequence</span>
+              <span id="currentChangePill" class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+                Last logged k: 1 &rarr; Now k: 2
+              </span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900">Investigate &amp; Describe What Changed</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Select each milestone below, test a matching scale factor on your polygon, and explain what happens.</p>
+
+            <!-- 4 Sequenced Milestone Tabs + Free Log Tab -->
+            <div class="grid grid-cols-5 gap-1.5 mt-4" role="tablist">
+              <button type="button" onclick="selectMission(0)" id="missionTab-0"
+                class="mission-tab py-2 px-1 rounded-xl text-xs font-bold border transition flex flex-col items-center justify-center gap-0.5">
+                <span>1. k &gt; 1</span>
+                <span class="text-[10px] font-medium opacity-80">Enlarge</span>
+              </button>
+              <button type="button" onclick="selectMission(1)" id="missionTab-1"
+                class="mission-tab py-2 px-1 rounded-xl text-xs font-bold border transition flex flex-col items-center justify-center gap-0.5">
+                <span>2. 0&lt;k&lt;1</span>
+                <span class="text-[10px] font-medium opacity-80">Reduce</span>
+              </button>
+              <button type="button" onclick="selectMission(2)" id="missionTab-2"
+                class="mission-tab py-2 px-1 rounded-xl text-xs font-bold border transition flex flex-col items-center justify-center gap-0.5">
+                <span>3. k = 1</span>
+                <span class="text-[10px] font-medium opacity-80">Same</span>
+              </button>
+              <button type="button" onclick="selectMission(3)" id="missionTab-3"
+                class="mission-tab py-2 px-1 rounded-xl text-xs font-bold border transition flex flex-col items-center justify-center gap-0.5">
+                <span>4. k &lt; 0</span>
+                <span class="text-[10px] font-medium opacity-80">Negative</span>
+              </button>
+              <button type="button" onclick="selectMission(4)" id="missionTab-4"
+                class="mission-tab py-2 px-1 rounded-xl text-xs font-bold border transition flex flex-col items-center justify-center gap-0.5">
+                <span>+ Any k</span>
+                <span class="text-[10px] font-medium opacity-80">Free Log</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Prompt Body -->
+          <div class="p-5 sm:p-6">
+            <!-- Prompt Callout Box -->
+            <div id="missionPromptCard" class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 mb-4">
+              <div class="flex items-start justify-between gap-2">
+                <h3 id="missionTitle" class="text-sm font-extrabold text-indigo-950">Mission 1: Enlargement (k &gt; 1)</h3>
+                <button
+                  type="button"
+                  id="missionTryBtn"
+                  onclick="applySuggestedMissionScale()"
+                  class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition"
+                >
+                  Try k = 2
+                </button>
+              </div>
+              <p id="missionQuestion" class="text-xs sm:text-sm text-indigo-900/90 mt-1.5 leading-relaxed">
+                How do the side lengths and distances from the center compare to the original polygon?
+              </p>
+              <!-- Gentle nudge if current k doesn't match the selected mission -->
+              <div id="missionMismatchNotice" class="hidden mt-2.5 p-2 rounded-xl bg-amber-100/80 border border-amber-200 text-amber-900 text-xs font-medium flex items-center justify-between gap-2">
+                <span id="missionMismatchText">Adjust k so that k &gt; 1 to match this mission!</span>
+                <button type="button" onclick="applySuggestedMissionScale()" class="underline font-bold shrink-0">Set automatically</button>
+              </div>
+            </div>
+
+            <!-- Vocabulary / Sentence Starters Chips -->
+            <div class="mb-3">
+              <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Click a math phrase to insert:</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="insertVocab('side lengths multiplied by ')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">+ side lengths</button>
+                <button type="button" onclick="insertVocab('distance from the center ')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">+ distance from center</button>
+                <button type="button" onclick="insertVocab('coordinates (x, y) became ')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">+ coordinates</button>
+                <button type="button" onclick="insertVocab('orientation rotated 180° ')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">+ orientation</button>
+                <button type="button" onclick="insertVocab('area changed by a factor of k² = ')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">+ area (k&sup2;)</button>
+              </div>
+            </div>
+
+            <!-- Student Observation Textarea -->
+            <label for="reflectionInput" class="sr-only">Describe what happened to the scaled image</label>
+            <textarea
+              id="reflectionInput"
+              rows="4"
+              placeholder="Describe what happened to the polygon's size, distance from the center, coordinates, and orientation..."
+              class="w-full p-3.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm text-slate-800 leading-relaxed transition resize-y"
+            ></textarea>
+
+            <!-- Coordinate Labeling Readiness Bar -->
+            <div id="logCoordChecklist" class="mt-3 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="logCoordChecklistText" class="text-slate-600 font-medium">
+                Label your <strong>(x, y)</strong> and <strong>(x', y')</strong> coordinates on the left so they save with your log!
+              </span>
+              <button type="button" onclick="checkStudentCoordinates()" class="text-indigo-600 hover:text-indigo-800 font-bold underline">
+                Check Coordinates
+              </button>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between gap-3">
+              <span class="text-xs text-slate-400">Saves graph, labeled coordinates + scale factor <em>k</em></span>
+              <button
+                type="button"
+                onclick="recordObservation()"
+                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-600/20 transition flex items-center gap-1.5"
+              >
+                <span>Save to Change Log</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================================================== -->
+        <!-- RUNNING STUDENT CHANGE LOG                          -->
+        <!-- =================================================== -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Your Scaling Change Log</h2>
+              <p class="text-xs text-slate-500">Every recorded scale change &amp; explanation appears here.</p>
+            </div>
+            <span id="logCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+              0 Entries
+            </span>
+          </div>
+
+          <div id="changeLogList" class="flex flex-col gap-3">
+            <!-- Empty state rendered initially -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- PRINT-ONLY FORMATTED LAB REPORT                           -->
+  <!-- ========================================================= -->
+  <section id="printReportSection" class="hidden print-only p-8 max-w-4xl mx-auto">
+    <div class="border-b-2 border-slate-800 pb-4 mb-6 flex justify-between items-end">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Polygon Scaling &amp; Dilation Lab Report</h1>
+        <p id="printStudentLine" class="text-sm text-slate-600 mt-1">Mathematician: Student</p>
+      </div>
+      <div id="printDateLine" class="text-xs text-slate-500"></div>
+    </div>
+
+    <div class="mb-6">
+      <h2 class="text-base font-bold text-slate-800 mb-2">Current Polygon &amp; Coordinate Snapshot</h2>
+      <div id="printCurrentSummary" class="text-xs text-slate-700 mb-3"></div>
+      <div id="printSvgSnapshot" class="w-64 h-64 border border-slate-300 rounded-xl overflow-hidden mb-4"></div>
+    </div>
+
+    <div>
+      <h2 class="text-base font-bold text-slate-800 mb-3">Recorded Scale Changes &amp; Written Reflections</h2>
+      <div id="printLogContainer" class="flex flex-col gap-4"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT                                    -->
+  <!-- ========================================================= -->
+  <script>
+    // -----------------------------------------------------------
+    // 1. STATE & SEQUENCED PEDAGOGICAL PROMPTS CONFIGURATION
+    // -----------------------------------------------------------
+    const VERTEX_LABELS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    const MISSIONS = [
+      {
+        id: 0,
+        shortTitle: 'Enlargement (k > 1)',
+        title: 'Mission 1: Enlargement (k > 1)',
+        suggestedK: 2,
+        question: 'Test a scale factor greater than 1. How do the side lengths, coordinates, and distances from the center compare to the original polygon?',
+        placeholder: 'When I scaled the polygon by k = 2, the side lengths and distances from the center...',
+        checkMatch: (k) => k > 1,
+        mismatchHint: 'Move the slider so k > 1 (for example, k = 2 or k = 2.5) to observe an enlargement.'
+      },
+      {
+        id: 1,
+        shortTitle: 'Reduction (0 < k < 1)',
+        title: 'Mission 2: Reduction (0 < k < 1)',
+        suggestedK: 0.5,
+        question: 'Test a scale factor between 0 and 1. Why does multiplying by k make the image smaller and pull its vertices closer to the center?',
+        placeholder: 'When k is between 0 and 1 (like k = 0.5), multiplying each coordinate by a fraction...',
+        checkMatch: (k) => k > 0 && k < 1,
+        mismatchHint: 'Move the slider between 0 and 1 (for example, k = 0.5) to observe a reduction.'
+      },
+      {
+        id: 2,
+        shortTitle: 'Congruence (k = 1)',
+        title: 'Mission 3: Congruence (k = 1)',
+        suggestedK: 1,
+        question: 'Set the scale factor to k = 1. What happens to the scaled image compared to the pre-image, and why?',
+        placeholder: 'When k = 1, the scaled image overlaps the pre-image because...',
+        checkMatch: (k) => Math.abs(k - 1) < 0.001,
+        mismatchHint: 'Set k = 1 to observe what happens when the scale factor is 1.'
+      },
+      {
+        id: 3,
+        shortTitle: 'Negative Scale (k < 0)',
+        title: 'Mission 4: Negative Scale Factors (k < 0)',
+        suggestedK: -1,
+        question: 'Set a negative scale factor (like k = -1 or k = -2). What happens to the orientation and position of the polygon in addition to its size?',
+        placeholder: 'When k is negative, the image goes to the opposite side of the center and its orientation...',
+        checkMatch: (k) => k < 0,
+        mismatchHint: 'Choose a negative scale factor (like k = -1 or k = -2) on the 4-Quadrant grid!'
+      },
+      {
+        id: 4,
+        shortTitle: 'Custom Scale Exploration',
+        title: 'Free Exploration: Any Scale Change',
+        suggestedK: 1.5,
+        question: 'Test any new scale factor or move the center of dilation P. Describe how the image changed from your previous setting!',
+        placeholder: 'When I changed the scale factor (or moved the center P), I noticed...',
+        checkMatch: () => true,
+        mismatchHint: ''
+      }
+    ];
+
+    const state = {
+      studentName: '',
+      gridMode: 'all',        // 'all' (-10 to 10) or 'quad1' (0 to 16)
+      launchPreset: 'triangle',
+      vertices: [             // Pre-image vertices in math coordinates
+        { x: 2, y: 1 },
+        { x: 5, y: 1 },
+        { x: 2, y: 4 }
+      ],
+      center: { x: 0, y: 0 }, // Center of dilation P
+      k: 2,
+      lastLoggedK: 1,
+      showRays: true,
+      activeMission: 0,
+      completedMissions: { 0: false, 1: false, 2: false, 3: false },
+      draftNotes: { 0: '', 1: '', 2: '', 3: '', 4: '' },
+      showRuleHint: false,
+      // Student-entered coordinate labels for each vertex index:
+      // { preX: '', preY: '', preStatus: 'idle'|'correct'|'error', imgX: '', imgY: '', imgStatus: 'idle'|'correct'|'error' }
+      coordLabels: [],
+      logs: [],               // Saved reflection entries
+      dragging: null          // { type: 'vertex', index: idx } or { type: 'center' }
+    };
+
+    const SVG_SIZE = 560;
+    const SVG_PAD = 40;
+
+    // Synchronize state.coordLabels array length with state.vertices
+    function syncCoordLabelsArray() {
+      while (state.coordLabels.length < state.vertices.length) {
+        state.coordLabels.push({
+          preX: '', preY: '', preStatus: 'idle',
+          imgX: '', imgY: '', imgStatus: 'idle'
+        });
+      }
+      if (state.coordLabels.length > state.vertices.length) {
+        state.coordLabels.length = state.vertices.length;
+      }
+    }
+
+    // Reset all scaled image (x', y') labels when scale factor k or center P changes,
+    // while keeping any verified original pre-image (x, y) labels intact!
+    function resetScaledCoordLabels() {
+      syncCoordLabelsArray();
+      state.coordLabels.forEach(entry => {
+        entry.imgX = '';
+        entry.imgY = '';
+        entry.imgStatus = 'idle';
+      });
+    }
+
+    // Reset a single vertex's pre-image & scaled labels when that vertex is dragged
+    function resetVertexCoordLabel(idx) {
+      syncCoordLabelsArray();
+      if (state.coordLabels[idx]) {
+        state.coordLabels[idx] = {
+          preX: '', preY: '', preStatus: 'idle',
+          imgX: '', imgY: '', imgStatus: 'idle'
+        };
+      }
+    }
+
+    // Reset all labels when loading a brand-new shape
+    function resetAllCoordLabels() {
+      state.coordLabels = state.vertices.map(() => ({
+        preX: '', preY: '', preStatus: 'idle',
+        imgX: '', imgY: '', imgStatus: 'idle'
+      }));
+    }
+
+    // Parse student coordinate input (supports integers, decimals like -1.5, and fractions like 3/2 or -1/4)
+    function parseStudentCoord(rawStr) {
+      if (typeof rawStr !== 'string') return NaN;
+      const cleaned = rawStr.trim().replace(/\u2212/g, '-'); // handle unicode minus
+      if (!cleaned) return NaN;
+      if (cleaned.includes('/')) {
+        const parts = cleaned.split('/');
+        if (parts.length !== 2) return NaN;
+        const num = parseFloat(parts[0]);
+        const den = parseFloat(parts[1]);
+        if (isNaN(num) || isNaN(den) || den === 0) return NaN;
+        return num / den;
+      }
+      const val = Number(cleaned);
+      return isNaN(val) ? NaN : val;
+    }
+
+    // -----------------------------------------------------------
+    // 2. FRONT-FACING LAUNCH CARD HANDLERS
+    // -----------------------------------------------------------
+    function selectLaunchGridMode(mode) {
+      state.gridMode = mode;
+      const allBtn = document.getElementById('modeAllQuadBtn');
+      const q1Btn = document.getElementById('modeQuad1Btn');
+
+      if (mode === 'all') {
+        allBtn.className = 'text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/60 transition flex items-start gap-3';
+        allBtn.querySelector('div').className = 'w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 font-bold text-sm mt-0.5';
+        q1Btn.className = 'text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white transition flex items-start gap-3';
+        q1Btn.querySelector('div').className = 'w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 font-bold text-sm mt-0.5';
+      } else {
+        q1Btn.className = 'text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/60 transition flex items-start gap-3';
+        q1Btn.querySelector('div').className = 'w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 font-bold text-sm mt-0.5';
+        allBtn.className = 'text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white transition flex items-start gap-3';
+        allBtn.querySelector('div').className = 'w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 font-bold text-sm mt-0.5';
+      }
+    }
+
+    function selectLaunchPreset(preset) {
+      state.launchPreset = preset;
+      document.querySelectorAll('.preset-launch-btn').forEach(btn => {
+        btn.className = 'preset-launch-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5';
+      });
+      const activeBtn = document.getElementById(`presetBtn-${preset}`);
+      if (activeBtn) {
+        activeBtn.className = 'preset-launch-btn py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-indigo-900 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5';
+      }
+    }
+
+    function launchWorkspace() {
+      state.studentName = document.getElementById('studentNameInput').value.trim();
+      const badge = document.getElementById('studentBadge');
+      if (state.studentName) {
+        badge.textContent = state.studentName;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      // Apply preset shape if starting fresh
+      if (state.logs.length === 0) {
+        if (state.launchPreset === 'blank') {
+          state.vertices = [];
+          resetAllCoordLabels();
+        } else {
+          loadPresetShape(state.launchPreset, true);
+        }
+      }
+
+      // Configure slider bounds for chosen grid mode
+      syncGridModeControls();
+
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('workspaceScreen').classList.remove('hidden');
+
+      renderAll();
+    }
+
+    function returnToWelcome() {
+      document.getElementById('workspaceScreen').classList.add('hidden');
+      document.getElementById('welcomeScreen').classList.remove('hidden');
+    }
+
+    // -----------------------------------------------------------
+    // 3. COORDINATE MATH & SVG CONVERSIONS
+    // -----------------------------------------------------------
+    function getGridBounds() {
+      if (state.gridMode === 'quad1') {
+        return { min: 0, max: 16, step: 1 };
+      }
+      return { min: -10, max: 10, step: 1 };
+    }
+
+    function mathToSvg(x, y) {
+      const { min, max } = getGridBounds();
+      const span = max - min;
+      const plotSize = SVG_SIZE - SVG_PAD * 2;
+      const sx = SVG_PAD + ((x - min) / span) * plotSize;
+      const sy = SVG_SIZE - SVG_PAD - ((y - min) / span) * plotSize;
+      return { sx, sy };
+    }
+
+    function svgToMath(sx, sy) {
+      const { min, max } = getGridBounds();
+      const span = max - min;
+      const plotSize = SVG_SIZE - SVG_PAD * 2;
+      const rawX = min + ((sx - SVG_PAD) / plotSize) * span;
+      const rawY = min + ((SVG_SIZE - SVG_PAD - sy) / plotSize) * span;
+      const x = Math.max(min, Math.min(max, Math.round(rawX)));
+      const y = Math.max(min, Math.min(max, Math.round(rawY)));
+      return { x, y };
+    }
+
+    function getScaledVertices() {
+      const { x: cx, y: cy } = state.center;
+      const k = state.k;
+      return state.vertices.map(v => ({
+        x: roundClean(cx + k * (v.x - cx)),
+        y: roundClean(cy + k * (v.y - cy))
+      }));
+    }
+
+    function roundClean(num) {
+      return Math.round(num * 100) / 100;
+    }
+
+    // Shoelace formula for polygon area
+    function computePolygonArea(pts) {
+      if (pts.length < 3) return 0;
+      let sum = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const next = pts[(i + 1) % pts.length];
+        sum += pts[i].x * next.y - next.x * pts[i].y;
+      }
+      return Math.abs(sum) / 2;
+    }
+
+    function distanceBetween(p1, p2) {
+      return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    }
+
+    // -----------------------------------------------------------
+    // 4. INTERACTIVE SVG RENDERING & POINTER EVENTS
+    // -----------------------------------------------------------
+    function buildCoordinateSvgMarkup(includeHandles = true) {
+      const { min, max } = getGridBounds();
+      const scaledVertices = getScaledVertices();
+      let html = '';
+
+      // 1. Grid lines & axis labels
+      for (let i = min; i <= max; i++) {
+        const pVert = mathToSvg(i, min);
+        const pVertTop = mathToSvg(i, max);
+        const pHoriz = mathToSvg(min, i);
+        const pHorizRight = mathToSvg(max, i);
+
+        const isAxis = i === 0;
+        const isMajor = i % 2 === 0;
+        const strokeColor = isAxis ? '#334155' : (isMajor ? '#e2e8f0' : '#f1f5f9');
+        const strokeWidth = isAxis ? 2 : 1;
+
+        html += `<line x1="${pVert.sx}" y1="${pVertTop.sy}" x2="${pVert.sx}" y2="${pVert.sy}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
+        html += `<line x1="${pHoriz.sx}" y1="${pHoriz.sy}" x2="${pHorizRight.sx}" y2="${pHoriz.sy}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
+
+        // Numeric tick labels every 2 units
+        if (i % 2 === 0 && i !== 0) {
+          const originPos = mathToSvg(0, 0);
+          const labelY = state.gridMode === 'quad1' ? SVG_SIZE - 16 : originPos.sy + 16;
+          const labelX = state.gridMode === 'quad1' ? 18 : originPos.sx - 12;
+          html += `<text x="${pVert.sx}" y="${labelY}" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter, sans-serif">${i}</text>`;
+          html += `<text x="${labelX}" y="${pHoriz.sy + 3.5}" text-anchor="end" fill="#64748b" font-size="10" font-family="Inter, sans-serif">${i}</text>`;
+        }
+      }
+
+      // Axis arrows / titles
+      const xEnd = mathToSvg(max, 0);
+      const yEnd = mathToSvg(0, max);
+      html += `<text x="${xEnd.sx + 12}" y="${xEnd.sy + 4}" fill="#334155" font-size="12" font-weight="700">x</text>`;
+      html += `<text x="${yEnd.sx}" y="${yEnd.sy - 10}" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">y</text>`;
+
+      // 2. Dilation Rays from Center P through Pre-Image & Scaled Vertices
+      const cSvg = mathToSvg(state.center.x, state.center.y);
+      if (state.showRays && state.vertices.length > 0) {
+        state.vertices.forEach((v, idx) => {
+          const sv = scaledVertices[idx];
+          // Extend ray slightly past the farther point
+          const farPoint = Math.abs(state.k) >= 1 ? sv : v;
+          const fSvg = mathToSvg(farPoint.x, farPoint.y);
+          const vSvg = mathToSvg(v.x, v.y);
+          const sSvg = mathToSvg(sv.x, sv.y);
+
+          // If negative k, draw ray in both directions from center
+          if (state.k < 0) {
+            html += `<line x1="${vSvg.sx}" y1="${vSvg.sy}" x2="${sSvg.sx}" y2="${sSvg.sy}" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.85" />`;
+          } else {
+            html += `<line x1="${cSvg.sx}" y1="${cSvg.sy}" x2="${fSvg.sx}" y2="${fSvg.sy}" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.85" />`;
+          }
+        });
+      }
+
+      // 3. Pre-Image Polygon (Sky Blue)
+      if (state.vertices.length >= 2) {
+        const ptsStr = state.vertices.map(v => {
+          const p = mathToSvg(v.x, v.y);
+          return `${p.sx},${p.sy}`;
+        }).join(' ');
+
+        if (state.vertices.length >= 3) {
+          html += `<polygon points="${ptsStr}" fill="rgba(14, 165, 233, 0.18)" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round" />`;
+        } else {
+          html += `<polyline points="${ptsStr}" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="4 3" />`;
+        }
+      }
+
+      // 4. Scaled Image Polygon (Emerald Green, or Rose-tinted when k < 0)
+      const imgStroke = state.k < 0 ? '#e11d48' : '#059669';
+      const imgFill = state.k < 0 ? 'rgba(244, 63, 94, 0.18)' : 'rgba(16, 185, 129, 0.20)';
+
+      if (scaledVertices.length >= 2) {
+        const scaledPtsStr = scaledVertices.map(sv => {
+          const p = mathToSvg(sv.x, sv.y);
+          return `${p.sx},${p.sy}`;
+        }).join(' ');
+
+        if (scaledVertices.length >= 3) {
+          html += `<polygon points="${scaledPtsStr}" fill="${imgFill}" stroke="${imgStroke}" stroke-width="2.5" stroke-linejoin="round" />`;
+        } else {
+          html += `<polyline points="${scaledPtsStr}" fill="none" stroke="${imgStroke}" stroke-width="2.5" stroke-dasharray="4 3" />`;
+        }
+      }
+
+      if (scaledVertices.length >= 1) {
+        // Scaled Vertex Dots & Prime Labels A', B', C' (with student-verified coordinates!)
+        syncCoordLabelsArray();
+        scaledVertices.forEach((sv, idx) => {
+          const p = mathToSvg(sv.x, sv.y);
+          const lblState = state.coordLabels[idx];
+          const isImgVerified = lblState && lblState.imgStatus === 'correct';
+          const label = isImgVerified
+            ? `${VERTEX_LABELS[idx % 26]}'(${sv.x}, ${sv.y})`
+            : `${VERTEX_LABELS[idx % 26]}'`;
+          html += `<circle cx="${p.sx}" cy="${p.sy}" r="5" fill="${imgStroke}" stroke="#ffffff" stroke-width="1.5" />`;
+          html += `<text x="${p.sx + 8}" y="${p.sy - 8}" fill="${imgStroke}" font-size="11.5" font-weight="800">${label}</text>`;
+        });
+      }
+
+      // 5. Pre-Image Draggable Vertices (A, B, C... with student-verified coordinates!)
+      syncCoordLabelsArray();
+      state.vertices.forEach((v, idx) => {
+        const p = mathToSvg(v.x, v.y);
+        const lblState = state.coordLabels[idx];
+        const isPreVerified = lblState && lblState.preStatus === 'correct';
+        const label = isPreVerified
+          ? `${VERTEX_LABELS[idx % 26]}(${v.x}, ${v.y})`
+          : VERTEX_LABELS[idx % 26];
+        const radius = includeHandles ? 7 : 5;
+        html += `
+          <g class="cursor-grab" data-handle="vertex" data-index="${idx}">
+            <circle cx="${p.sx}" cy="${p.sy}" r="${radius + 5}" fill="transparent" />
+            <circle cx="${p.sx}" cy="${p.sy}" r="${radius}" fill="#0284c7" stroke="#ffffff" stroke-width="2" />
+            <text x="${p.sx - 10}" y="${p.sy - 10}" fill="#0369a1" font-size="11.5" font-weight="800">${label}</text>
+          </g>
+        `;
+      });
+
+      // 6. Center of Dilation P (Draggable Amber Point)
+      const cRadius = includeHandles ? 7.5 : 5.5;
+      html += `
+        <g class="cursor-grab" data-handle="center">
+          <circle cx="${cSvg.sx}" cy="${cSvg.sy}" r="${cRadius + 6}" fill="transparent" />
+          <circle cx="${cSvg.sx}" cy="${cSvg.sy}" r="${cRadius}" fill="#f59e0b" stroke="#ffffff" stroke-width="2.2" />
+          <text x="${cSvg.sx + 9}" y="${cSvg.sy + 14}" fill="#b45309" font-size="11" font-weight="800">P(${state.center.x},${state.center.y})</text>
+        </g>
+      `;
+
+      return html;
+    }
+
+    function renderSvg() {
+      const svgEl = document.getElementById('coordSvg');
+      svgEl.innerHTML = buildCoordinateSvgMarkup(true);
+
+      // Toggle helper banner if polygon has < 3 vertices
+      const banner = document.getElementById('needVerticesBanner');
+      if (state.vertices.length < 3) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Update Legend overlay
+      document.getElementById('legendKVal').textContent = state.k;
+      document.getElementById('legendCenterVal').textContent = `${state.center.x}, ${state.center.y}`;
+    }
+
+    // Pointer interaction setup on SVG
+    function setupSvgInteractions() {
+      const svgEl = document.getElementById('coordSvg');
+
+      function getPointerSvgCoords(evt) {
+        const rect = svgEl.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        const sx = ((clientX - rect.left) / rect.width) * SVG_SIZE;
+        const sy = ((clientY - rect.top) / rect.height) * SVG_SIZE;
+        return { sx, sy };
+      }
+
+      svgEl.addEventListener('pointerdown', (evt) => {
+        const handleGroup = evt.target.closest('[data-handle]');
+        if (handleGroup) {
+          const type = handleGroup.getAttribute('data-handle');
+          if (type === 'vertex') {
+            state.dragging = { type: 'vertex', index: parseInt(handleGroup.getAttribute('data-index'), 10) };
+          } else if (type === 'center') {
+            state.dragging = { type: 'center' };
+          }
+          svgEl.setPointerCapture(evt.pointerId);
+          return;
+        }
+
+        // Otherwise, add a new vertex at nearest grid intersection (up to 10 vertices)
+        if (state.vertices.length >= 10) {
+          showToast('Maximum of 10 vertices reached. Drag existing points or clear to start fresh!', 'amber');
+          return;
+        }
+
+        const { sx, sy } = getPointerSvgCoords(evt);
+        const pt = svgToMath(sx, sy);
+
+        // Avoid duplicate point on top of existing vertex
+        const exists = state.vertices.some(v => v.x === pt.x && v.y === pt.y);
+        if (!exists) {
+          state.vertices.push(pt);
+          syncCoordLabelsArray();
+          renderAll();
+        }
+      });
+
+      svgEl.addEventListener('pointermove', (evt) => {
+        if (!state.dragging) return;
+        const { sx, sy } = getPointerSvgCoords(evt);
+        const pt = svgToMath(sx, sy);
+
+        if (state.dragging.type === 'vertex') {
+          const idx = state.dragging.index;
+          // Prevent dragging directly onto another vertex
+          const collision = state.vertices.some((v, i) => i !== idx && v.x === pt.x && v.y === pt.y);
+          if (!collision) {
+            const prev = state.vertices[idx];
+            if (prev.x !== pt.x || prev.y !== pt.y) {
+              state.vertices[idx] = pt;
+              resetVertexCoordLabel(idx);
+              renderAll();
+            }
+          }
+        } else if (state.dragging.type === 'center') {
+          if (state.center.x !== pt.x || state.center.y !== pt.y) {
+            state.center = pt;
+            resetScaledCoordLabels();
+            renderAll();
+          }
+        }
+      });
+
+      svgEl.addEventListener('pointerup', () => {
+        state.dragging = null;
+      });
+      svgEl.addEventListener('pointercancel', () => {
+        state.dragging = null;
+      });
+    }
+
+    // -----------------------------------------------------------
+    // 5. POLYGON & GRID TOOLBAR ACTIONS
+    // -----------------------------------------------------------
+    function togglePlotMode() {
+      showToast('Click any empty grid intersection to add a vertex, or drag blue points to move them.', 'indigo');
+    }
+
+    function undoLastVertex() {
+      if (state.vertices.length > 0) {
+        state.vertices.pop();
+        syncCoordLabelsArray();
+        renderAll();
+      }
+    }
+
+    function clearPolygon() {
+      state.vertices = [];
+      resetAllCoordLabels();
+      renderAll();
+      showToast('Canvas cleared! Click at least 3 grid points to plot a new polygon.', 'slate');
+    }
+
+    function resetCenterToOrigin() {
+      if (state.center.x !== 0 || state.center.y !== 0) {
+        state.center = { x: 0, y: 0 };
+        resetScaledCoordLabels();
+      }
+      renderAll();
+      showToast('Center of dilation reset to Origin P(0, 0).', 'indigo');
+    }
+
+    function toggleRays() {
+      state.showRays = !state.showRays;
+      const btn = document.getElementById('raysToggleBtn');
+      if (state.showRays) {
+        btn.textContent = 'Rays: ON';
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold transition';
+      } else {
+        btn.textContent = 'Rays: OFF';
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold transition';
+      }
+      renderSvg();
+    }
+
+    function switchGridModeInApp() {
+      state.gridMode = state.gridMode === 'all' ? 'quad1' : 'all';
+      if (state.gridMode === 'quad1') {
+        // Ensure vertices and scale factor stay non-negative for Quadrant I
+        state.center = { x: Math.max(0, state.center.x), y: Math.max(0, state.center.y) };
+        state.vertices = state.vertices.map(v => ({
+          x: Math.max(1, Math.min(8, Math.abs(v.x))),
+          y: Math.max(1, Math.min(8, Math.abs(v.y)))
+        }));
+        if (state.k < 0) state.k = 2;
+        resetAllCoordLabels();
+      }
+      syncGridModeControls();
+      renderAll();
+      showToast(state.gridMode === 'all' ? 'Switched to All 4 Quadrants (-10 to 10).' : 'Switched to Quadrant I (0 to 16).', 'indigo');
+    }
+
+    function syncGridModeControls() {
+      const slider = document.getElementById('scaleSlider');
+      const numInput = document.getElementById('scaleNumberInput');
+      const ticks = document.getElementById('sliderTicks');
+      const modeBtn = document.getElementById('gridModeToggleBtn');
+      const quickBtns = document.getElementById('quickScaleBtns');
+
+      if (state.gridMode === 'quad1') {
+        slider.min = '0.25';
+        slider.max = '4';
+        numInput.min = '0.25';
+        numInput.max = '4';
+        if (state.k <= 0) state.k = 2;
+        slider.value = state.k;
+        numInput.value = state.k;
+        modeBtn.textContent = 'Quadrant I';
+        ticks.innerHTML = '<span>0.25</span><span>1</span><span>2</span><span>3</span><span>4</span>';
+
+        const presets = [0.25, 0.5, 1, 1.5, 2, 3];
+        quickBtns.innerHTML = presets.map(val => `
+          <button type="button" onclick="setScaleFactor(${val})"
+            class="px-3 py-1.5 rounded-xl border text-xs font-mono font-bold transition ${Math.abs(state.k - val) < 0.001 ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'}">
+            k = ${val}
+          </button>
+        `).join('');
+      } else {
+        slider.min = '-3';
+        slider.max = '4';
+        numInput.min = '-3';
+        numInput.max = '4';
+        slider.value = state.k;
+        numInput.value = state.k;
+        modeBtn.textContent = '4 Quadrants';
+        ticks.innerHTML = '<span>-3</span><span>-1</span><span>0</span><span>1</span><span>2</span><span>4</span>';
+
+        const presets = [-2, -1, -0.5, 0.5, 1, 1.5, 2, 3];
+        quickBtns.innerHTML = presets.map(val => `
+          <button type="button" onclick="setScaleFactor(${val})"
+            class="px-2.5 py-1.5 rounded-xl border text-xs font-mono font-bold transition ${Math.abs(state.k - val) < 0.001 ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'}">
+            k = ${val}
+          </button>
+        `).join('');
+      }
+    }
+
+    function loadPresetShape(shapeName, silent = false) {
+      state.center = { x: 0, y: 0 };
+      if (shapeName === 'triangle') {
+        state.vertices = [{ x: 2, y: 1 }, { x: 5, y: 1 }, { x: 2, y: 4 }];
+      } else if (shapeName === 'quad') {
+        state.vertices = [{ x: 1, y: 1 }, { x: 5, y: 1 }, { x: 4, y: 3 }, { x: 2, y: 3 }];
+      } else if (shapeName === 'lshape') {
+        state.vertices = [
+          { x: 1, y: 1 }, { x: 4, y: 1 }, { x: 4, y: 2 },
+          { x: 2, y: 2 }, { x: 2, y: 4 }, { x: 1, y: 4 }
+        ];
+      } else if (shapeName === 'square') {
+        state.vertices = [{ x: 2, y: 2 }, { x: 4, y: 2 }, { x: 4, y: 4 }, { x: 2, y: 4 }];
+      }
+      resetAllCoordLabels();
+      if (!silent) {
+        renderAll();
+        showToast('Loaded starter polygon! Label its (x, y) coordinates below.', 'indigo');
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 6. SCALE FACTOR HANDLERS, COORDINATE LABELING & MEASUREMENTS
+    // -----------------------------------------------------------
+    function setScaleFactor(val) {
+      const parsed = parseFloat(val);
+      if (isNaN(parsed)) return;
+      const minK = state.gridMode === 'quad1' ? 0.25 : -4;
+      const nextK = Math.max(minK, Math.min(4, roundClean(parsed)));
+      const kChanged = Math.abs(nextK - state.k) > 0.0001;
+      state.k = nextK;
+      if (kChanged) {
+        // Keep original pre-image (x, y) labels intact, and prompt new (x', y') labels for the new scale!
+        resetScaledCoordLabels();
+      }
+      document.getElementById('scaleSlider').value = state.k;
+      document.getElementById('scaleNumberInput').value = state.k;
+      syncGridModeControls();
+      renderAll();
+    }
+
+    function handleScaleSlider(val) {
+      setScaleFactor(val);
+    }
+
+    function handleScaleInput(val) {
+      setScaleFactor(val);
+    }
+
+    function toggleCoordinateHint() {
+      state.showRuleHint = !state.showRuleHint;
+      const btn = document.getElementById('coordHintBtn');
+      const pill = document.getElementById('coordRulePill');
+      if (state.showRuleHint) {
+        pill.classList.remove('hidden');
+        btn.textContent = 'Hide Hint';
+        btn.className = 'px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold transition';
+      } else {
+        pill.classList.add('hidden');
+        btn.textContent = 'Rule Hint';
+        btn.className = 'px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition';
+      }
+    }
+
+    function updateCoordDraft(idx, field, value) {
+      syncCoordLabelsArray();
+      if (!state.coordLabels[idx]) return;
+      state.coordLabels[idx][field] = value;
+      // Reset error state while student edits
+      if (field === 'preX' || field === 'preY') {
+        if (state.coordLabels[idx].preStatus === 'error') {
+          state.coordLabels[idx].preStatus = 'idle';
+        }
+      } else {
+        if (state.coordLabels[idx].imgStatus === 'error') {
+          state.coordLabels[idx].imgStatus = 'idle';
+        }
+      }
+    }
+
+    function unlockCoordPair(idx, which) {
+      syncCoordLabelsArray();
+      if (!state.coordLabels[idx]) return;
+      if (which === 'pre') {
+        state.coordLabels[idx].preStatus = 'idle';
+      } else {
+        state.coordLabels[idx].imgStatus = 'idle';
+      }
+      renderAll();
+    }
+
+    function handleCoordKeydown(evt) {
+      if (evt.key === 'Enter') {
+        evt.preventDefault();
+        checkStudentCoordinates();
+      }
+    }
+
+    function checkStudentCoordinates() {
+      if (state.vertices.length === 0) {
+        showToast('Plot vertices on the grid first before checking coordinates!', 'amber');
+        return;
+      }
+
+      syncCoordLabelsArray();
+      const scaled = getScaledVertices();
+      let newlyCorrect = 0;
+      let anyError = false;
+      let anyBlank = false;
+
+      state.vertices.forEach((v, idx) => {
+        const sv = scaled[idx];
+        const entry = state.coordLabels[idx];
+
+        // Validate Pre-Image (x, y) if something is typed (or already verified)
+        if (entry.preStatus !== 'correct') {
+          if (entry.preX.trim() === '' && entry.preY.trim() === '') {
+            anyBlank = true;
+            entry.preStatus = 'idle';
+          } else {
+            const px = parseStudentCoord(entry.preX);
+            const py = parseStudentCoord(entry.preY);
+            if (!isNaN(px) && !isNaN(py) && Math.abs(px - v.x) < 0.02 && Math.abs(py - v.y) < 0.02) {
+              entry.preStatus = 'correct';
+              entry.preX = String(v.x);
+              entry.preY = String(v.y);
+              newlyCorrect++;
+            } else {
+              entry.preStatus = 'error';
+              anyError = true;
+            }
+          }
+        }
+
+        // Validate Scaled Image (x', y') if something is typed (or already verified)
+        if (entry.imgStatus !== 'correct') {
+          if (entry.imgX.trim() === '' && entry.imgY.trim() === '') {
+            anyBlank = true;
+            entry.imgStatus = 'idle';
+          } else {
+            const ix = parseStudentCoord(entry.imgX);
+            const iy = parseStudentCoord(entry.imgY);
+            if (!isNaN(ix) && !isNaN(iy) && Math.abs(ix - sv.x) < 0.02 && Math.abs(iy - sv.y) < 0.02) {
+              entry.imgStatus = 'correct';
+              entry.imgX = String(sv.x);
+              entry.imgY = String(sv.y);
+              newlyCorrect++;
+            } else {
+              entry.imgStatus = 'error';
+              anyError = true;
+            }
+          }
+        }
+      });
+
+      renderAll();
+
+      const totalPairs = state.vertices.length * 2;
+      const verifiedPairs = state.coordLabels.reduce(
+        (acc, c) => acc + (c.preStatus === 'correct' ? 1 : 0) + (c.imgStatus === 'correct' ? 1 : 0),
+        0
+      );
+
+      if (verifiedPairs === totalPairs) {
+        showToast('Awesome! All Pre-Image (x, y) and Scaled Image (x\', y\') labels are verified on your graph!', 'emerald');
+      } else if (anyError) {
+        showToast('Double-check the highlighted coordinate boxes! Check signs (+ / -) and grid lines.', 'amber');
+      } else if (newlyCorrect > 0 && anyBlank) {
+        showToast(`Verified ${newlyCorrect} coordinate label${newlyCorrect > 1 ? 's' : ''}! Keep going to finish the remaining blanks.`, 'indigo');
+      } else if (anyBlank) {
+        showToast('Type the (x, y) coordinates into the boxes first, then click Check Labels.', 'indigo');
+      }
+    }
+
+    function renderStatsAndTable() {
+      syncCoordLabelsArray();
+      const k = state.k;
+      const absK = Math.abs(k);
+      const scaled = getScaledVertices();
+
+      // Scale classification badge
+      const badge = document.getElementById('scaleTypeBadge');
+      if (Math.abs(k - 1) < 0.001) {
+        badge.textContent = 'Congruent (k = 1)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800';
+      } else if (k === 0) {
+        badge.textContent = 'Collapsed Point (k = 0)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-800';
+      } else if (k < 0) {
+        const sub = absK > 1 ? 'Enlargement' : (absK < 1 ? 'Reduction' : '180° Rotation');
+        badge.textContent = `Negative: ${sub}`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+      } else if (k > 1) {
+        badge.textContent = 'Enlargement (k > 1)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = 'Reduction (0 < k < 1)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+      }
+
+      // Coordinate Algebraic Rule Hint Pill
+      const rulePill = document.getElementById('coordRulePill');
+      if (state.center.x === 0 && state.center.y === 0) {
+        rulePill.innerHTML = `(x, y) &rarr; (${k}x, ${k}y)`;
+      } else {
+        rulePill.innerHTML = `(x, y) &rarr; (${state.center.x} + ${k}(x - ${state.center.x}), ${state.center.y} + ${k}(y - ${state.center.y}))`;
+      }
+
+      // Update Step A & Step B labeling progress badges
+      const n = state.vertices.length;
+      const preDone = state.coordLabels.filter(c => c.preStatus === 'correct').length;
+      const imgDone = state.coordLabels.filter(c => c.imgStatus === 'correct').length;
+
+      document.getElementById('stepBKVal').textContent = k;
+      const preBadge = document.getElementById('preLabelCountBadge');
+      const imgBadge = document.getElementById('imgLabelCountBadge');
+      preBadge.textContent = `${preDone} / ${n} Labeled`;
+      imgBadge.textContent = `${imgDone} / ${n} Labeled`;
+
+      preBadge.className = preDone === n && n > 0
+        ? 'text-xs font-extrabold px-2 py-0.5 rounded-lg bg-sky-600 text-white'
+        : 'text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white text-sky-700 border border-sky-200';
+      imgBadge.className = imgDone === n && n > 0
+        ? 'text-xs font-extrabold px-2 py-0.5 rounded-lg bg-emerald-600 text-white'
+        : 'text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white text-emerald-700 border border-emerald-200';
+
+      // Sync Reflection Card Coordinate Checklist status
+      const checklistBox = document.getElementById('logCoordChecklist');
+      const checklistText = document.getElementById('logCoordChecklistText');
+      if (n > 0 && preDone === n && imgDone === n) {
+        checklistBox.className = 'mt-3 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs';
+        checklistText.innerHTML = `<span class="text-emerald-800 font-bold">&#10003; All Pre-Image (x, y) &amp; Scaled (x', y') coordinates labeled for k = ${k}!</span>`;
+      } else {
+        checklistBox.className = 'mt-3 px-3.5 py-2 rounded-xl bg-amber-50/70 border border-amber-200/80 flex flex-wrap items-center justify-between gap-2 text-xs';
+        checklistText.innerHTML = `<span class="text-amber-900">Labeled: <strong>${preDone}/${n}</strong> Pre-Image (x, y) &bull; <strong>${imgDone}/${n}</strong> Scaled (x', y') for k = ${k}</span>`;
+      }
+
+      // Quantitative Area & Perimeter multipliers
+      const preArea = roundClean(computePolygonArea(state.vertices));
+      const imgArea = roundClean(computePolygonArea(scaled));
+      document.getElementById('statPreArea').textContent = state.vertices.length >= 3 ? `${preArea} sq u` : '--';
+      document.getElementById('statImgArea').textContent = state.vertices.length >= 3 ? `${imgArea} sq u` : '--';
+      document.getElementById('statPerimRatio').innerHTML = `&times; ${roundClean(absK)}`;
+      document.getElementById('statAreaRatio').innerHTML = `&times; ${roundClean(k * k)}`;
+
+      // Interactive Coordinate Labeling Table
+      const tbody = document.getElementById('coordTableBody');
+      if (state.vertices.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 px-4 text-center text-slate-400 font-sans">Click grid intersections above to plot vertices, then label their (x, y) coordinates here.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.vertices.map((v, i) => {
+        const sv = scaled[i];
+        const entry = state.coordLabels[i];
+        const label = VERTEX_LABELS[i % 26];
+        const dPre = roundClean(distanceBetween(state.center, v));
+        const dImg = roundClean(distanceBetween(state.center, sv));
+
+        // Pre-Image cell markup
+        let preCell = '';
+        if (entry.preStatus === 'correct') {
+          preCell = `
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold">
+              <span>&#10003; ${label}(${v.x}, ${v.y})</span>
+              <button type="button" onclick="unlockCoordPair(${i}, 'pre')" title="Edit coordinate" class="text-sky-400 hover:text-sky-700 ml-1 font-sans text-[11px] underline">edit</button>
+            </div>
+          `;
+        } else {
+          const borderCls = entry.preStatus === 'error'
+            ? 'border-rose-400 bg-rose-50 text-rose-900 focus:border-rose-600'
+            : 'border-slate-300 bg-white text-slate-900 focus:border-sky-600';
+          preCell = `
+            <div class="inline-flex items-center gap-1">
+              <span class="text-sky-700 font-bold">${label}(</span>
+              <input type="text" inputmode="decimal" placeholder="x" value="${escapeHtml(entry.preX)}"
+                aria-label="Vertex ${label} pre-image x coordinate"
+                oninput="updateCoordDraft(${i}, 'preX', this.value)"
+                onkeydown="handleCoordKeydown(event)"
+                class="w-12 text-center py-1 px-1 rounded-lg border ${borderCls} outline-none font-bold text-xs" />
+              <span class="text-slate-400 font-bold">,</span>
+              <input type="text" inputmode="decimal" placeholder="y" value="${escapeHtml(entry.preY)}"
+                aria-label="Vertex ${label} pre-image y coordinate"
+                oninput="updateCoordDraft(${i}, 'preY', this.value)"
+                onkeydown="handleCoordKeydown(event)"
+                class="w-12 text-center py-1 px-1 rounded-lg border ${borderCls} outline-none font-bold text-xs" />
+              <span class="text-sky-700 font-bold">)</span>
+              ${entry.preStatus === 'error' ? '<span class="text-rose-600 font-sans font-bold text-[11px] ml-0.5" title="Check x and y on the grid">!</span>' : ''}
+            </div>
+          `;
+        }
+
+        // Scaled Image cell markup
+        let imgCell = '';
+        if (entry.imgStatus === 'correct') {
+          imgCell = `
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">
+              <span>&#10003; ${label}'(${sv.x}, ${sv.y})</span>
+              <button type="button" onclick="unlockCoordPair(${i}, 'img')" title="Edit scaled coordinate" class="text-emerald-500 hover:text-emerald-800 ml-1 font-sans text-[11px] underline">edit</button>
+            </div>
+          `;
+        } else {
+          const borderCls = entry.imgStatus === 'error'
+            ? 'border-rose-400 bg-rose-50 text-rose-900 focus:border-rose-600'
+            : 'border-slate-300 bg-white text-slate-900 focus:border-emerald-600';
+          imgCell = `
+            <div class="inline-flex items-center gap-1">
+              <span class="text-emerald-700 font-bold">${label}'(</span>
+              <input type="text" inputmode="decimal" placeholder="x'" value="${escapeHtml(entry.imgX)}"
+                aria-label="Vertex ${label} prime scaled x coordinate"
+                oninput="updateCoordDraft(${i}, 'imgX', this.value)"
+                onkeydown="handleCoordKeydown(event)"
+                class="w-12 text-center py-1 px-1 rounded-lg border ${borderCls} outline-none font-bold text-xs" />
+              <span class="text-slate-400 font-bold">,</span>
+              <input type="text" inputmode="decimal" placeholder="y'" value="${escapeHtml(entry.imgY)}"
+                aria-label="Vertex ${label} prime scaled y coordinate"
+                oninput="updateCoordDraft(${i}, 'imgY', this.value)"
+                onkeydown="handleCoordKeydown(event)"
+                class="w-12 text-center py-1 px-1 rounded-lg border ${borderCls} outline-none font-bold text-xs" />
+              <span class="text-emerald-700 font-bold">)</span>
+              ${entry.imgStatus === 'error' ? '<span class="text-rose-600 font-sans font-bold text-[11px] ml-0.5" title="Check scaled coordinates">!</span>' : ''}
+            </div>
+          `;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3 sm:px-4 font-bold text-slate-800 whitespace-nowrap">${label} &rarr; ${label}'</td>
+            <td class="py-2.5 px-3 sm:px-4 whitespace-nowrap">${preCell}</td>
+            <td class="py-2.5 px-3 sm:px-4 whitespace-nowrap">${imgCell}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-slate-600 whitespace-nowrap">${dPre} &rarr; <strong>${dImg}</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------
+    // 7. SEQUENCED MISSIONS & REFLECTION CHANGE LOG
+    // -----------------------------------------------------------
+    function selectMission(missionIdx) {
+      // Save current textarea draft before switching
+      const input = document.getElementById('reflectionInput');
+      state.draftNotes[state.activeMission] = input.value;
+
+      state.activeMission = missionIdx;
+
+      // If student clicks Negative Scale Factors while in Quadrant I mode, offer smooth switch
+      if (missionIdx === 3 && state.gridMode === 'quad1') {
+        state.gridMode = 'all';
+        syncGridModeControls();
+        showToast('Switched to 4-Quadrant view so you can explore negative scale factors!', 'indigo');
+      }
+
+      input.value = state.draftNotes[missionIdx] || '';
+      renderMissionPanel();
+      renderSvg();
+    }
+
+    function applySuggestedMissionScale() {
+      const m = MISSIONS[state.activeMission];
+      if (state.activeMission === 3 && state.gridMode === 'quad1') {
+        state.gridMode = 'all';
+        syncGridModeControls();
+      }
+      setScaleFactor(m.suggestedK);
+    }
+
+    function renderMissionPanel() {
+      const m = MISSIONS[state.activeMission];
+
+      // Update Mission Tabs styling
+      MISSIONS.forEach((item, idx) => {
+        const tab = document.getElementById(`missionTab-${idx}`);
+        const isDone = state.completedMissions[idx];
+        const isActive = idx === state.activeMission;
+
+        if (isActive) {
+          tab.className = 'mission-tab py-2 px-1 rounded-xl text-xs font-bold border-2 border-indigo-600 bg-indigo-600 text-white shadow-sm transition flex flex-col items-center justify-center gap-0.5';
+        } else if (isDone) {
+          tab.className = 'mission-tab py-2 px-1 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition flex flex-col items-center justify-center gap-0.5';
+        } else {
+          tab.className = 'mission-tab py-2 px-1 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex flex-col items-center justify-center gap-0.5';
+        }
+      });
+
+      // Update Prompt Card text
+      document.getElementById('missionTitle').textContent = m.title;
+      document.getElementById('missionQuestion').textContent = m.question;
+      document.getElementById('reflectionInput').placeholder = m.placeholder;
+
+      const tryBtn = document.getElementById('missionTryBtn');
+      tryBtn.textContent = `Try k = ${m.suggestedK}`;
+
+      // Check if current scale factor matches active mission milestone
+      const mismatchBox = document.getElementById('missionMismatchNotice');
+      if (!m.checkMatch(state.k)) {
+        mismatchBox.classList.remove('hidden');
+        document.getElementById('missionMismatchText').textContent = m.mismatchHint;
+      } else {
+        mismatchBox.classList.add('hidden');
+      }
+
+      // Update Change indicator pill
+      document.getElementById('currentChangePill').innerHTML = `k: ${state.lastLoggedK} &rarr; <strong>${state.k}</strong>`;
+
+      // Update header mission completion badge
+      const doneCount = Object.values(state.completedMissions).filter(Boolean).length;
+      document.getElementById('missionProgressBadge').textContent = `${doneCount} / 4`;
+    }
+
+    function insertVocab(phrase) {
+      const textarea = document.getElementById('reflectionInput');
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const current = textarea.value;
+      const prefix = current.length > 0 && !current.endsWith(' ') ? ' ' : '';
+      textarea.value = current.slice(0, start) + prefix + phrase + current.slice(end);
+      textarea.focus();
+    }
+
+    function recordObservation() {
+      if (state.vertices.length < 3) {
+        showToast('Plot at least 3 vertices to form a polygon before logging an observation!', 'amber');
+        return;
+      }
+
+      // Auto-check any typed coordinates first so students get credit for typed values
+      syncCoordLabelsArray();
+      const scaled = getScaledVertices();
+      state.vertices.forEach((v, idx) => {
+        const sv = scaled[idx];
+        const c = state.coordLabels[idx];
+        if (c.preStatus !== 'correct' && (c.preX.trim() !== '' || c.preY.trim() !== '')) {
+          const px = parseStudentCoord(c.preX);
+          const py = parseStudentCoord(c.preY);
+          if (!isNaN(px) && !isNaN(py) && Math.abs(px - v.x) < 0.02 && Math.abs(py - v.y) < 0.02) {
+            c.preStatus = 'correct';
+            c.preX = String(v.x);
+            c.preY = String(v.y);
+          } else {
+            c.preStatus = 'error';
+          }
+        }
+        if (c.imgStatus !== 'correct' && (c.imgX.trim() !== '' || c.imgY.trim() !== '')) {
+          const ix = parseStudentCoord(c.imgX);
+          const iy = parseStudentCoord(c.imgY);
+          if (!isNaN(ix) && !isNaN(iy) && Math.abs(ix - sv.x) < 0.02 && Math.abs(iy - sv.y) < 0.02) {
+            c.imgStatus = 'correct';
+            c.imgX = String(sv.x);
+            c.imgY = String(sv.y);
+          } else {
+            c.imgStatus = 'error';
+          }
+        }
+      });
+
+      const allLabeled = state.coordLabels.every(c => c.preStatus === 'correct' && c.imgStatus === 'correct');
+      if (!allLabeled) {
+        renderAll();
+        showToast('Label and check all Pre-Image (x, y) and Scaled Image (x\', y\') coordinates before saving to your log!', 'amber');
+        return;
+      }
+
+      const textarea = document.getElementById('reflectionInput');
+      const note = textarea.value.trim();
+      if (!note) {
+        showToast('Write a brief description of what happened to the scaled image first!', 'amber');
+        textarea.focus();
+        return;
+      }
+
+      const m = MISSIONS[state.activeMission];
+
+      // Capture mini static SVG snapshot of current graph state (includes verified coordinate labels!)
+      const snapshotMarkup = `<svg viewBox="0 0 ${SVG_SIZE} ${SVG_SIZE}" class="w-full h-full bg-white">${buildCoordinateSvgMarkup(false)}</svg>`;
+
+      const entry = {
+        id: Date.now(),
+        missionId: state.activeMission,
+        missionLabel: m.shortTitle,
+        prevK: state.lastLoggedK,
+        k: state.k,
+        center: { ...state.center },
+        preVertices: state.vertices.map(v => ({ ...v })),
+        scaledVertices: scaled,
+        coordsVerified: true,
+        preArea: roundClean(computePolygonArea(state.vertices)),
+        imgArea: roundClean(computePolygonArea(scaled)),
+        note,
+        snapshotMarkup,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      state.logs.unshift(entry);
+      state.lastLoggedK = state.k;
+
+      // Mark guided mission complete if scale factor matched its condition
+      if (state.activeMission < 4 && m.checkMatch(state.k)) {
+        state.completedMissions[state.activeMission] = true;
+      }
+
+      // Clear active draft
+      textarea.value = '';
+      state.draftNotes[state.activeMission] = '';
+
+      renderAll();
+      showToast('Observation saved to your Change Log!', 'emerald');
+
+      // Automatically advance to the next incomplete guided mission if applicable
+      for (let i = 0; i < 4; i++) {
+        if (!state.completedMissions[i]) {
+          selectMission(i);
+          break;
+        }
+      }
+    }
+
+    function deleteLogEntry(id) {
+      state.logs = state.logs.filter(item => item.id !== id);
+      renderChangeLog();
+      renderPrintReport();
+      showToast('Entry removed from log.', 'slate');
+    }
+
+    function renderChangeLog() {
+      const container = document.getElementById('changeLogList');
+      const countBadge = document.getElementById('logCountBadge');
+      countBadge.textContent = `${state.logs.length} ${state.logs.length === 1 ? 'Entry' : 'Entries'}`;
+
+      if (state.logs.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
+            <p class="text-sm font-semibold text-slate-600">No scale changes logged yet</p>
+            <p class="text-xs text-slate-400 mt-1">Adjust the scale factor <em>k</em> above, describe what changed, and click <strong>Save to Change Log</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.logs.map((entry, idx) => {
+        const entryNum = state.logs.length - idx;
+        const coordsSummary = entry.preVertices.map((v, i) => {
+          const sv = entry.scaledVertices[i];
+          return `${VERTEX_LABELS[i]}(${v.x}, ${v.y}) &rarr; ${VERTEX_LABELS[i]}'(${sv.x}, ${sv.y})`;
+        }).join(' &bull; ');
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white transition flex gap-3.5 items-start">
+            <div class="w-20 h-20 rounded-xl border border-slate-200 overflow-hidden shrink-0 bg-white shadow-sm">
+              ${entry.snapshotMarkup}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-lg">
+                  #${entryNum} &bull; ${entry.missionLabel}
+                </span>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold text-slate-700">k: ${entry.prevK} &rarr; ${entry.k}</span>
+                  <button type="button" onclick="deleteLogEntry(${entry.id})" title="Delete entry" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1">&times;</button>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-800 mt-2 leading-relaxed break-words">${escapeHtml(entry.note)}</p>
+              <div class="mt-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/80 text-[11px] font-mono text-slate-600 break-words">
+                <span class="font-sans font-bold text-emerald-700">&#10003; Labeled Coordinates:</span> ${coordsSummary}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------
+    // 8. CLIPBOARD EXPORT & PRINTABLE REPORT SYNC
+    // -----------------------------------------------------------
+    function copyReportToClipboard() {
+      const header = `Polygon Scaling & Dilation Log${state.studentName ? ' - ' + state.studentName : ''}\n` +
+                     `==========================================\n`;
+
+      let body = '';
+      if (state.logs.length === 0) {
+        body = `Current Scale Factor: k = ${state.k}\n(No written observations saved to Change Log yet.)`;
+      } else {
+        body = state.logs.slice().reverse().map((entry, idx) => {
+          const coordPairs = entry.preVertices.map((v, i) => {
+            const sv = entry.scaledVertices[i];
+            return `${VERTEX_LABELS[i]}(${v.x}, ${v.y}) -> ${VERTEX_LABELS[i]}'(${sv.x}, ${sv.y})`;
+          }).join(', ');
+          return `${idx + 1}. [${entry.missionLabel}] Scale Change k: ${entry.prevK} -> ${entry.k} (Center ${entry.center.x},${entry.center.y})\n` +
+                 `   Labeled Coordinates: ${coordPairs}\n` +
+                 `   Area: ${entry.preArea} sq u -> ${entry.imgArea} sq u\n` +
+                 `   Observation: ${entry.note}\n`;
+        }).join('\n');
+      }
+
+      const fullText = header + body;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = fullText;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('Formatted Change Log copied to clipboard!', 'emerald');
+      } catch (err) {
+        showToast('Unable to copy automatically—use Print / Save PDF instead.', 'amber');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function renderPrintReport() {
+      document.getElementById('printStudentLine').textContent =
+        `Mathematician: ${state.studentName || '____________________'}`;
+      document.getElementById('printDateLine').textContent =
+        `Date: ${new Date().toLocaleDateString()}`;
+
+      document.getElementById('printCurrentSummary').textContent =
+        `Current Scale Factor k = ${state.k} | Center of Dilation P(${state.center.x}, ${state.center.y}) | Vertices plotted: ${state.vertices.length}`;
+
+      const printSnapshot = document.getElementById('printSvgSnapshot');
+      if (printSnapshot) {
+        printSnapshot.innerHTML = `<svg viewBox="0 0 ${SVG_SIZE} ${SVG_SIZE}" class="w-full h-full bg-white">${buildCoordinateSvgMarkup(false)}</svg>`;
+      }
+
+      const printLogs = document.getElementById('printLogContainer');
+      if (!printLogs) return;
+
+      if (state.logs.length === 0) {
+        printLogs.innerHTML = `<p class="text-xs text-slate-500 italic">No scale changes recorded yet.</p>`;
+        return;
+      }
+
+      printLogs.innerHTML = state.logs.slice().reverse().map((entry, idx) => {
+        const coordPairs = entry.preVertices.map((v, i) => {
+          const sv = entry.scaledVertices[i];
+          return `${VERTEX_LABELS[i]}(${v.x}, ${v.y}) &rarr; ${VERTEX_LABELS[i]}'(${sv.x}, ${sv.y})`;
+        }).join(' | ');
+        return `
+          <div class="p-4 border border-slate-300 rounded-xl flex gap-4 items-start break-inside-avoid">
+            <div class="w-28 h-28 border border-slate-200 rounded-lg overflow-hidden shrink-0">
+              ${entry.snapshotMarkup}
+            </div>
+            <div class="flex-1">
+              <div class="font-bold text-sm text-slate-900">
+                #${idx + 1}: ${entry.missionLabel} — Scale Factor k changed from ${entry.prevK} to ${entry.k}
+              </div>
+              <div class="text-xs text-slate-700 font-mono mt-1">
+                <strong>Labeled Coordinates:</strong> ${coordPairs}
+              </div>
+              <div class="text-xs text-slate-600 font-mono mt-0.5">
+                Center P(${entry.center.x}, ${entry.center.y}) | Pre-Image Area: ${entry.preArea} sq u &rarr; Scaled Area: ${entry.imgArea} sq u
+              </div>
+              <p class="text-sm text-slate-800 mt-2">${escapeHtml(entry.note)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------
+    // 9. UTILITIES & MASTER RENDER
+    // -----------------------------------------------------------
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function showToast(message, color = 'indigo') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const palette = {
+        indigo: 'bg-indigo-950 text-white border-indigo-700',
+        emerald: 'bg-emerald-900 text-white border-emerald-700',
+        amber: 'bg-amber-900 text-amber-50 border-amber-700',
+        slate: 'bg-slate-900 text-white border-slate-700'
+      };
+      toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold transition-all duration-300 pointer-events-auto ${palette[color] || palette.indigo}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function renderAll() {
+      renderSvg();
+      renderStatsAndTable();
+      renderMissionPanel();
+      renderChangeLog();
+      renderPrintReport();
+    }
+
+    // Initialize on load
+    window.onload = function () {
+      resetAllCoordLabels();
+      setupSvgInteractions();
+      syncGridModeControls();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
