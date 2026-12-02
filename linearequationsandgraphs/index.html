@@ -1,0 +1,3098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 8 Linear Equations & Graphs Lab</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom range slider styling for crisp cross-browser feel */
+    input[type="range"] {
+      height: 6px;
+      border-radius: 9999px;
+      cursor: pointer;
+    }
+    .svg-grid-interactive {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 pb-14 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ========================================== -->
+  <!-- TOP HEADER & MASTERY TRACKER BAR           -->
+  <!-- ========================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- TrendingUp Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+            Grade 8 Linear Equations &amp; Graphs Lab
+          </h1>
+          <p class="text-xs text-slate-500 font-medium">
+            Interactive Coordinate Geometry, Proofs &amp; Real-World Rate Modelling
+          </p>
+        </div>
+      </div>
+
+      <!-- Progress Bar & Checklist Modal Trigger -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:block w-44">
+          <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+            <span>Skills Mastered</span>
+            <span id="header-progress-text">0 / 16 (0%)</span>
+          </div>
+          <div class="h-2.5 w-full bg-slate-200 rounded-full overflow-hidden">
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button
+          id="open-checklist-btn"
+          type="button"
+          class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+        >
+          <!-- Award Icon -->
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="6"></circle>
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+          </svg>
+          <span id="checklist-btn-label">16-Skill Checklist (0/16)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 3-Mode Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-2 border-t border-slate-100 pt-2 pb-2 overflow-x-auto" aria-label="Main Tabs">
+      <button
+        type="button"
+        data-main-tab="explore"
+        class="main-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+        1. Explore &amp; Learn
+      </button>
+
+      <button
+        type="button"
+        data-main-tab="proofs"
+        class="main-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M10 2v7.31"></path>
+          <path d="M14 9.3V1.99"></path>
+          <path d="M8.5 2h7"></path>
+          <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
+          <path d="M5.52 16h12.96"></path>
+        </svg>
+        2. Proofs &amp; Real-World Investigations
+      </button>
+
+      <button
+        type="button"
+        data-main-tab="practice"
+        class="main-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="12" cy="12" r="6"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+        </svg>
+        3. Practice &amp; Graphing Challenges (All 16 Skills)
+      </button>
+    </nav>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- 16-SKILL MASTERY CHECKLIST MODAL           -->
+  <!-- ========================================== -->
+  <div id="checklist-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[86vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">
+            Grade 8 Linear Equations — 16-Skill Mastery Tracker
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Interact with explorers, complete proofs, or solve challenges to unlock badges for every curriculum objective!
+          </p>
+        </div>
+        <button id="close-checklist-btn" type="button" class="p-2 rounded-xl hover:bg-slate-200 text-slate-600 transition cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="checklist-grid" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MAIN DYNAMIC VIEWPORT                      -->
+  <!-- ========================================== -->
+  <main id="app-root" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+    <!-- Rendered dynamically by Vanilla JS Engine -->
+  </main>
+
+  <!-- ========================================== -->
+  <!-- APPLICATION LOGIC & INTERACTIVE ENGINE     -->
+  <!-- ========================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. MATH & PARSING UTILITIES
+      // ==========================================
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function formatFraction(num, den = 1) {
+        if (den === 0) return 'Undefined';
+        if (num === 0) return '0';
+        const isNeg = (num < 0) !== (den < 0);
+        const sign = isNeg ? '-' : '';
+        const n = Math.abs(num);
+        const d = Math.abs(den);
+        const div = gcd(n, d);
+        const simpN = n / div;
+        const simpD = d / div;
+        return simpD === 1 ? `${sign}${simpN}` : `${sign}${simpN}/${simpD}`;
+      }
+
+      function formatDecimal(num, den = 1) {
+        if (den === 0) return 'Undefined';
+        const val = num / den;
+        if (Number.isInteger(val)) return String(val);
+        return val.toFixed(2).replace(/\.?0+$/, '');
+      }
+
+      function formatEquation(mNum, mDen, b) {
+        if (mDen === 0) return `x = ${b}`;
+        const mVal = mNum / mDen;
+        if (Math.abs(mVal) < 1e-9) return `y = ${b}`;
+        let mStr = formatFraction(mNum, mDen);
+        if (mStr === '1') mStr = '';
+        if (mStr === '-1') mStr = '-';
+        const bStr = b === 0 ? '' : b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`;
+        return `y = ${mStr}x${bStr}`;
+      }
+
+      function parseMathInput(str) {
+        if (str === null || str === undefined) return NaN;
+        const cleaned = String(str).trim().replace(/\s+/g, '').replace(/−/g, '-');
+        if (!cleaned) return NaN;
+        if (cleaned.toLowerCase() === 'undefined' || cleaned.toLowerCase() === 'undef') {
+          return Infinity;
+        }
+        if (cleaned.includes('/')) {
+          const parts = cleaned.split('/');
+          if (parts.length !== 2) return NaN;
+          const n = parseFloat(parts[0]);
+          const d = parseFloat(parts[1]);
+          if (isNaN(n) || isNaN(d)) return NaN;
+          if (d === 0) return Infinity;
+          return n / d;
+        }
+        const v = Number(cleaned);
+        return isNaN(v) ? NaN : v;
+      }
+
+      function parseOrderedPair(str) {
+        if (!str || typeof str !== 'string') return null;
+        const cleaned = str.trim().replace(/[()[\]\s]/g, '');
+        const parts = cleaned.split(',');
+        if (parts.length !== 2) return null;
+        const x = parseMathInput(parts[0]);
+        const y = parseMathInput(parts[1]);
+        if (isNaN(x) || isNaN(y) || !isFinite(x) || !isFinite(y)) return null;
+        return { x, y };
+      }
+
+      // Parses full slope-intercept equation like "y = -3/2x + 4", "y = x - 2", "y = 5", or "x = -3"
+      function parseLinearEquation(str) {
+        if (!str || typeof str !== 'string') return null;
+        const cleaned = str.trim().toLowerCase().replace(/\s+/g, '').replace(/−/g, '-');
+        if (!cleaned.includes('=')) return null;
+        const [lhs, rhs] = cleaned.split('=');
+        if (!lhs || !rhs) return null;
+
+        if (lhs === 'x') {
+          const h = parseMathInput(rhs);
+          if (isNaN(h) || !isFinite(h)) return null;
+          return { kind: 'vertical', x: h };
+        }
+        if (lhs !== 'y') return null;
+
+        // Horizontal y = k
+        if (!rhs.includes('x')) {
+          const k = parseMathInput(rhs);
+          if (isNaN(k) || !isFinite(k)) return null;
+          return { kind: 'slope-intercept', m: 0, b: k };
+        }
+
+        // Split around 'x'
+        const xIdx = rhs.indexOf('x');
+        const mPart = rhs.slice(0, xIdx);
+        const bPart = rhs.slice(xIdx + 1);
+
+        let m = 1;
+        if (mPart === '' || mPart === '+') m = 1;
+        else if (mPart === '-') m = -1;
+        else m = parseMathInput(mPart);
+
+        let b = 0;
+        if (bPart === '') b = 0;
+        else b = parseMathInput(bPart);
+
+        if (isNaN(m) || isNaN(b) || !isFinite(m) || !isFinite(b)) return null;
+        return { kind: 'slope-intercept', m, b };
+      }
+
+      // ==========================================
+      // 2. CURRICULUM METADATA (ALL 16 SKILLS)
+      // ==========================================
+      const SKILLS_LIST = [
+        { id: 1, code: 'S1', title: 'Calculate the slope of a line, given two points on the line', tab: 'explore', sub: 'slope-calc' },
+        { id: 2, code: 'S2', title: 'Compare the slopes of various parallel lines', tab: 'explore', sub: 'parallel-perp' },
+        { id: 3, code: 'S3', title: 'Compare the slopes of various perpendicular lines', tab: 'explore', sub: 'parallel-perp' },
+        { id: 4, code: 'S4', title: 'Investigate how b and m in y = mx + b affect vertical position & steepness', tab: 'explore', sub: 'mx-plus-b' },
+        { id: 5, code: 'S5', title: 'Prove that the slope of a vertical line is undefined', tab: 'proofs', sub: 'vertical-proof' },
+        { id: 6, code: 'S6', title: 'Distinguish between graphs of linear and non-linear functions', tab: 'proofs', sub: 'linear-vs-nonlinear' },
+        { id: 7, code: 'S7', title: 'Investigate how variations of slope & y-intercepts contextually affect rate of change', tab: 'proofs', sub: 'context-sim' },
+        { id: 8, code: 'S8', title: 'Propose a real-world situation, with restricted domain & range, for a given slope', tab: 'proofs', sub: 'domain-range-builder' },
+        { id: 9, code: 'S9', title: 'Graph a linear function, given slope and one point on the line', tab: 'practice', sub: 'S9' },
+        { id: 10, code: 'S10', title: 'Solve problems involving rate of change from various representations', tab: 'practice', sub: 'S10' },
+        { id: 11, code: 'S11', title: 'Prove that a linear function (m ≠ 0) has exactly one x-intercept', tab: 'proofs', sub: 'xintercept-proof' },
+        { id: 12, code: 'S12', title: 'Express, as an ordered pair, the x- and y-intercepts from a graph or equation', tab: 'practice', sub: 'S12' },
+        { id: 13, code: 'S13', title: 'Express a linear function as an equation in slope-intercept form, given the graph', tab: 'practice', sub: 'S13' },
+        { id: 14, code: 'S14', title: 'Graph a linear function, given the equation', tab: 'practice', sub: 'S14' },
+        { id: 15, code: 'S15', title: 'Express a horizontal or vertical line as an equation', tab: 'explore', sub: 'hv-explorer' },
+        { id: 16, code: 'S16', title: 'Graph horizontal and vertical lines', tab: 'practice', sub: 'S16' }
+      ];
+
+      // ==========================================
+      // 3. CENTRAL APPLICATION STATE
+      // ==========================================
+      const state = {
+        activeTab: 'explore', // 'explore' | 'proofs' | 'practice'
+        exploreSub: 'slope-calc',
+        proofsSub: 'vertical-proof',
+        masteredSkills: [],
+
+        // Tab 1: Explore States
+        s1: {
+          pts: [{ x: -4, y: -2 }, { x: 2, y: 4 }],
+          activePtIdx: 0,
+          draggingIdx: null
+        },
+        pp: {
+          mode: 'parallel', // 'parallel' | 'perpendicular'
+          rise: 3,
+          run: 2,
+          b1: 2,
+          b2: -3
+        },
+        s4: {
+          mNum: 2,
+          mDen: 1,
+          b: 1,
+          showParent: true
+        },
+        hv: {
+          type: 'horizontal', // 'horizontal' | 'vertical'
+          val: 3
+        },
+
+        // Tab 2: Proofs & Real-World Investigations States
+        s5: {
+          angle: 65,
+          quizAnsId: null
+        },
+        s6: {
+          idx: 0,
+          feedback: null
+        },
+        s7: {
+          scenarioId: 'savings',
+          m: 15,
+          b: 40
+        },
+        s8: {
+          taskIdx: 0,
+          contextId: 'babysit',
+          minX: '0',
+          maxX: '6',
+          minY: '20',
+          maxY: '92',
+          feedback: null
+        },
+        s11: {
+          m: 2,
+          b: -4
+        },
+
+        // Tab 3: Practice & Graphing Challenges State
+        practice: {
+          selectedCode: 'MIXED', // 'MIXED' or 'S1'..'S16'
+          seed: 1,
+          problem: null,
+          textAns: '',
+          xPairAns: '',
+          yPairAns: '',
+          eqInputMode: 'full', // 'full' | 'boxes'
+          eqMAns: '',
+          eqBAns: '',
+          mcqChoice: null,
+          plottedPts: [],
+          showHint: false,
+          showSolution: false,
+          feedback: null,
+          streak: 0
+        }
+      };
+
+      // Load saved mastery if available
+      try {
+        const saved = localStorage.getItem('g8_linear_mastered_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) state.masteredSkills = parsed;
+        }
+      } catch (err) {
+        // Ignore storage errors in restricted iframes
+      }
+
+      function markMastered(skillId) {
+        if (!state.masteredSkills.includes(skillId)) {
+          state.masteredSkills.push(skillId);
+          try {
+            localStorage.setItem('g8_linear_mastered_v1', JSON.stringify(state.masteredSkills));
+          } catch (err) {
+            // Ignore storage errors
+          }
+          updateHeaderMasteryUI();
+        }
+      }
+
+      function updateHeaderMasteryUI() {
+        const count = state.masteredSkills.length;
+        const pct = Math.round((count / SKILLS_LIST.length) * 100);
+        const txtEl = document.getElementById('header-progress-text');
+        const barEl = document.getElementById('header-progress-bar');
+        const btnLbl = document.getElementById('checklist-btn-label');
+        if (txtEl) txtEl.textContent = `${count} / 16 (${pct}%)`;
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (btnLbl) btnLbl.textContent = `16-Skill Checklist (${count}/16)`;
+      }
+
+      // ==========================================
+      // 4. REUSABLE SVG COORDINATE PLANE BUILDER
+      // ==========================================
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v !== undefined && v !== null) el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      /**
+       * Renders an interactive or static -10 to 10 coordinate plane SVG element.
+       */
+      function buildCoordinatePlane({
+        min = -10,
+        max = 10,
+        size = 430,
+        lines = [],
+        points = [],
+        triangles = [],
+        curves = [],
+        rightAngleMarker = null,
+        interactive = false,
+        onGridClick = null,
+        draggablePoints = false,
+        onPointDrag = null
+      }) {
+        const padding = 36;
+        const plotSize = size - padding * 2;
+        const range = max - min;
+
+        const toSvgX = (x) => padding + ((x - min) / range) * plotSize;
+        const toSvgY = (y) => padding + ((max - y) / range) * plotSize;
+
+        const fromClientCoords = (clientX, clientY, svgRect) => {
+          const scaleX = size / svgRect.width;
+          const scaleY = size / svgRect.height;
+          const sx = (clientX - svgRect.left) * scaleX;
+          const sy = (clientY - svgRect.top) * scaleY;
+          const rawX = min + ((sx - padding) / plotSize) * range;
+          const rawY = max - ((sy - padding) / plotSize) * range;
+          return {
+            x: Math.max(min, Math.min(max, Math.round(rawX))),
+            y: Math.max(min, Math.min(max, Math.round(rawY)))
+          };
+        };
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative w-full max-w-[440px] mx-auto select-none';
+
+        const svg = createSvgEl('svg', {
+          viewBox: `0 0 ${size} ${size}`,
+          class: `w-full h-auto bg-white rounded-2xl border-2 border-slate-200 shadow-inner ${
+            interactive ? 'cursor-crosshair svg-grid-interactive' : ''
+          }`
+        });
+
+        // 1. Grid lines
+        for (let v = min; v <= max; v++) {
+          const px = toSvgX(v);
+          const py = toSvgY(v);
+          const isMajor = v % 5 === 0 && v !== 0;
+          svg.appendChild(createSvgEl('line', {
+            x1: px, y1: padding, x2: px, y2: size - padding,
+            stroke: isMajor ? '#cbd5e1' : '#f1f5f9',
+            'stroke-width': isMajor ? 1.35 : 1
+          }));
+          svg.appendChild(createSvgEl('line', {
+            x1: padding, y1: py, x2: size - padding, y2: py,
+            stroke: isMajor ? '#cbd5e1' : '#f1f5f9',
+            'stroke-width': isMajor ? 1.35 : 1
+          }));
+        }
+
+        // 2. Axes with arrows
+        svg.appendChild(createSvgEl('line', {
+          x1: padding, y1: toSvgY(0), x2: size - padding, y2: toSvgY(0),
+          stroke: '#334155', 'stroke-width': 2
+        }));
+        svg.appendChild(createSvgEl('line', {
+          x1: toSvgX(0), y1: padding, x2: toSvgX(0), y2: size - padding,
+          stroke: '#334155', 'stroke-width': 2
+        }));
+
+        // Axis Labels
+        const xLbl = createSvgEl('text', {
+          x: size - padding + 10, y: toSvgY(0) + 4,
+          class: 'text-[12px] font-bold fill-slate-700'
+        });
+        xLbl.textContent = 'x';
+        svg.appendChild(xLbl);
+
+        const yLbl = createSvgEl('text', {
+          x: toSvgX(0) - 4, y: padding - 10,
+          class: 'text-[12px] font-bold fill-slate-700'
+        });
+        yLbl.textContent = 'y';
+        svg.appendChild(yLbl);
+
+        // 3. Tick numbers
+        const step = range > 14 ? 2 : 1;
+        for (let v = min; v <= max; v++) {
+          if (v === 0 || v % step !== 0) continue;
+          const tx = createSvgEl('text', {
+            x: toSvgX(v), y: toSvgY(0) + 14,
+            'text-anchor': 'middle',
+            class: 'text-[9.5px] fill-slate-500 font-medium'
+          });
+          tx.textContent = String(v);
+          svg.appendChild(tx);
+
+          const ty = createSvgEl('text', {
+            x: toSvgX(0) - 6, y: toSvgY(v) + 3,
+            'text-anchor': 'end',
+            class: 'text-[9.5px] fill-slate-500 font-medium'
+          });
+          ty.textContent = String(v);
+          svg.appendChild(ty);
+        }
+
+        // 4. Rise/Run Slope Triangles
+        triangles.forEach((tri) => {
+          const { x1, y1, x2, y2, color = '#f59e0b' } = tri;
+          const cx = x2;
+          const cy = y1;
+          svg.appendChild(createSvgEl('polygon', {
+            points: `${toSvgX(x1)},${toSvgY(y1)} ${toSvgX(cx)},${toSvgY(cy)} ${toSvgX(x2)},${toSvgY(y2)}`,
+            fill: color,
+            'fill-opacity': 0.13
+          }));
+          // Run segment
+          svg.appendChild(createSvgEl('line', {
+            x1: toSvgX(x1), y1: toSvgY(y1), x2: toSvgX(cx), y2: toSvgY(cy),
+            stroke: '#0284c7', 'stroke-width': 2.5, 'stroke-dasharray': '4 3'
+          }));
+          // Rise segment
+          svg.appendChild(createSvgEl('line', {
+            x1: toSvgX(cx), y1: toSvgY(cy), x2: toSvgX(x2), y2: toSvgY(y2),
+            stroke: '#e11d48', 'stroke-width': 2.5, 'stroke-dasharray': '4 3'
+          }));
+
+          if (x2 !== x1) {
+            const runTxt = createSvgEl('text', {
+              x: (toSvgX(x1) + toSvgX(cx)) / 2,
+              y: toSvgY(y1) + (y2 >= y1 ? 15 : -6),
+              'text-anchor': 'middle',
+              class: 'text-[11px] font-bold fill-sky-700'
+            });
+            runTxt.textContent = `run = ${x2 - x1}`;
+            svg.appendChild(runTxt);
+          }
+          if (y2 !== y1) {
+            const riseTxt = createSvgEl('text', {
+              x: toSvgX(cx) + (x2 >= x1 ? 8 : -8),
+              y: (toSvgY(cy) + toSvgY(y2)) / 2 + 4,
+              'text-anchor': x2 >= x1 ? 'start' : 'end',
+              class: 'text-[11px] font-bold fill-rose-600'
+            });
+            riseTxt.textContent = `rise = ${y2 - y1}`;
+            svg.appendChild(riseTxt);
+          }
+        });
+
+        // 5. Curves / Polylines
+        curves.forEach((curve) => {
+          const ptsStr = curve.pts
+            .filter((p) => p.x >= min && p.x <= max && p.y >= min && p.y <= max)
+            .map((p) => `${toSvgX(p.x)},${toSvgY(p.y)}`)
+            .join(' ');
+          if (ptsStr) {
+            svg.appendChild(createSvgEl('polyline', {
+              fill: 'none',
+              stroke: curve.color || '#6366f1',
+              'stroke-width': curve.width || 3,
+              'stroke-dasharray': curve.dashed ? '5 4' : undefined,
+              points: ptsStr
+            }));
+          }
+        });
+
+        // 6. Clipped Straight Lines or Segments
+        lines.forEach((line) => {
+          let coords = null;
+          if (line.type === 'vertical') {
+            if (line.x >= min && line.x <= max) {
+              coords = { x1: toSvgX(line.x), y1: toSvgY(min), x2: toSvgX(line.x), y2: toSvgY(max) };
+            }
+          } else if (line.type === 'segment') {
+            coords = {
+              x1: toSvgX(line.x1), y1: toSvgY(line.y1),
+              x2: toSvgX(line.x2), y2: toSvgY(line.y2)
+            };
+          } else {
+            const m = line.m;
+            const b = line.b;
+            const hits = [];
+            const yAtMin = m * min + b;
+            if (yAtMin >= min - 1e-4 && yAtMin <= max + 1e-4) hits.push({ x: min, y: yAtMin });
+            const yAtMax = m * max + b;
+            if (yAtMax >= min - 1e-4 && yAtMax <= max + 1e-4) hits.push({ x: max, y: yAtMax });
+            if (Math.abs(m) > 1e-6) {
+              const xAtMin = (min - b) / m;
+              if (xAtMin > min + 1e-4 && xAtMin < max - 1e-4) hits.push({ x: xAtMin, y: min });
+              const xAtMax = (max - b) / m;
+              if (xAtMax > min + 1e-4 && xAtMax < max - 1e-4) hits.push({ x: xAtMax, y: max });
+            }
+            if (hits.length >= 2) {
+              coords = {
+                x1: toSvgX(hits[0].x), y1: toSvgY(hits[0].y),
+                x2: toSvgX(hits[1].x), y2: toSvgY(hits[1].y)
+              };
+            }
+          }
+          if (coords) {
+            svg.appendChild(createSvgEl('line', {
+              x1: coords.x1, y1: coords.y1, x2: coords.x2, y2: coords.y2,
+              stroke: line.color || '#4f46e5',
+              'stroke-width': line.width || 3,
+              'stroke-dasharray': line.dashed ? '6 4' : undefined
+            }));
+          }
+        });
+
+        // 7. 90-Degree Perpendicular Right-Angle Square Marker
+        if (rightAngleMarker) {
+          const { x, y, angleDeg } = rightAngleMarker;
+          if (x >= min + 0.4 && x <= max - 0.4 && y >= min + 0.4 && y <= max - 0.4) {
+            const cx = toSvgX(x);
+            const cy = toSvgY(y);
+            const sz = 13;
+            const g = createSvgEl('g', {
+              transform: `translate(${cx}, ${cy}) rotate(${-angleDeg})`
+            });
+            g.appendChild(createSvgEl('rect', {
+              x: 0, y: -sz, width: sz, height: sz,
+              fill: 'rgba(16, 185, 129, 0.25)',
+              stroke: '#059669',
+              'stroke-width': 1.8
+            }));
+            svg.appendChild(g);
+          }
+        }
+
+        // 8. Plotted Points & Labels
+        points.forEach((pt, idx) => {
+          if (pt.x < min || pt.x > max || pt.y < min || pt.y > max) return;
+          const g = createSvgEl('g');
+          const circle = createSvgEl('circle', {
+            cx: toSvgX(pt.x),
+            cy: toSvgY(pt.y),
+            r: pt.r || 6.5,
+            fill: pt.color || '#4f46e5',
+            stroke: '#ffffff',
+            'stroke-width': 2,
+            class: draggablePoints ? 'cursor-grab active:cursor-grabbing' : ''
+          });
+          if (draggablePoints && onPointDrag) {
+            circle.addEventListener('pointerdown', (e) => {
+              e.stopPropagation();
+              state.s1.draggingIdx = idx;
+              svg.setPointerCapture(e.pointerId);
+            });
+          }
+          g.appendChild(circle);
+
+          if (pt.label) {
+            const boxW = pt.label.length * 6.4 + 12;
+            const rawBoxX = toSvgX(pt.x) + 9;
+            const boxX = rawBoxX + boxW > size - 6 ? toSvgX(pt.x) - boxW - 9 : rawBoxX;
+            const rawBoxY = toSvgY(pt.y) - 22;
+            const boxY = rawBoxY < 8 ? toSvgY(pt.y) + 8 : rawBoxY;
+
+            g.appendChild(createSvgEl('rect', {
+              x: boxX, y: boxY, rx: 5, width: boxW, height: 19,
+              fill: 'rgba(255,255,255,0.93)', stroke: '#cbd5e1', 'stroke-width': 1
+            }));
+            const lbl = createSvgEl('text', {
+              x: boxX + 6, y: boxY + 13,
+              class: 'text-[10px] font-bold fill-slate-800 font-mono'
+            });
+            lbl.textContent = pt.label;
+            g.appendChild(lbl);
+          }
+          svg.appendChild(g);
+        });
+
+        // 9. Hover Snap Indicator & Interactive Click/Drag Listeners
+        if (interactive) {
+          const hoverGroup = createSvgEl('g', {
+            style: 'display: none; pointer-events: none;'
+          });
+          const hoverCircle = createSvgEl('circle', {
+            r: 6, fill: 'rgba(79, 70, 229, 0.32)', stroke: '#4f46e5', 'stroke-width': 1.5
+          });
+          const hoverRect = createSvgEl('rect', {
+            rx: 5, width: 68, height: 20, fill: '#0f172a'
+          });
+          const hoverText = createSvgEl('text', {
+            'text-anchor': 'middle', class: 'text-[10px] font-semibold fill-white font-mono'
+          });
+          hoverGroup.appendChild(hoverCircle);
+          hoverGroup.appendChild(hoverRect);
+          hoverGroup.appendChild(hoverText);
+          svg.appendChild(hoverGroup);
+
+          svg.addEventListener('pointermove', (e) => {
+            const rect = svg.getBoundingClientRect();
+            const pt = fromClientCoords(e.clientX, e.clientY, rect);
+
+            if (draggablePoints && state.s1.draggingIdx !== null && onPointDrag) {
+              onPointDrag(state.s1.draggingIdx, pt);
+              return;
+            }
+
+            hoverGroup.style.display = 'block';
+            hoverCircle.setAttribute('cx', toSvgX(pt.x));
+            hoverCircle.setAttribute('cy', toSvgY(pt.y));
+            const bx = Math.min(size - 74, Math.max(8, toSvgX(pt.x) + 8));
+            const by = Math.max(10, toSvgY(pt.y) - 26);
+            hoverRect.setAttribute('x', bx);
+            hoverRect.setAttribute('y', by);
+            hoverText.setAttribute('x', bx + 34);
+            hoverText.setAttribute('y', by + 14);
+            hoverText.textContent = `(${pt.x}, ${pt.y})`;
+          });
+
+          svg.addEventListener('pointerleave', () => {
+            hoverGroup.style.display = 'none';
+          });
+
+          svg.addEventListener('pointerup', () => {
+            if (state.s1.draggingIdx !== null) {
+              state.s1.draggingIdx = null;
+            }
+          });
+
+          svg.addEventListener('click', (e) => {
+            if (!onGridClick) return;
+            const rect = svg.getBoundingClientRect();
+            const pt = fromClientCoords(e.clientX, e.clientY, rect);
+            onGridClick(pt);
+          });
+        }
+
+        wrapper.appendChild(svg);
+        return wrapper;
+      }
+
+      // ==========================================
+      // 5. TAB 1: EXPLORE & LEARN RENDERERS
+      // ==========================================
+      function renderExploreTab(root) {
+        const subTabs = [
+          { id: 'slope-calc', label: '1. Two-Point Slope Explorer', skills: [1] },
+          { id: 'parallel-perp', label: '2–3. Parallel & Perpendicular', skills: [2, 3] },
+          { id: 'mx-plus-b', label: '4. y = mx + b Lab', skills: [4] },
+          { id: 'hv-explorer', label: '15. Horizontal & Vertical Lines', skills: [15] }
+        ];
+
+        const navBar = document.createElement('div');
+        navBar.className = 'flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200 mb-6';
+        subTabs.forEach((st) => {
+          const isDone = st.skills.every((id) => state.masteredSkills.includes(id));
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+            state.exploreSub === st.id
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`;
+          btn.innerHTML = `${isDone ? '<span class="text-emerald-300 font-bold">✓</span>' : ''}<span>${st.label}</span>`;
+          btn.addEventListener('click', () => {
+            state.exploreSub = st.id;
+            renderApp();
+          });
+          navBar.appendChild(btn);
+        });
+        root.appendChild(navBar);
+
+        if (state.exploreSub === 'slope-calc') {
+          const p1 = state.s1.pts[0];
+          const p2 = state.s1.pts[1];
+          const rise = p2.y - p1.y;
+          const run = p2.x - p1.x;
+          const fracStr = formatFraction(rise, run);
+          const decStr = formatDecimal(rise, run);
+
+          const gridLine = run === 0
+            ? { type: 'vertical', x: p1.x, color: '#4f46e5', width: 3.2 }
+            : { m: rise / run, b: p1.y - (rise / run) * p1.x, color: '#4f46e5', width: 3.2 };
+
+          const container = document.createElement('div');
+          container.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+
+          // Left Card: Interactive Grid
+          const leftCard = document.createElement('div');
+          leftCard.className = 'lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200';
+          leftCard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                Skill 1 • Drag or Click Points
+              </span>
+              <div class="flex gap-2">
+                <button id="s1-btn-a" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                  state.s1.activePtIdx === 0 ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'
+                }">Point A (${p1.x}, ${p1.y})</button>
+                <button id="s1-btn-b" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                  state.s1.activePtIdx === 1 ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'
+                }">Point B (${p2.x}, ${p2.y})</button>
+              </div>
+            </div>
+          `;
+
+          const planeEl = buildCoordinatePlane({
+            interactive: true,
+            draggablePoints: true,
+            lines: (p1.x === p2.x && p1.y === p2.y) ? [] : [gridLine],
+            triangles: [{ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y }],
+            points: [
+              { x: p1.x, y: p1.y, color: '#4f46e5', label: `A(${p1.x}, ${p1.y})` },
+              { x: p2.x, y: p2.y, color: '#059669', label: `B(${p2.x}, ${p2.y})` }
+            ],
+            onGridClick: (pt) => {
+              state.s1.pts[state.s1.activePtIdx] = pt;
+              markMastered(1);
+              renderApp();
+            },
+            onPointDrag: (idx, pt) => {
+              const cur = state.s1.pts[idx];
+              if (cur.x !== pt.x || cur.y !== pt.y) {
+                state.s1.pts[idx] = pt;
+                markMastered(1);
+                renderApp();
+              }
+            }
+          });
+          leftCard.appendChild(planeEl);
+
+          const caption = document.createElement('p');
+          caption.className = 'text-xs text-center text-slate-500 mt-3';
+          caption.textContent = 'Drag Point A or Point B directly on the grid—or select a point button above and click any grid intersection!';
+          leftCard.appendChild(caption);
+
+          // Right Card: Live Formula & Classification
+          const rightCard = document.createElement('div');
+          rightCard.className = 'lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4';
+          rightCard.innerHTML = `
+            <h2 class="text-xl font-bold text-slate-800">Calculating Slope Given Two Points</h2>
+            <p class="text-slate-600 text-sm leading-relaxed">
+              The <strong>slope (<em>m</em>)</strong> measures the rate of vertical change (<strong>rise</strong>) compared to horizontal change (<strong>run</strong>) between any two points <span class="font-mono font-semibold text-indigo-700">A(x₁, y₁)</span> and <span class="font-mono font-semibold text-emerald-700">B(x₂, y₂)</span>.
+            </p>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 font-mono text-sm">
+              <div class="flex flex-wrap items-center gap-3 text-slate-800">
+                <span class="font-bold text-base">m =</span>
+                <div class="inline-flex flex-col items-center">
+                  <span class="text-rose-600 font-bold border-b border-slate-400 px-2">y₂ − y₁</span>
+                  <span class="text-sky-700 font-bold px-2">x₂ − x₁</span>
+                </div>
+                <span class="font-bold text-base">=</span>
+                <div class="inline-flex flex-col items-center">
+                  <span class="text-rose-600 border-b border-slate-400 px-2">${p2.y} − (${p1.y})</span>
+                  <span class="text-sky-700 px-2">${p2.x} − (${p1.x})</span>
+                </div>
+                <span class="font-bold text-base">=</span>
+                <div class="inline-flex flex-col items-center">
+                  <span class="text-rose-600 font-bold border-b border-slate-400 px-2">${rise}</span>
+                  <span class="text-sky-700 font-bold px-2">${run}</span>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-3">
+                <div class="p-2.5 rounded-lg bg-indigo-600 text-white">
+                  <div class="text-[10px] uppercase tracking-wider opacity-80">Simplified Fraction</div>
+                  <div class="text-lg font-bold">${fracStr}</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-800 text-white">
+                  <div class="text-[10px] uppercase tracking-wider opacity-80">Decimal Value</div>
+                  <div class="text-lg font-bold">${decStr}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-sm text-slate-700">
+              ${
+                p1.x === p2.x && p1.y === p2.y
+                  ? '<strong>Same Point Selected:</strong> Move one point to a distinct location so a unique line is formed!'
+                  : run === 0
+                  ? '<strong>Undefined Slope (Vertical Line):</strong> Because <span class="font-mono">x₂ − x₁ = 0</span>, there is zero horizontal run and division by zero is undefined.'
+                  : rise === 0
+                  ? '<strong>Zero Slope (Horizontal Line):</strong> Because <span class="font-mono">y₂ − y₁ = 0</span>, there is zero vertical rise (<span class="font-mono">m = 0</span>).'
+                  : rise / run > 0
+                  ? `<strong>Positive Slope (${fracStr}):</strong> As <em>x</em> increases from left to right, the line <strong>rises</strong>.`
+                  : `<strong>Negative Slope (${fracStr}):</strong> As <em>x</em> increases from left to right, the line <strong>falls</strong>.`
+              }
+            </div>
+
+            <div class="pt-1">
+              <button id="goto-prac-s1" type="button" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-sm transition cursor-pointer">
+                Practice Skill 1 Challenges →
+              </button>
+            </div>
+          `;
+
+          container.appendChild(leftCard);
+          container.appendChild(rightCard);
+          root.appendChild(container);
+
+          document.getElementById('s1-btn-a').addEventListener('click', () => {
+            state.s1.activePtIdx = 0;
+            renderApp();
+          });
+          document.getElementById('s1-btn-b').addEventListener('click', () => {
+            state.s1.activePtIdx = 1;
+            renderApp();
+          });
+          document.getElementById('goto-prac-s1').addEventListener('click', () => {
+            markMastered(1);
+            jumpToPractice('S1');
+          });
+        }
+
+        // SUBMODULE 2 & 3: PARALLEL & PERPENDICULAR
+        else if (state.exploreSub === 'parallel-perp') {
+          const { mode, rise, run, b1, b2 } = state.pp;
+          const m1 = rise / run;
+          const isPerpHoriz = mode === 'perpendicular' && rise === 0;
+          const m2 = mode === 'parallel' ? m1 : (rise === 0 ? Infinity : -run / rise);
+
+          let perpMarker = null;
+          let intersectPoints = [];
+          if (mode === 'perpendicular') {
+            if (rise === 0) {
+              perpMarker = { x: b2, y: b1, angleDeg: 0 };
+              intersectPoints = [{ x: b2, y: b1, color: '#0f172a', r: 4.5, label: '90°' }];
+            } else {
+              const ix = (b2 - b1) / (m1 - m2);
+              const iy = m1 * ix + b1;
+              const angleDeg = (Math.atan(m1) * 180) / Math.PI;
+              perpMarker = { x: ix, y: iy, angleDeg };
+              if (ix >= -10 && ix <= 10 && iy >= -10 && iy <= 10) {
+                intersectPoints = [{ x: Number(ix.toFixed(2)), y: Number(iy.toFixed(2)), color: '#0f172a', r: 4.5, label: '90°' }];
+              }
+            }
+          }
+
+          const container = document.createElement('div');
+          container.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+
+          const leftCard = document.createElement('div');
+          leftCard.className = 'lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200';
+          leftCard.innerHTML = `
+            <div class="flex items-center justify-between mb-4">
+              <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                <button id="pp-mode-par" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  mode === 'parallel' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                }">Parallel Lines (Skill 2)</button>
+                <button id="pp-mode-perp" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  mode === 'perpendicular' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600'
+                }">Perpendicular 90° (Skill 3)</button>
+              </div>
+            </div>
+          `;
+
+          const planeEl = buildCoordinatePlane({
+            lines: [
+              { m: m1, b: b1, color: '#4f46e5', width: 3.2 },
+              isPerpHoriz
+                ? { type: 'vertical', x: b2, color: '#059669', width: 3.2 }
+                : { m: m2, b: b2, color: '#059669', width: 3.2 }
+            ],
+            rightAngleMarker: perpMarker,
+            points: intersectPoints
+          });
+          leftCard.appendChild(planeEl);
+
+          const rightCard = document.createElement('div');
+          rightCard.className = 'lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5';
+          rightCard.innerHTML = `
+            <h2 class="text-xl font-bold text-slate-800">
+              ${mode === 'parallel' ? 'Comparing Slopes of Parallel Lines' : 'Comparing Slopes of Perpendicular Lines'}
+            </h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              ${
+                mode === 'parallel'
+                  ? '<strong>Parallel lines</strong> lie in the same plane and never intersect. They always have the <strong>exact same slope (<em>m₁ = m₂</em>)</strong> and different y-intercepts.'
+                  : '<strong>Perpendicular lines</strong> meet at a <strong>90° right angle</strong>. For non-vertical/non-horizontal lines, their slopes are <strong>negative reciprocals</strong> (<span class="font-mono font-semibold">m₁ × m₂ = −1</span>): flip the fraction and switch the sign!'
+              }
+            </p>
+
+            <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs font-bold text-slate-700 block mb-1">Reference Rise: <span class="font-mono text-indigo-700">${rise}</span></label>
+                  <input id="pp-rise" type="range" min="-5" max="5" value="${rise}" class="w-full accent-indigo-600" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-700 block mb-1">Reference Run: <span class="font-mono text-indigo-700">${run}</span></label>
+                  <input id="pp-run" type="range" min="1" max="5" value="${run}" class="w-full accent-indigo-600" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs font-bold text-indigo-700 block mb-1">Line 1 Intercept (b₁ = ${b1})</label>
+                  <input id="pp-b1" type="range" min="-6" max="6" value="${b1}" class="w-full accent-indigo-600" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-emerald-700 block mb-1">${isPerpHoriz ? `Line 2 x-pos (x = ${b2})` : `Line 2 Intercept (b₂ = ${b2})`}</label>
+                  <input id="pp-b2" type="range" min="-6" max="6" value="${b2}" class="w-full accent-emerald-600" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl border-2 border-indigo-200 bg-indigo-50/50">
+                <div class="text-xs font-bold text-indigo-700 uppercase">Reference Line 1 (Blue)</div>
+                <div class="font-mono text-base font-bold text-slate-900 mt-1">${formatEquation(rise, run, b1)}</div>
+                <div class="text-xs text-slate-600 mt-1">Slope m₁ = <span class="font-mono font-bold">${formatFraction(rise, run)}</span></div>
+              </div>
+              <div class="p-3.5 rounded-xl border-2 border-emerald-200 bg-emerald-50/50">
+                <div class="text-xs font-bold text-emerald-700 uppercase">${mode === 'parallel' ? 'Parallel Line 2 (Green)' : 'Perpendicular Line 2 (Green)'}</div>
+                <div class="font-mono text-base font-bold text-slate-900 mt-1">
+                  ${mode === 'parallel' ? formatEquation(rise, run, b2) : isPerpHoriz ? `x = ${b2}` : formatEquation(-run, rise, b2)}
+                </div>
+                <div class="text-xs text-slate-600 mt-1">
+                  Slope m₂ = <span class="font-mono font-bold">${mode === 'parallel' ? formatFraction(rise, run) : formatFraction(-run, rise)}</span>
+                </div>
+              </div>
+            </div>
+
+            ${
+              mode === 'perpendicular'
+                ? rise === 0
+                  ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-mono text-emerald-900">Special Case: Horizontal line (m₁ = 0) ⊥ Vertical line (m₂ = Undefined) meet at 90°!</div>`
+                  : `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-mono text-emerald-900">Product Check: m₁ × m₂ = (${formatFraction(rise, run)}) × (${formatFraction(-run, rise)}) = −1 (Verified 90°!)</div>`
+                : `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-mono text-indigo-900">Slope Check: m₁ = ${formatFraction(rise, run)} and m₂ = ${formatFraction(rise, run)} → Equal slopes (${b1 === b2 ? 'Coincident identical line!' : 'Distinct parallel lines!'})</div>`
+            }
+
+            <div class="flex flex-wrap gap-3">
+              <button id="prac-s2" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition cursor-pointer">
+                Practice Parallel Slopes
+              </button>
+              <button id="prac-s3" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition cursor-pointer">
+                Practice Perpendicular Slopes
+              </button>
+            </div>
+          `;
+
+          container.appendChild(leftCard);
+          container.appendChild(rightCard);
+          root.appendChild(container);
+
+          document.getElementById('pp-mode-par').addEventListener('click', () => {
+            state.pp.mode = 'parallel';
+            markMastered(2);
+            renderApp();
+          });
+          document.getElementById('pp-mode-perp').addEventListener('click', () => {
+            state.pp.mode = 'perpendicular';
+            markMastered(3);
+            renderApp();
+          });
+          document.getElementById('pp-rise').addEventListener('input', (e) => {
+            state.pp.rise = parseInt(e.target.value, 10);
+            markMastered(state.pp.mode === 'parallel' ? 2 : 3);
+            renderApp();
+          });
+          document.getElementById('pp-run').addEventListener('input', (e) => {
+            state.pp.run = parseInt(e.target.value, 10);
+            markMastered(state.pp.mode === 'parallel' ? 2 : 3);
+            renderApp();
+          });
+          document.getElementById('pp-b1').addEventListener('input', (e) => {
+            state.pp.b1 = parseInt(e.target.value, 10);
+            renderApp();
+          });
+          document.getElementById('pp-b2').addEventListener('input', (e) => {
+            state.pp.b2 = parseInt(e.target.value, 10);
+            renderApp();
+          });
+          document.getElementById('prac-s2').addEventListener('click', () => jumpToPractice('S2'));
+          document.getElementById('prac-s3').addEventListener('click', () => jumpToPractice('S3'));
+        }
+
+        // SUBMODULE 4: y = mx + b TRANSFORMATION LAB
+        else if (state.exploreSub === 'mx-plus-b') {
+          const { mNum, mDen, b, showParent } = state.s4;
+          const mVal = mNum / mDen;
+
+          const container = document.createElement('div');
+          container.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+
+          const leftCard = document.createElement('div');
+          leftCard.className = 'lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200';
+          leftCard.innerHTML = `
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                Skill 4 • y = mx + b Lab
+              </span>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+                <input id="s4-parent-chk" type="checkbox" ${showParent ? 'checked' : ''} class="rounded accent-indigo-600" />
+                Compare with y = x
+              </label>
+            </div>
+          `;
+
+          const planeEl = buildCoordinatePlane({
+            lines: [
+              ...(showParent ? [{ m: 1, b: 0, color: '#94a3b8', width: 2, dashed: true }] : []),
+              { m: mVal, b, color: '#4f46e5', width: 3.5 }
+            ],
+            triangles: [{ x1: 0, y1: b, x2: mDen, y2: b + mNum }],
+            points: [
+              { x: 0, y: b, color: '#e11d48', label: `y-int (0, ${b})` },
+              { x: mDen, y: b + mNum, color: '#4f46e5', label: `(${mDen}, ${b + mNum})` }
+            ]
+          });
+          leftCard.appendChild(planeEl);
+
+          const rightCard = document.createElement('div');
+          rightCard.className = 'lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5';
+          rightCard.innerHTML = `
+            <h2 class="text-xl font-bold text-slate-800">
+              How <span class="italic text-indigo-600">m</span> &amp; <span class="italic text-rose-600">b</span> Affect <span class="font-mono">y = mx + b</span>
+            </h2>
+
+            <div class="p-4 rounded-2xl bg-slate-900 text-white text-center font-mono text-2xl font-bold tracking-wide">
+              ${formatEquation(mNum, mDen, b)}
+            </div>
+
+            <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <div class="flex justify-between text-xs font-bold text-indigo-700 mb-1">
+                  <span>Slope Rise (Numerator): ${mNum}</span>
+                  <span class="font-mono">m = ${formatFraction(mNum, mDen)} (${mVal === 0 ? 'Flat' : mVal > 0 ? 'Increasing ↗' : 'Decreasing ↘'})</span>
+                </div>
+                <input id="s4-mnum" type="range" min="-6" max="6" value="${mNum}" class="w-full accent-indigo-600" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold text-sky-700 mb-1">
+                  <span>Slope Run (Denominator): ${mDen}</span>
+                  <span>Steepness |m| = ${Math.abs(mVal).toFixed(2)}</span>
+                </div>
+                <input id="s4-mden" type="range" min="1" max="5" value="${mDen}" class="w-full accent-sky-600" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold text-rose-600 mb-1">
+                  <span>Vertical Position / y-Intercept (b): ${b}</span>
+                  <span class="font-mono">Crosses y-axis at (0, ${b})</span>
+                </div>
+                <input id="s4-b" type="range" min="-7" max="7" value="${b}" class="w-full accent-rose-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-slate-700 leading-relaxed">
+                <strong class="text-indigo-700 block mb-1">Steepness &amp; Direction (m):</strong>
+                Increasing <span class="font-mono">|m|</span> makes the graph <strong>steeper</strong>; decreasing <span class="font-mono">|m|</span> makes it <strong>flatter</strong>. Changing the sign flips between rising and falling.
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-100 text-slate-700 leading-relaxed">
+                <strong class="text-rose-700 block mb-1">Vertical Translation (b):</strong>
+                Changing <span class="font-mono">b</span> shifts every point on the line <strong>up or down</strong> without altering its slope!
+              </div>
+            </div>
+
+            <button id="prac-s4" type="button" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-sm transition cursor-pointer">
+              Practice Skill 4 Challenges →
+            </button>
+          `;
+
+          container.appendChild(leftCard);
+          container.appendChild(rightCard);
+          root.appendChild(container);
+
+          document.getElementById('s4-parent-chk').addEventListener('change', (e) => {
+            state.s4.showParent = e.target.checked;
+            renderApp();
+          });
+          document.getElementById('s4-mnum').addEventListener('input', (e) => {
+            state.s4.mNum = parseInt(e.target.value, 10);
+            markMastered(4);
+            renderApp();
+          });
+          document.getElementById('s4-mden').addEventListener('input', (e) => {
+            state.s4.mDen = parseInt(e.target.value, 10);
+            markMastered(4);
+            renderApp();
+          });
+          document.getElementById('s4-b').addEventListener('input', (e) => {
+            state.s4.b = parseInt(e.target.value, 10);
+            markMastered(4);
+            renderApp();
+          });
+          document.getElementById('prac-s4').addEventListener('click', () => jumpToPractice('S4'));
+        }
+
+        // SUBMODULE 15: HORIZONTAL & VERTICAL VISUALIZER
+        else if (state.exploreSub === 'hv-explorer') {
+          const { type, val } = state.hv;
+          const isH = type === 'horizontal';
+
+          const container = document.createElement('div');
+          container.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+
+          const leftCard = document.createElement('div');
+          leftCard.className = 'lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200';
+          const planeEl = buildCoordinatePlane({
+            lines: [
+              isH
+                ? { m: 0, b: val, color: '#0284c7', width: 4 }
+                : { type: 'vertical', x: val, color: '#e11d48', width: 4 }
+            ],
+            points: isH
+              ? [
+                  { x: -6, y: val, color: '#0284c7', label: `(-6, ${val})` },
+                  { x: 0, y: val, color: '#0284c7', label: `(0, ${val})` },
+                  { x: 6, y: val, color: '#0284c7', label: `(6, ${val})` }
+                ]
+              : [
+                  { x: val, y: -6, color: '#e11d48', label: `(${val}, -6)` },
+                  { x: val, y: 0, color: '#e11d48', label: `(${val}, 0)` },
+                  { x: val, y: 6, color: '#e11d48', label: `(${val}, 6)` }
+                ]
+          });
+          leftCard.appendChild(planeEl);
+
+          const rightCard = document.createElement('div');
+          rightCard.className = 'lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5';
+          rightCard.innerHTML = `
+            <h2 class="text-xl font-bold text-slate-800">
+              Horizontal (<span class="font-mono text-sky-700">y = k</span>) &amp; Vertical (<span class="font-mono text-rose-600">x = h</span>) Equations
+            </h2>
+
+            <div class="flex gap-2">
+              <button id="hv-btn-h" type="button" class="flex-1 py-2.5 rounded-xl font-bold text-sm border transition cursor-pointer ${
+                isH ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-300'
+              }">Horizontal Line (y = k)</button>
+              <button id="hv-btn-v" type="button" class="flex-1 py-2.5 rounded-xl font-bold text-sm border transition cursor-pointer ${
+                !isH ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300'
+              }">Vertical Line (x = h)</button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900 text-white text-center font-mono text-2xl font-bold">
+              ${isH ? `y = ${val}   (Slope m = 0)` : `x = ${val}   (Slope: Undefined)`}
+            </div>
+
+            <div>
+              <label class="text-sm font-bold text-slate-700 block mb-2">
+                Slide Constant Position (${isH ? `k = ${val}` : `h = ${val}`}):
+              </label>
+              <input id="hv-slider" type="range" min="-8" max="8" value="${val}" class="w-full accent-indigo-600" />
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 space-y-2 leading-relaxed">
+              ${
+                isH
+                  ? `<p><strong>Why <span class="font-mono">y = ${val}</span>?</strong> Inspect the sample points: <span class="font-mono">(-6, ${val})</span>, <span class="font-mono">(0, ${val})</span>, <span class="font-mono">(6, ${val})</span>. Regardless of <em>x</em>, the y-coordinate is always <strong>${val}</strong>!</p>
+                     <p><strong>Function Status:</strong> Yes, a linear function with slope <span class="font-mono">m = 0</span> (<span class="font-mono">y = 0x + ${val}</span>).</p>`
+                  : `<p><strong>Why <span class="font-mono">x = ${val}</span>?</strong> Inspect the sample points: <span class="font-mono">(${val}, -6)</span>, <span class="font-mono">(${val}, 0)</span>, <span class="font-mono">(${val}, 6)</span>. Every point shares the exact same x-coordinate <strong>${val}</strong>!</p>
+                     <p><strong>Function Status:</strong> Not a function (fails the Vertical Line Test because one input <span class="font-mono">x = ${val}</span> maps to infinitely many outputs), and its slope is <strong>undefined</strong>.</p>`
+              }
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button id="prac-s15" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition cursor-pointer">
+                Practice Writing y=k &amp; x=h (Skill 15)
+              </button>
+              <button id="prac-s16" type="button" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-semibold transition cursor-pointer">
+                Practice Graphing H &amp; V Lines (Skill 16)
+              </button>
+            </div>
+          `;
+
+          container.appendChild(leftCard);
+          container.appendChild(rightCard);
+          root.appendChild(container);
+
+          document.getElementById('hv-btn-h').addEventListener('click', () => {
+            state.hv.type = 'horizontal';
+            markMastered(15);
+            renderApp();
+          });
+          document.getElementById('hv-btn-v').addEventListener('click', () => {
+            state.hv.type = 'vertical';
+            markMastered(15);
+            renderApp();
+          });
+          document.getElementById('hv-slider').addEventListener('input', (e) => {
+            state.hv.val = parseInt(e.target.value, 10);
+            markMastered(15);
+            renderApp();
+          });
+          document.getElementById('prac-s15').addEventListener('click', () => jumpToPractice('S15'));
+          document.getElementById('prac-s16').addEventListener('click', () => jumpToPractice('S16'));
+        }
+      }
+
+      // ==========================================
+      // 6. TAB 2: PROOFS & REAL-WORLD INVESTIGATIONS
+      // ==========================================
+      const S6_GALLERY = [
+        {
+          title: 'Graph 1: y = −2x + 3 (Straight Line)',
+          isLinear: true,
+          badge: 'Linear Function',
+          reason: 'Constant rate of change (m = −2 everywhere) and passes the Vertical Line Test (1 output per input).',
+          lines: [{ m: -2, b: 3, color: '#4f46e5', width: 3.2 }],
+          curves: []
+        },
+        {
+          title: 'Graph 2: Quadratic Parabola y = 0.25x² − 4',
+          isLinear: false,
+          badge: 'Quadratic (Non-Linear)',
+          reason: 'Variable rate of change! Between x = 0 and 2, slope is +0.5; between x = 2 and 4, slope is +1.5, forming a curve.',
+          lines: [],
+          curves: [{
+            color: '#e11d48',
+            pts: Array.from({ length: 41 }, (_, i) => {
+              const x = -8 + i * 0.4;
+              return { x, y: 0.25 * x * x - 4 };
+            })
+          }]
+        },
+        {
+          title: 'Graph 3: Exponential Growth y = 2^(0.5x) − 3',
+          isLinear: false,
+          badge: 'Exponential (Non-Linear)',
+          reason: 'Multiplies by a constant factor instead of adding a constant amount—the slope gets steeper and steeper.',
+          lines: [],
+          curves: [{
+            color: '#d97706',
+            pts: Array.from({ length: 45 }, (_, i) => {
+              const x = -10 + i * 0.4;
+              return { x, y: Math.pow(2, 0.5 * x) - 3 };
+            })
+          }]
+        },
+        {
+          title: 'Graph 4: Horizontal Line y = 4',
+          isLinear: true,
+          badge: 'Constant Linear Function',
+          reason: 'Constant rate of change m = 0! Every 1-unit increase in x changes y by 0, forming a straight non-vertical line.',
+          lines: [{ m: 0, b: 4, color: '#059669', width: 3.5 }],
+          curves: []
+        },
+        {
+          title: 'Graph 5: Piecewise Absolute Value y = |x| − 3',
+          isLinear: false,
+          badge: 'Piecewise V-Shape (Non-Linear)',
+          reason: 'Even though made of two straight rays, the rate of change abruptly switches from −1 to +1 at the corner (0, −3).',
+          lines: [],
+          curves: [{
+            color: '#7c3aed',
+            pts: [{ x: -10, y: 7 }, { x: 0, y: -3 }, { x: 10, y: 7 }]
+          }]
+        },
+        {
+          title: 'Graph 6: Vertical Line x = 3 (Vertical Line Test Check!)',
+          isLinear: false,
+          badge: 'Not a Function (Vertical Line)',
+          reason: 'Although it is a straight line, x = 3 fails the Vertical Line Test (x = 3 has infinitely many y-values) and its slope is undefined, so it is NOT a linear function!',
+          lines: [{ type: 'vertical', x: 3, color: '#be123c', width: 3.5 }],
+          curves: []
+        }
+      ];
+
+      const S7_SCENARIOS = {
+        savings: {
+          label: 'Savings Account',
+          xAxis: 'Time (Weeks)',
+          yAxis: 'Balance ($)',
+          defaultM: 15,
+          defaultB: 40,
+          mMin: -15, mMax: 30, mStep: 5,
+          bMin: 0, bMax: 140, bStep: 10,
+          describe: (m, b) => `You open a savings account with an <strong>initial deposit of $${b}</strong> (y-intercept <em>b</em>). Every week, your balance ${m >= 0 ? `<strong>increases by $${m}/week</strong>` : `<strong>shrinks by $${Math.abs(m)}/week</strong>`} (slope <em>m</em> = rate of change).`
+        },
+        battery: {
+          label: 'Phone Battery',
+          xAxis: 'Screen Time (Hours)',
+          yAxis: 'Battery Charge (%)',
+          defaultM: -12,
+          defaultB: 100,
+          mMin: -25, mMax: 15, mStep: 1,
+          bMin: 20, bMax: 100, bStep: 10,
+          describe: (m, b) => `Your phone starts at <strong>${b}% battery charge</strong> (initial value <em>b</em>). Each hour, the charge ${m < 0 ? `<strong>drains by ${Math.abs(m)}%/hour</strong>` : m > 0 ? `<strong>charges by ${m}%/hour</strong>` : '<strong>stays constant (0%/h)</strong>'} (rate of change <em>m</em>).`
+        },
+        taxi: {
+          label: 'Taxi Ride Fare',
+          xAxis: 'Distance Driven (km)',
+          yAxis: 'Total Fare ($)',
+          defaultM: 3,
+          defaultB: 5,
+          mMin: 1, mMax: 8, mStep: 1,
+          bMin: 0, bMax: 20, bStep: 1,
+          describe: (m, b) => `A taxi ride charges a <strong>flat pickup fee of $${b}</strong> at 0 km (y-intercept <em>b</em>) plus a distance rate of <strong>$${m} per kilometre</strong> driven (slope <em>m</em>).`
+        },
+        tank: {
+          label: 'Water Tank',
+          xAxis: 'Time (Minutes)',
+          yAxis: 'Water Volume (Litres)',
+          defaultM: 12,
+          defaultB: 30,
+          mMin: -20, mMax: 25, mStep: 5,
+          bMin: 0, bMax: 150, bStep: 10,
+          describe: (m, b) => `A storage tank initially holds <strong>${b} L of water</strong> (<em>b</em>). A valve ${m >= 0 ? `<strong>pumps water in at ${m} L/min</strong>` : `<strong>drains water out at ${Math.abs(m)} L/min</strong>`} (<em>m</em>).`
+        }
+      };
+
+      const S8_TASKS = [
+        {
+          slopeLabel: 'm = 12',
+          m: 12,
+          b: 20,
+          contexts: [
+            {
+              id: 'babysit',
+              label: 'Earning $12/hour babysitting plus a $20 transport bonus (working between 0 and 8 hours)',
+              valid: true,
+              unitX: 'hours worked',
+              unitY: 'dollars earned ($)'
+            },
+            {
+              id: 'leak',
+              label: 'A cooler leaking 12 litres of water per hour',
+              valid: false,
+              why: 'Leaking decreases volume over time, which requires a NEGATIVE slope (m = −12), not +12!'
+            },
+            {
+              id: 'cooling',
+              label: 'Soup cooling down by 12°C per minute',
+              valid: false,
+              why: 'Cooling down means temperature drops, which corresponds to m = −12.'
+            }
+          ]
+        },
+        {
+          slopeLabel: 'm = −5',
+          m: -5,
+          b: 50,
+          contexts: [
+            {
+              id: 'candle',
+              label: 'A 50 cm tall candle burning down at 5 cm per hour until it melts out',
+              valid: true,
+              unitX: 'hours burning',
+              unitY: 'candle height (cm)'
+            },
+            {
+              id: 'allowance',
+              label: 'Saving $5 per week on top of $50 birthday money',
+              valid: false,
+              why: 'Adding savings increases your total, which would have a positive slope (m = +5), not −5!'
+            }
+          ]
+        },
+        {
+          slopeLabel: 'm = 2.5',
+          m: 2.5,
+          b: 10,
+          contexts: [
+            {
+              id: 'plant',
+              label: 'A 10 cm tomato seedling growing 2.5 cm per week over an 8-week summer project',
+              valid: true,
+              unitX: 'weeks',
+              unitY: 'plant height (cm)'
+            },
+            {
+              id: 'hikeDown',
+              label: 'Descending a trail at 2.5 metres per minute',
+              valid: false,
+              why: 'Descending decreases elevation, requiring m = −2.5.'
+            }
+          ]
+        }
+      ];
+
+      function renderProofsTab(root) {
+        const subTabs = [
+          { id: 'vertical-proof', label: '5. Proof: Vertical Slope Undefined', skills: [5] },
+          { id: 'linear-vs-nonlinear', label: '6. Linear vs. Non-Linear', skills: [6] },
+          { id: 'context-sim', label: '7. Real-World Rate Simulator', skills: [7] },
+          { id: 'domain-range-builder', label: '8. Domain & Range Builder', skills: [8] },
+          { id: 'xintercept-proof', label: '11. Proof: Unique x-Intercept', skills: [11] }
+        ];
+
+        const navBar = document.createElement('div');
+        navBar.className = 'flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200 mb-6';
+        subTabs.forEach((st) => {
+          const isDone = st.skills.every((id) => state.masteredSkills.includes(id));
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+            state.proofsSub === st.id
+              ? 'bg-purple-600 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`;
+          btn.innerHTML = `${isDone ? '<span class="text-emerald-300 font-bold">✓</span>' : ''}<span>${st.label}</span>`;
+          btn.addEventListener('click', () => {
+            state.proofsSub = st.id;
+            renderApp();
+          });
+          navBar.appendChild(btn);
+        });
+        root.appendChild(navBar);
+
+        // SKILL 5: VERTICAL SLOPE UNDEFINED PROOF
+        if (state.proofsSub === 'vertical-proof') {
+          const angle = state.s5.angle;
+          const isVert = angle === 90;
+          const rad = (angle * Math.PI) / 180;
+          const dx = Math.cos(rad) * 5;
+          const dy = Math.sin(rad) * 5;
+
+          const container = document.createElement('div');
+          container.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+
+          const leftCard = document.createElement('div');
+          leftCard.className = 'lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200';
+          const planeEl = buildCoordinatePlane({
+            lines: [
+              isVert
+                ? { type: 'vertical', x: 2, color: '#e11d48', width: 4 }
+                : { m: Math.tan(rad), b: 1 - Math.tan(rad) * 2, color: '#7c3aed', width: 3.5 }
+            ],
+            triangles: isVert ? [] : [{
+              x1: 2, y1: 1,
+              x2: Number((2 + dx).toFixed(2)),
+              y2: Number((1 + dy).toFixed(2))
+            }],
+            points: [
+              { x: 2, y: 1, color: '#0f172a', label: 'P₁(2, 1)' },
+              isVert
+                ? { x: 2, y: 6, color: '#e11d48', label: 'P₂(2, 6)' }
+                : {
+                    x: Number((2 + dx).toFixed(1)),
+                    y: Number((1 + dy).toFixed(1)),
+                    color: '#7c3aed',
+                    label: `P₂(${(2 + dx).toFixed(1)}, ${(1 + dy).toFixed(1)})`
+                  }
+            ]
+          });
+          leftCard.appendChild(planeEl);
+
+          const rightCard = document.createElement('div');
+          rightCard.className = 'lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4';
+          rightCard.innerHTML = `
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
+              Skill 5 • Geometric &amp; Algebraic Proof
+            </span>
+            <h2 class="text-xl font-bold text-slate-800">
+              Prove That the Slope of a Vertical Line Is Undefined
+            </h2>
+
+            <div>
+              <div class="flex justify-between text-sm font-bold text-slate-700 mb-1">
+                <span>Rotate Line Toward Vertical (Δx → 0):</span>
+                <span class="font-mono text-purple-700">${angle}°</span>
+              </div>
+              <input id="s5-angle" type="range" min="45" max="90" step="1" value="${angle}" class="w-full accent-purple-600" />
+              <div class="flex justify-end mt-1">
+                <button id="s5-snap90" type="button" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">
+                  Snap to 90° Vertical Line
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200 leading-relaxed">
+              <p><strong>Step 1 (Setup):</strong> Take any vertical line <span class="font-mono">x = h</span> and pick two distinct points on it: <span class="font-mono">P₁(h, y₁)</span> and <span class="font-mono">P₂(h, y₂)</span> with <span class="font-mono">y₁ ≠ y₂</span> (so <span class="font-mono">Δy = y₂ − y₁ ≠ 0</span>).</p>
+              <p><strong>Step 2 (Zero Horizontal Run):</strong> Because both points have the same x-coordinate <span class="font-mono">h</span>, the run is <span class="font-mono font-bold text-rose-600">Δx = h − h = 0</span>.</p>
+              <div class="p-3 bg-white rounded-lg border border-slate-200 font-mono text-xs">
+                ${
+                  isVert
+                    ? '<span class="text-rose-600 font-bold">At 90° Vertical: Δy = 5, Δx = 0 → m = 5 / 0 (Division by Zero!)</span>'
+                    : `<span>At ${angle}°: Δy = ${dy.toFixed(2)}, Δx = ${dx.toFixed(2)} → m = ${(dy / dx).toFixed(2)} (approaching ∞ as Δx → 0!)</span>`
+                }
+              </div>
+              <p><strong>Step 3 (Proof by Contradiction):</strong> Suppose <span class="font-mono">m = Δy / 0</span> equalled some real number <span class="font-mono">m</span>. Multiplying both sides by <span class="font-mono">0</span> gives <span class="font-mono font-bold">0 · m = Δy</span>. Since <span class="font-mono">0 · m = 0</span> for every real number <span class="font-mono">m</span>, this forces <span class="font-mono">0 = Δy</span>, contradicting <span class="font-mono">Δy ≠ 0</span>! Hence no real slope exists—the slope is <strong>undefined</strong>. ∎</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-purple-50 border border-purple-200 space-y-2">
+              <div class="text-xs font-bold text-purple-950">
+                Verify Proof Understanding: Why is <span class="font-mono">0 · m = 5</span> impossible for all real numbers <em>m</em>?
+              </div>
+              <button id="s5-opt-a" type="button" class="w-full text-left p-2.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                state.s5.quizAnsId === 'a' ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold' : 'bg-white border-purple-200 hover:bg-purple-100/50'
+              }">Because zero multiplied by any real number always equals 0, never 5.</button>
+              <button id="s5-opt-b" type="button" class="w-full text-left p-2.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                state.s5.quizAnsId === 'b' ? 'bg-rose-100 border-rose-400 text-rose-950' : 'bg-white border-purple-200 hover:bg-purple-100/50'
+              }">Because 5 divided by 0 equals 0.</button>
+              ${
+                state.s5.quizAnsId
+                  ? `<div class="text-xs font-bold pt-1">${
+                      state.s5.quizAnsId === 'a'
+                        ? '<span class="text-emerald-700">✓ Proof Mastered! Badge unlocked for Skill 5.</span>'
+                        : '<span class="text-rose-700">✗ Careful: 0 ÷ 5 = 0, whereas 5 ÷ 0 has no solution!</span>'
+                    }</div>`
+                  : ''
+              }
+            </div>
+          `;
+
+          container.appendChild(leftCard);
+          container.appendChild(rightCard);
+          root.appendChild(container);
+
+          document.getElementById('s5-angle').addEventListener('input', (e) => {
+            state.s5.angle = parseInt(e.target.value, 10);
+            renderApp();
+          });
+          document.getElementById('s5-snap90').addEventListener('click', () => {
+            state.s5.angle = 90;
+            renderApp();
+          });
+          document.getElementById('s5-opt-a').addEventListener('click', () => {
+            state.s5.quizAnsId = 'a';
+            markMastered(5);
+            renderApp();
+          });
+          document.getElementById('s5-opt-b').addEventListener('click', () => {
+            state.s5.quizAnsId = 'b';
+            renderApp();
+          });
+        }
+
+        // SKILL 6: LINEAR VS NON-LINEAR CLASSIFIER
+        else if (state.proofsSub === 'linear-vs-nonlinear') {
+          const card = S6_GALLERY[state.s6.idx];
+          const container = document.createElement('div');
+          container.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+
+          const leftCard = document.createElement('div');
+          leftCard.className = 'lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200';
+          leftCard.appendChild(buildCoordinatePlane({
+            lines: card.lines,
+            curves: card.curves
+          }));
+
+          const rightCard = document.createElement('div');
+          rightCard.className = 'lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5';
+          rightCard.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
+                Skill 6 • Example ${state.s6.idx + 1} of ${S6_GALLERY.length}
+              </span>
+              <span class="text-xs text-slate-500 font-semibold">Constant Rate + Vertical Line Test</span>
+            </div>
+
+            <h2 class="text-xl font-bold text-slate-800">${card.title}</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              To be a <strong>linear function</strong>, a graph must (1) pass the <strong>Vertical Line Test</strong> (each <em>x</em> has at most one <em>y</em>) and (2) maintain a <strong>constant rate of change</strong> everywhere, forming a single non-vertical straight line.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button id="s6-btn-lin" type="button" class="py-3 px-4 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+                Linear Function
+              </button>
+              <button id="s6-btn-non" type="button" class="py-3 px-4 rounded-xl font-bold text-sm bg-amber-600 hover:bg-amber-700 text-white transition cursor-pointer">
+                Non-Linear / Not a Function
+              </button>
+            </div>
+
+            ${
+              state.s6.feedback
+                ? `<div class="p-4 rounded-xl border text-sm leading-relaxed ${
+                    state.s6.feedback.ok
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                      : 'bg-rose-50 border-rose-300 text-rose-950'
+                  }">
+                    <div class="font-bold mb-1">${state.s6.feedback.ok ? '✓ Correct Classification!' : '✗ Check Rate of Change & Vertical Line Test:'} (${card.badge})</div>
+                    <p>${card.reason}</p>
+                  </div>`
+                : ''
+            }
+
+            <div class="flex flex-wrap justify-between gap-2 pt-2">
+              <button id="s6-next" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">
+                Next Gallery Graph →
+              </button>
+              <button id="prac-s6" type="button" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold cursor-pointer">
+                Practice Skill 6 Challenges
+              </button>
+            </div>
+          `;
+
+          container.appendChild(leftCard);
+          container.appendChild(rightCard);
+          root.appendChild(container);
+
+          document.getElementById('s6-btn-lin').addEventListener('click', () => {
+            const ok = card.isLinear === true;
+            state.s6.feedback = { ok };
+            if (ok) markMastered(6);
+            renderApp();
+          });
+          document.getElementById('s6-btn-non').addEventListener('click', () => {
+            const ok = card.isLinear === false;
+            state.s6.feedback = { ok };
+            if (ok) markMastered(6);
+            renderApp();
+          });
+          document.getElementById('s6-next').addEventListener('click', () => {
+            state.s6.idx = (state.s6.idx + 1) % S6_GALLERY.length;
+            state.s6.feedback = null;
+            renderApp();
+          });
+          document.getElementById('prac-s6').addEventListener('click', () => jumpToPractice('S6'));
+        }
+
+        // SKILL 7: REAL-WORLD RATE OF CHANGE SIMULATOR
+        else if (state.proofsSub === 'context-sim') {
+          const sc = S7_SCENARIOS[state.s7.scenarioId];
+          const { m, b } = state.s7;
+
+          const container = document.createElement('div');
+          container.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+
+          const leftCard = document.createElement('div');
+          leftCard.className = 'lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4';
+
+          const scenarioBtnsHtml = Object.entries(S7_SCENARIOS)
+            .map(([id, item]) => `
+              <button type="button" data-sc-id="${id}" class="s7-sc-btn px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                state.s7.scenarioId === id ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              }">${item.label}</button>
+            `).join('');
+
+          // Build Quadrant I SVG Chart
+          const maxY = state.s7.scenarioId === 'taxi' ? 80 : 200;
+          const yTicks = state.s7.scenarioId === 'taxi' ? [0, 20, 40, 60, 80] : [0, 50, 100, 150, 200];
+          const ptsArr = [];
+          for (let x = 0; x <= 10; x += 0.2) {
+            const y = m * x + b;
+            if (y >= 0 && y <= maxY * 1.05) {
+              const px = 54 + (x / 10) * 310;
+              const py = 235 - (y / maxY) * 195;
+              ptsArr.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+            }
+          }
+
+          leftCard.innerHTML = `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${scenarioBtnsHtml}</div>
+            <svg viewBox="0 0 400 280" class="w-full bg-slate-50 rounded-xl border border-slate-200">
+              <line x1="54" y1="235" x2="375" y2="235" stroke="#334155" stroke-width="2" />
+              <line x1="54" y1="25" x2="54" y2="235" stroke="#334155" stroke-width="2" />
+              ${[0, 2, 4, 6, 8, 10].map((xv) => {
+                const px = 54 + (xv / 10) * 310;
+                return `<line x1="${px}" y1="25" x2="${px}" y2="235" stroke="#e2e8f0" />
+                        <text x="${px}" y="252" text-anchor="middle" class="text-[10px] fill-slate-600 font-mono">${xv}</text>`;
+              }).join('')}
+              ${yTicks.map((yv) => {
+                const py = 235 - (yv / maxY) * 195;
+                return `<line x1="54" y1="${py}" x2="368" y2="${py}" stroke="#e2e8f0" />
+                        <text x="46" y="${py + 3}" text-anchor="end" class="text-[10px] fill-slate-600 font-mono">${yv}</text>`;
+              }).join('')}
+              ${ptsArr.length > 1 ? `<polyline fill="none" stroke="#7c3aed" stroke-width="3.5" points="${ptsArr.join(' ')}" />` : ''}
+              <circle cx="54" cy="${235 - (b / maxY) * 195}" r="5.5" fill="#e11d48" stroke="#fff" stroke-width="1.5" />
+              <text x="210" y="272" text-anchor="middle" class="text-[11px] font-bold fill-slate-700">${sc.xAxis}</text>
+              <text x="15" y="135" text-anchor="middle" transform="rotate(-90 15 135)" class="text-[11px] font-bold fill-slate-700">${sc.yAxis}</text>
+            </svg>
+          `;
+
+          const rightCard = document.createElement('div');
+          rightCard.className = 'lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4';
+          rightCard.innerHTML = `
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
+              Skill 7 • Contextual Investigation
+            </span>
+            <h2 class="text-xl font-bold text-slate-800">
+              How Slope (<em>m</em>) &amp; y-Intercept (<em>b</em>) Shape Real-World Meaning
+            </h2>
+
+            <div class="p-4 rounded-xl bg-purple-50 border border-purple-200 text-sm text-slate-800 leading-relaxed">
+              <div class="font-mono font-bold text-purple-900 mb-1">Model: ${formatEquation(m, 1, b)}</div>
+              <div>${sc.describe(m, b)}</div>
+            </div>
+
+            <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <label class="text-xs font-bold text-purple-700 block mb-1">
+                  Rate of Change (Slope m = ${m}):
+                </label>
+                <input id="s7-m" type="range" min="${sc.mMin}" max="${sc.mMax}" step="${sc.mStep}" value="${m}" class="w-full accent-purple-600" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-rose-600 block mb-1">
+                  Initial Starting Value (y-Intercept b = ${b}):
+                </label>
+                <input id="s7-b" type="range" min="${sc.bMin}" max="${sc.bMax}" step="${sc.bStep}" value="${b}" class="w-full accent-rose-600" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button id="prac-s7" type="button" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold cursor-pointer">
+                Practice Contextual Rate Problems (Skill 7)
+              </button>
+              <button id="prac-s10" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold cursor-pointer">
+                Multi-Representation Problems (Skill 10)
+              </button>
+            </div>
+          `;
+
+          container.appendChild(leftCard);
+          container.appendChild(rightCard);
+          root.appendChild(container);
+
+          leftCard.querySelectorAll('.s7-sc-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-sc-id');
+              state.s7.scenarioId = id;
+              state.s7.m = S7_SCENARIOS[id].defaultM;
+              state.s7.b = S7_SCENARIOS[id].defaultB;
+              markMastered(7);
+              renderApp();
+            });
+          });
+          document.getElementById('s7-m').addEventListener('input', (e) => {
+            state.s7.m = parseFloat(e.target.value);
+            markMastered(7);
+            renderApp();
+          });
+          document.getElementById('s7-b').addEventListener('input', (e) => {
+            state.s7.b = parseFloat(e.target.value);
+            markMastered(7);
+            renderApp();
+          });
+          document.getElementById('prac-s7').addEventListener('click', () => jumpToPractice('S7'));
+          document.getElementById('prac-s10').addEventListener('click', () => jumpToPractice('S10'));
+        }
+
+        // SKILL 8: RESTRICTED DOMAIN & RANGE SCENARIO BUILDER
+        else if (state.proofsSub === 'domain-range-builder') {
+          const task = S8_TASKS[state.s8.taskIdx];
+          const selectedCtx = task.contexts.find((c) => c.id === state.s8.contextId) || task.contexts[0];
+
+          const minXNum = parseFloat(state.s8.minX);
+          const maxXNum = parseFloat(state.s8.maxX);
+          const validSeg = !isNaN(minXNum) && !isNaN(maxXNum) && maxXNum > minXNum;
+          const yStart = task.m * minXNum + task.b;
+          const yEnd = task.m * maxXNum + task.b;
+
+          // Build bounded segment SVG preview
+          const maxPlotX = Math.max(12, isNaN(maxXNum) ? 10 : Math.ceil(maxXNum * 1.15));
+          const maxPlotY = Math.max(60, isNaN(yStart) || isNaN(yEnd) ? 100 : Math.ceil(Math.max(yStart, yEnd, task.b) * 1.15));
+
+          const sx = (x) => 52 + (Math.max(0, Math.min(maxPlotX, x)) / maxPlotX) * 315;
+          const sy = (y) => 225 - (Math.max(-20, Math.min(maxPlotY, y)) / maxPlotY) * 185;
+
+          const cardWrap = document.createElement('div');
+          cardWrap.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6';
+
+          cardWrap.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
+                  Skill 8 • Restricted Domain &amp; Range Builder
+                </span>
+                <h2 class="text-xl font-bold text-slate-800 mt-2">
+                  Propose a Realistic Situation for Target Slope: <span class="font-mono text-purple-700">${task.slopeLabel}</span>
+                </h2>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${S8_TASKS.map((t, idx) => `
+                  <button type="button" data-task-idx="${idx}" class="s8-task-btn px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                    state.s8.taskIdx === idx ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-700 border-slate-200'
+                  }">Target ${t.slopeLabel}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-6 space-y-4">
+                <div class="text-sm font-bold text-slate-800">
+                  1. Select a real-world situation matching <span class="font-mono">${task.slopeLabel}</span> (with initial value <span class="font-mono">b = ${task.b}</span>):
+                </div>
+                <div class="space-y-2">
+                  ${task.contexts.map((ctx) => `
+                    <button type="button" data-ctx-id="${ctx.id}" class="s8-ctx-btn w-full text-left p-3.5 rounded-xl border text-sm transition cursor-pointer ${
+                      state.s8.contextId === ctx.id
+                        ? 'border-purple-600 bg-purple-50 font-semibold text-purple-950'
+                        : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                    }">${ctx.label}</button>
+                  `).join('')}
+                </div>
+
+                <!-- Live Bounded Line Segment Graph -->
+                <div class="pt-2">
+                  <div class="text-xs font-bold text-slate-600 mb-1.5">Live Bounded Domain &amp; Range Segment Preview:</div>
+                  <svg viewBox="0 0 400 260" class="w-full bg-slate-50 rounded-xl border border-slate-200">
+                    <line x1="52" y1="225" x2="375" y2="225" stroke="#334155" stroke-width="2" />
+                    <line x1="52" y1="25" x2="52" y2="225" stroke="#334155" stroke-width="2" />
+                    <text x="52" y="242" text-anchor="middle" class="text-[10px] fill-slate-600 font-mono">0</text>
+                    <text x="367" y="242" text-anchor="middle" class="text-[10px] fill-slate-600 font-mono">${maxPlotX}</text>
+                    <text x="44" y="228" text-anchor="end" class="text-[10px] fill-slate-600 font-mono">0</text>
+                    <text x="44" y="44" text-anchor="end" class="text-[10px] fill-slate-600 font-mono">${maxPlotY}</text>
+                    ${
+                      validSeg
+                        ? `<rect x="${sx(minXNum)}" y="${Math.min(sy(yStart), sy(yEnd))}" width="${Math.max(2, sx(maxXNum) - sx(minXNum))}" height="${Math.max(2, Math.abs(sy(yEnd) - sy(yStart)))}" fill="rgba(124, 58, 237, 0.1)" stroke="#c4b5fd" stroke-dasharray="4 3" />
+                           <line x1="${sx(minXNum)}" y1="${sy(yStart)}" x2="${sx(maxXNum)}" y2="${sy(yEnd)}" stroke="#7c3aed" stroke-width="4" />
+                           <circle cx="${sx(minXNum)}" cy="${sy(yStart)}" r="5.5" fill="#4f46e5" stroke="#fff" stroke-width="1.5" />
+                           <circle cx="${sx(maxXNum)}" cy="${sy(yEnd)}" r="5.5" fill="#059669" stroke="#fff" stroke-width="1.5" />
+                           <text x="${sx(minXNum) + 6}" y="${sy(yStart) - 8}" class="text-[10px] font-mono font-bold fill-slate-800">(${minXNum}, ${yStart})</text>
+                           <text x="${Math.min(315, sx(maxXNum) - 25)}" y="${sy(yEnd) - 8}" class="text-[10px] font-mono font-bold fill-slate-800">(${maxXNum}, ${yEnd})</text>`
+                        : ''
+                    }
+                  </svg>
+                </div>
+              </div>
+
+              <div class="lg:col-span-6 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                <div class="text-sm font-bold text-slate-800">
+                  2. Configure Realistic Restricted Domain <span class="font-mono">[min x, max x]</span> &amp; Matching Range <span class="font-mono">[min y, max y]</span> for <span class="font-mono">y = ${task.m}x + ${task.b}</span>:
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Domain Min x (≥ 0)</label>
+                    <input id="s8-minx" type="number" step="any" value="${state.s8.minX}" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-sm bg-white" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Domain Max x</label>
+                    <input id="s8-maxx" type="number" step="any" value="${state.s8.maxX}" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-sm bg-white" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Range Min y (≥ 0)</label>
+                    <input id="s8-miny" type="number" step="any" value="${state.s8.minY}" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-sm bg-white" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Range Max y</label>
+                    <input id="s8-maxy" type="number" step="any" value="${state.s8.maxY}" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-sm bg-white" />
+                  </div>
+                </div>
+
+                <button id="s8-validate-btn" type="button" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-sm transition cursor-pointer">
+                  Validate Proposed Model, Domain &amp; Range
+                </button>
+
+                ${
+                  state.s8.feedback
+                    ? `<div class="p-4 rounded-xl border text-xs leading-relaxed ${
+                        state.s8.feedback.ok
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-950 font-semibold'
+                          : 'bg-rose-50 border-rose-300 text-rose-950'
+                      }">${state.s8.feedback.text}</div>`
+                    : ''
+                }
+
+                <div class="pt-1">
+                  <button id="prac-s8" type="button" class="text-xs font-bold text-purple-700 hover:underline cursor-pointer">
+                    Try Skill 8 Practice Quiz Questions →
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          root.appendChild(cardWrap);
+
+          cardWrap.querySelectorAll('.s8-task-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = parseInt(btn.getAttribute('data-task-idx'), 10);
+              state.s8.taskIdx = idx;
+              const t = S8_TASKS[idx];
+              state.s8.contextId = t.contexts[0].id;
+              state.s8.feedback = null;
+              if (idx === 0) {
+                state.s8.minX = '0'; state.s8.maxX = '6'; state.s8.minY = '20'; state.s8.maxY = '92';
+              } else if (idx === 1) {
+                state.s8.minX = '0'; state.s8.maxX = '10'; state.s8.minY = '0'; state.s8.maxY = '50';
+              } else {
+                state.s8.minX = '0'; state.s8.maxX = '8'; state.s8.minY = '10'; state.s8.maxY = '30';
+              }
+              renderApp();
+            });
+          });
+
+          cardWrap.querySelectorAll('.s8-ctx-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.s8.contextId = btn.getAttribute('data-ctx-id');
+              state.s8.feedback = null;
+              renderApp();
+            });
+          });
+
+          ['minx', 'maxx', 'miny', 'maxy'].forEach((field) => {
+            const propMap = { minx: 'minX', maxx: 'maxX', miny: 'minY', maxy: 'maxY' };
+            document.getElementById(`s8-${field}`).addEventListener('input', (e) => {
+              state.s8[propMap[field]] = e.target.value;
+            });
+            document.getElementById(`s8-${field}`).addEventListener('change', () => {
+              renderApp();
+            });
+          });
+
+          document.getElementById('s8-validate-btn').addEventListener('click', () => {
+            if (!selectedCtx.valid) {
+              state.s8.feedback = { ok: false, text: selectedCtx.why };
+              renderApp();
+              return;
+            }
+            const minX = parseFloat(state.s8.minX);
+            const maxX = parseFloat(state.s8.maxX);
+            const minY = parseFloat(state.s8.minY);
+            const maxY = parseFloat(state.s8.maxY);
+
+            if ([minX, maxX, minY, maxY].some(isNaN)) {
+              state.s8.feedback = { ok: false, text: 'Please enter valid numbers in all four Domain and Range boxes.' };
+              renderApp();
+              return;
+            }
+            if (minX < 0) {
+              state.s8.feedback = { ok: false, text: `In this context, ${selectedCtx.unitX} cannot be negative! Set Domain Min x ≥ 0.` };
+              renderApp();
+              return;
+            }
+            if (maxX <= minX) {
+              state.s8.feedback = { ok: false, text: 'Domain Max x must be strictly greater than Domain Min x.' };
+              renderApp();
+              return;
+            }
+            const y1 = task.m * minX + task.b;
+            const y2 = task.m * maxX + task.b;
+            if (y1 < -1e-6 || y2 < -1e-6) {
+              state.s8.feedback = { ok: false, text: `At x = ${maxX}, ${selectedCtx.unitY} drops to ${y2} (negative!). Restrict Max x so ${selectedCtx.unitY} stays ≥ 0.` };
+              renderApp();
+              return;
+            }
+            const expMinY = Math.min(y1, y2);
+            const expMaxY = Math.max(y1, y2);
+            if (Math.abs(minY - expMinY) > 0.01 || Math.abs(maxY - expMaxY) > 0.01) {
+              state.s8.feedback = {
+                ok: false,
+                text: `Almost! For Domain [${minX}, ${maxX}] on y = ${task.m}x + ${task.b}, the endpoint outputs are ${y1} and ${y2}, so your Range should be [${expMinY}, ${expMaxY}].`
+              };
+              renderApp();
+              return;
+            }
+            markMastered(8);
+            state.s8.feedback = {
+              ok: true,
+              text: `✓ Validated! Domain ${minX} ≤ x ≤ ${maxX} (${selectedCtx.unitX}) maps cleanly to Range ${expMinY} ≤ y ≤ ${expMaxY} (${selectedCtx.unitY}). Skill 8 mastered!`
+            };
+            renderApp();
+          });
+
+          document.getElementById('prac-s8').addEventListener('click', () => jumpToPractice('S8'));
+        }
+
+        // SKILL 11: UNIQUE X-INTERCEPT PROOF
+        else if (state.proofsSub === 'xintercept-proof') {
+          const { m, b } = state.s11;
+          const xIntVal = m !== 0 ? -b / m : null;
+
+          const container = document.createElement('div');
+          container.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+
+          const leftCard = document.createElement('div');
+          leftCard.className = 'lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200';
+          leftCard.appendChild(buildCoordinatePlane({
+            lines: [{ m, b, color: '#7c3aed', width: 3.5 }],
+            points: xIntVal !== null && xIntVal >= -10 && xIntVal <= 10
+              ? [{ x: xIntVal, y: 0, color: '#e11d48', label: `(${formatFraction(-b, m)}, 0)` }]
+              : []
+          }));
+
+          const rightCard = document.createElement('div');
+          rightCard.className = 'lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4';
+          rightCard.innerHTML = `
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
+              Skill 11 • Algebraic Uniqueness Proof
+            </span>
+            <h2 class="text-xl font-bold text-slate-800">
+              Prove <span class="font-mono">y = mx + b</span> (<span class="font-mono">m ≠ 0</span>) Has Exactly One x-Intercept
+            </h2>
+
+            <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <label class="text-xs font-bold text-slate-700 block mb-1">Slope m = <span class="font-mono text-purple-700">${m}</span></label>
+                <input id="s11-m" type="range" min="-5" max="5" value="${m}" class="w-full accent-purple-600" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-700 block mb-1">y-Intercept b = <span class="font-mono text-rose-600">${b}</span></label>
+                <input id="s11-b" type="range" min="-6" max="6" value="${b}" class="w-full accent-rose-600" />
+              </div>
+            </div>
+
+            ${
+              m !== 0
+                ? `<div class="space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm leading-relaxed">
+                    <p><strong>Step 1 (Condition for x-Intercept):</strong> A point lies on the x-axis if and only if <span class="font-mono font-bold">y = 0</span>.</p>
+                    <p><strong>Step 2 (Substitute y = 0 into y = mx + b):</strong><br/>
+                      <span class="font-mono">0 = mx + b</span> &nbsp;→&nbsp; <span class="font-mono">0 = ${m}x + (${b})</span>
+                    </p>
+                    <p><strong>Step 3 (Isolate mx by subtracting b):</strong><br/>
+                      <span class="font-mono">mx = −b</span> &nbsp;→&nbsp; <span class="font-mono">${m}x = ${-b}</span>
+                    </p>
+                    <p><strong>Step 4 (Divide by non-zero m):</strong> Because <span class="font-mono font-bold">m ≠ 0</span>, dividing both sides by <span class="font-mono">m</span> is always defined and yields one unique real solution:</p>
+                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg font-mono font-bold text-emerald-950 text-center">
+                      x = −b / m = ${formatFraction(-b, m)} &nbsp;⇒&nbsp; Unique Ordered Pair (${formatFraction(-b, m)}, 0) ∎
+                    </div>
+                  </div>`
+                : `<div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-sm text-amber-950 space-y-2 leading-relaxed">
+                    <div class="font-bold">⚠️ Horizontal Exception Triggered (m = 0)!</div>
+                    ${
+                      b !== 0
+                        ? `<p>When <span class="font-mono">m = 0</span> and <span class="font-mono">b = ${b}</span>, setting <span class="font-mono">y = 0</span> produces <span class="font-mono font-bold">0 = ${b}</span> (Contradiction!). Because we cannot divide by <span class="font-mono">m = 0</span>, this horizontal line never touches the x-axis (<strong>0 x-intercepts</strong>).</p>`
+                        : `<p>When <span class="font-mono">m = 0</span> and <span class="font-mono">b = 0</span>, the equation <span class="font-mono">y = 0</span> is the x-axis itself, so <span class="font-mono">0 = 0</span> holds for every real <em>x</em> (<strong>infinitely many x-intercepts</strong>)!</p>`
+                    }
+                  </div>`
+            }
+
+            <button id="prac-s11" type="button" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold cursor-pointer">
+              Practice Skill 11 Proof Questions →
+            </button>
+          `;
+
+          container.appendChild(leftCard);
+          container.appendChild(rightCard);
+          root.appendChild(container);
+
+          document.getElementById('s11-m').addEventListener('input', (e) => {
+            state.s11.m = parseInt(e.target.value, 10);
+            markMastered(11);
+            renderApp();
+          });
+          document.getElementById('s11-b').addEventListener('input', (e) => {
+            state.s11.b = parseInt(e.target.value, 10);
+            markMastered(11);
+            renderApp();
+          });
+          document.getElementById('prac-s11').addEventListener('click', () => jumpToPractice('S11'));
+        }
+      }
+
+      // ==========================================
+      // 7. PROBLEM GENERATOR FOR ALL 16 SKILLS
+      // ==========================================
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function generateProblem(code, seed) {
+        const actualCode = code === 'MIXED'
+          ? `S${Math.floor(Math.random() * 16) + 1}`
+          : code;
+
+        switch (actualCode) {
+          case 'S1': {
+            const x1 = pickRandom([-6, -4, -3, -2, -1, 0, 1]);
+            const y1 = pickRandom([-5, -3, -1, 0, 2, 4]);
+            const dx = pickRandom([1, 2, 3, 4]);
+            const dy = pickRandom([-6, -4, -3, -2, 0, 2, 3, 4, 6]);
+            const x2 = x1 + dx;
+            const y2 = y1 + dy;
+            return {
+              skillId: 1,
+              type: 'math-input',
+              prompt: `Calculate the slope (m) of the line passing through (${x1}, ${y1}) and (${x2}, ${y2}). Express your answer as an integer or simplified fraction.`,
+              answerVal: dy / dx,
+              answerDisplay: formatFraction(dy, dx),
+              hint: `Use the slope formula m = (y₂ − y₁) / (x₂ − x₁) = (${y2} − (${y1})) / (${x2} − (${x1})).`,
+              solution: `Step 1: Compute rise = y₂ − y₁ = ${y2} − (${y1}) = ${dy}.\nStep 2: Compute run = x₂ − x₁ = ${x2} − (${x1}) = ${dx}.\nStep 3: Simplify m = ${dy}/${dx} = ${formatFraction(dy, dx)}.`,
+              grid: {
+                lines: [{ m: dy / dx, b: y1 - (dy / dx) * x1, color: '#4f46e5' }],
+                points: [
+                  { x: x1, y: y1, label: `(${x1}, ${y1})` },
+                  { x: x2, y: y2, label: `(${x2}, ${y2})` }
+                ],
+                triangles: [{ x1, y1, x2, y2 }]
+              }
+            };
+          }
+
+          case 'S2': {
+            const mNum = pickRandom([-5, -3, -2, -1, 2, 3, 5]);
+            const mDen = pickRandom([1, 2, 4]);
+            const b = pickRandom([-6, -2, 1, 4, 8]);
+            const eq = formatEquation(mNum, mDen, b);
+            return {
+              skillId: 2,
+              type: 'math-input',
+              prompt: `Line L₁ has equation ${eq}. Line L₂ is parallel to Line L₁ and passes through (2, −5). What is the slope of Line L₂?`,
+              answerVal: mNum / mDen,
+              answerDisplay: formatFraction(mNum, mDen),
+              hint: 'Parallel lines always have equal slopes (m₁ = m₂)! Identify m from y = mx + b.',
+              solution: `In ${eq}, the coefficient of x is m₁ = ${formatFraction(mNum, mDen)}. Because parallel lines have identical slopes, m₂ = ${formatFraction(mNum, mDen)}.`
+            };
+          }
+
+          case 'S3': {
+            const mNum = pickRandom([-4, -3, -2, 2, 3, 4]);
+            const mDen = pickRandom([1, 3, 5]);
+            const eq = formatEquation(mNum, mDen, -3);
+            return {
+              skillId: 3,
+              type: 'math-input',
+              prompt: `Line A is given by ${eq}. Line B is perpendicular (90°) to Line A. What is the slope of Line B?`,
+              answerVal: -mDen / mNum,
+              answerDisplay: formatFraction(-mDen, mNum),
+              hint: 'Perpendicular slopes satisfy m₁ × m₂ = −1 (negative reciprocals: flip the fraction and reverse the sign).',
+              solution: `Slope of Line A is m₁ = ${formatFraction(mNum, mDen)}. Flipping and negating gives m₂ = ${formatFraction(-mDen, mNum)} since (${formatFraction(mNum, mDen)}) × (${formatFraction(-mDen, mNum)}) = −1.`
+            };
+          }
+
+          case 'S4': {
+            if (seed % 2 === 0) {
+              return {
+                skillId: 4,
+                type: 'mcq',
+                prompt: 'How does transforming y = 2x + 3 into y = 6x − 2 change the steepness and vertical position of the graph?',
+                options: [
+                  'The line becomes steeper and shifts 5 units down.',
+                  'The line becomes flatter and shifts 5 units down.',
+                  'The line becomes steeper and shifts 2 units up.',
+                  'The steepness stays identical and shifts 5 units down.'
+                ],
+                correctIdx: 0,
+                hint: 'Compare |m| (from 2 to 6) for steepness, and compare b (from +3 to −2) for vertical shift.',
+                solution: 'Since |6| > |2|, the graph is steeper. Moving the y-intercept from +3 down to −2 is a vertical translation of 5 units down.'
+              };
+            }
+            return {
+              skillId: 4,
+              type: 'mcq',
+              prompt: 'Line M has equation y = −4x + 5 and Line N has equation y = −1/2x + 5. Which statement accurately compares their graphs?',
+              options: [
+                'Both cross the y-axis at (0, 5) and decrease from left to right, but Line M is steeper than Line N.',
+                'Line N is steeper than Line M because −1/2 > −4.',
+                'Line M crosses at (5, 0) while Line N crosses at (0, 5).',
+                'Line M rises while Line N falls.'
+              ],
+              correctIdx: 0,
+              hint: 'Steepness depends on absolute value |m|: compare |−4| = 4 versus |−1/2| = 0.5.',
+              solution: 'Both share b = 5 so both pass through (0, 5). Both slopes are negative (decreasing), and |−4| = 4 > |−0.5| = 0.5, so Line M is much steeper.'
+            };
+          }
+
+          case 'S5': {
+            const h = pickRandom([-5, -2, 3, 7]);
+            return {
+              skillId: 5,
+              type: 'mcq',
+              prompt: `Which algebraic argument rigorously proves that the vertical line x = ${h} through (${h}, 1) and (${h}, 6) has an undefined slope?`,
+              options: [
+                `m = (6 − 1) / (${h} − (${h})) = 5 / 0; if 5 / 0 = m, then 0 · m = 5, which is impossible because 0 · m = 0 for every real number m.`,
+                `m = (${h} − (${h})) / (6 − 1) = 0 / 5, and 0 divided by 5 is undefined.`,
+                `Vertical lines do not cross the x-axis, so their slope is undefined.`,
+                `The slope equals ${h} because x is fixed at ${h}.`
+              ],
+              correctIdx: 0,
+              hint: 'Check Δy / Δx carefully: Δy = 5 and Δx = 0. Why does Δy / 0 have no real answer?',
+              solution: `For (${h}, 1) and (${h}, 6), rise = 5 and run = 0. Division by 0 has no real value because 0 · m = 0 ≠ 5 for all real m.`
+            };
+          }
+
+          case 'S6': {
+            if (seed % 2 === 0) {
+              return {
+                skillId: 6,
+                type: 'mcq',
+                prompt: 'Examine the graphed relation below. Is it a linear function or non-linear, and why?',
+                options: [
+                  'Non-linear, because the graph curves and its rate of change increases as x increases.',
+                  'Linear, because it is drawn as a single unbroken curve.',
+                  'Linear, because it crosses the y-axis exactly once.',
+                  'Undefined, because it fails the Vertical Line Test.'
+                ],
+                correctIdx: 0,
+                hint: 'Compare rise/run from x = 0 to 2 versus from x = 2 to 4.',
+                solution: 'A linear function must have a constant slope everywhere. Here the slope changes continuously along the parabola, so it is a non-linear function.',
+                grid: {
+                  lines: [],
+                  curves: [{
+                    color: '#e11d48',
+                    pts: Array.from({ length: 37 }, (_, i) => {
+                      const x = -6 + i * 0.33;
+                      return { x, y: 0.25 * x * x - 3 };
+                    })
+                  }]
+                }
+              };
+            }
+            return {
+              skillId: 6,
+              type: 'mcq',
+              prompt: 'Examine the graphed relation below. Does it represent a linear function?',
+              options: [
+                'Yes—it passes the Vertical Line Test and has a constant rate of change of 1/2 everywhere.',
+                'No—because its slope is a fraction.',
+                'No—because it passes through negative quadrants.',
+                'Yes—because its slope increases as x gets larger.'
+              ],
+              correctIdx: 0,
+              hint: 'Check if every step of +2 in x produces +1 in y along a straight non-vertical line.',
+              solution: 'Every run of 2 produces a constant rise of 1, forming a straight non-vertical line y = 1/2x + 1. Thus it is a linear function.',
+              grid: {
+                lines: [{ m: 0.5, b: 1, color: '#4f46e5' }],
+                points: [{ x: -4, y: -1 }, { x: 0, y: 1 }, { x: 4, y: 3 }]
+              }
+            };
+          }
+
+          case 'S7': {
+            return {
+              skillId: 7,
+              type: 'mcq',
+              prompt: 'A gym membership costs C = 25m + 40, where m is months and C is total cost ($). A promotion changes the plan to C = 30m + 10. How did the rate of change and initial value change contextually?',
+              options: [
+                'The one-time signup fee dropped by $30, while the monthly rate increased by $5/month.',
+                'The one-time signup fee increased by $5, while the monthly rate dropped by $30/month.',
+                'Both the signup fee and monthly rate decreased.',
+                'The total cost is always cheaper regardless of how many months you stay.'
+              ],
+              correctIdx: 0,
+              hint: 'In C = slope·m + b, b is the upfront signup fee at m = 0 months, and slope is the monthly fee.',
+              solution: 'Initial fee b dropped from $40 to $10 ($30 decrease), while the monthly rate of change m increased from $25/month to $30/month (+$5/month).'
+            };
+          }
+
+          case 'S8': {
+            return {
+              skillId: 8,
+              type: 'mcq',
+              prompt: 'Which real-world situation and restricted domain/range accurately models a linear function with given slope m = −3?',
+              options: [
+                'A 27-litre camp water jug draining at 3 L/min: V = −3t + 27, Domain 0 ≤ t ≤ 9 min, Range 0 ≤ V ≤ 27 L.',
+                'Walking 3 km/h away from a cabin: d = 3t + 2, Domain 0 ≤ t ≤ 5 h, Range 2 ≤ d ≤ 17 km.',
+                'A 27-litre camp water jug draining at 3 L/min: V = −3t + 27, Domain −10 ≤ t ≤ 20 min, Range −33 ≤ V ≤ 57 L.',
+                'Saving $3 per day for 10 days: S = 3d, Domain 0 ≤ d ≤ 10, Range 0 ≤ S ≤ 30.'
+              ],
+              correctIdx: 0,
+              hint: 'Look for a decreasing rate (m = −3) AND realistic non-negative bounds for both time and water volume!',
+              solution: 'Draining at 3 L/min gives m = −3. Starting at 27 L, the jug is empty at t = 9 min (27 − 3(9) = 0), so Domain is [0, 9] min and Range is [0, 27] L.'
+            };
+          }
+
+          case 'S9': {
+            const px = pickRandom([-4, -3, -2, -1, 1, 2]);
+            const py = pickRandom([-3, -2, -1, 1, 2, 3]);
+            const mNum = pickRandom([-3, -2, -1, 1, 2, 3]);
+            const mDen = pickRandom([1, 2, 3]);
+            return {
+              skillId: 9,
+              type: 'graph-plot',
+              subMode: 'point-slope',
+              givenPt: { x: px, y: py },
+              mNum,
+              mDen,
+              prompt: `Graph the linear function passing through (${px}, ${py}) with slope m = ${formatFraction(mNum, mDen)}. Click (${px}, ${py}) and a second point on the line!`,
+              hint: `First click the given point (${px}, ${py}). Then move right ${mDen} units (run) and ${mNum >= 0 ? 'up' : 'down'} ${Math.abs(mNum)} units (rise) to plot (${px + mDen}, ${py + mNum}).`,
+              solution: `Plot (${px}, ${py}). Using m = ${mNum}/${mDen}, add ${mDen} to x and ${mNum} to y to plot (${px + mDen}, ${py + mNum}), then draw the line through both points.`
+            };
+          }
+
+          case 'S10': {
+            const rateA = pickRandom([12, 16, 20]);
+            const initA = 15;
+            const rateB = 14;
+            return {
+              skillId: 10,
+              type: 'math-input',
+              prompt: `Compare two linear catering services:\n• Service A (Table): 3 platters cost $${3 * rateA + initA}; 7 platters cost $${7 * rateA + initA}; 10 platters cost $${10 * rateA + initA}.\n• Service B (Equation): C = ${rateB}p + 25, where p is platters.\nWhat is the rate of change ($ per platter) of the service with the HIGHER per-platter rate?`,
+              answerVal: Math.max(rateA, rateB),
+              answerDisplay: String(Math.max(rateA, rateB)),
+              hint: `Calculate Service A's rate from the table: ΔC / Δp = (${7 * rateA + initA} − ${3 * rateA + initA}) / (7 − 3). Compare with Service B's slope (${rateB}).`,
+              solution: `Service A rate = (${7 * rateA + initA} − ${3 * rateA + initA}) / 4 = $${rateA}/platter. Service B rate = $${rateB}/platter. The higher rate of change is $${Math.max(rateA, rateB)} per platter.`
+            };
+          }
+
+          case 'S11': {
+            const m = pickRandom([-4, -2, 3, 5]);
+            const b = pickRandom([-15, -6, 6, 12]);
+            return {
+              skillId: 11,
+              type: 'mcq',
+              prompt: `Which statement proves that y = ${m}x ${b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`} has EXACTLY ONE x-intercept?`,
+              options: [
+                `Setting y = 0 gives ${m}x + (${b}) = 0; since m = ${m} ≠ 0, dividing by ${m} produces the unique solution x = ${formatFraction(-b, m)}, giving (${formatFraction(-b, m)}, 0).`,
+                `Because every horizontal and oblique line always crosses the x-axis once.`,
+                `Because substituting x = 0 yields one answer y = ${b}.`,
+                `It actually has two intercepts on the x-axis: (${m}, 0) and (${b}, 0).`
+              ],
+              correctIdx: 0,
+              hint: 'Set y = 0 in y = mx + b and explain why dividing by m gives one unique real number.',
+              solution: `On the x-axis, y = 0, so ${m}x = ${-b}. Because m = ${m} ≠ 0, division by ${m} is valid and yields one unique value x = ${formatFraction(-b, m)}.`
+            };
+          }
+
+          case 'S12': {
+            const xInt = pickRandom([-6, -4, -3, -2, 2, 3, 4, 6]);
+            const yInt = pickRandom([-6, -4, -3, 2, 3, 4, 6]);
+            const m = -yInt / xInt;
+            const fromEq = seed % 2 === 1;
+            const mFrac = formatFraction(-yInt, xInt);
+            return {
+              skillId: 12,
+              type: 'intercept-pairs',
+              xInt,
+              yInt,
+              prompt: fromEq
+                ? `Given the linear equation y = ${mFrac === '1' ? '' : mFrac === '-1' ? '-' : mFrac}x ${yInt >= 0 ? `+ ${yInt}` : `− ${Math.abs(yInt)}`}, express BOTH the x-intercept and y-intercept as ordered pairs (x, y).`
+                : `From the graphed linear function below, express BOTH the x-intercept and y-intercept as ordered pairs (x, y).`,
+              hint: 'x-intercept has y = 0 → format (x, 0). y-intercept has x = 0 → format (0, y). Include parentheses or comma!',
+              solution: `Setting y = 0 gives x = ${xInt}, so the x-intercept is (${xInt}, 0). Setting x = 0 gives y = ${yInt}, so the y-intercept is (0, ${yInt}).`,
+              grid: fromEq ? null : {
+                lines: [{ m, b: yInt, color: '#4f46e5' }],
+                points: [
+                  { x: xInt, y: 0, color: '#e11d48' },
+                  { x: 0, y: yInt, color: '#059669' }
+                ]
+              }
+            };
+          }
+
+          case 'S13': {
+            const mNum = pickRandom([-3, -2, -1, 1, 2, 3]);
+            const mDen = pickRandom([1, 2]);
+            const b = pickRandom([-4, -2, -1, 0, 1, 2, 3, 4]);
+            const eq = formatEquation(mNum, mDen, b);
+            return {
+              skillId: 13,
+              type: 'equation-from-graph',
+              mNum,
+              mDen,
+              b,
+              eqDisplay: eq,
+              prompt: 'Express the graphed linear function below as an equation in slope-intercept form (y = mx + b).',
+              hint: `Read b where the line crosses the y-axis at (0, ${b}). Then find rise/run to (${mDen}, ${b + mNum}) to determine m = ${formatFraction(mNum, mDen)}.`,
+              solution: `1) y-intercept is (0, ${b}), so b = ${b}.\n2) From (0, ${b}) to (${mDen}, ${b + mNum}), rise = ${mNum} and run = ${mDen}, so m = ${formatFraction(mNum, mDen)}.\n3) Equation: ${eq}.`,
+              grid: {
+                lines: [{ m: mNum / mDen, b, color: '#4f46e5' }],
+                points: [
+                  { x: 0, y: b, color: '#e11d48' },
+                  { x: mDen, y: b + mNum, color: '#4f46e5' }
+                ]
+              }
+            };
+          }
+
+          case 'S14': {
+            const mNum = pickRandom([-3, -2, -1, 1, 2, 3]);
+            const mDen = pickRandom([1, 2, 3]);
+            const b = pickRandom([-4, -2, 0, 1, 3, 4]);
+            const eq = formatEquation(mNum, mDen, b);
+            return {
+              skillId: 14,
+              type: 'graph-plot',
+              subMode: 'equation',
+              mNum,
+              mDen,
+              b,
+              prompt: `Graph the linear function ${eq} by clicking TWO points on the coordinate plane.`,
+              hint: `Plot the y-intercept (0, ${b}) first. Then move right ${mDen} and ${mNum >= 0 ? 'up' : 'down'} ${Math.abs(mNum)} to plot (${mDen}, ${b + mNum}).`,
+              solution: `Start at y-intercept (0, ${b}). Using slope m = ${formatFraction(mNum, mDen)}, step right ${mDen} and ${mNum >= 0 ? 'up' : 'down'} ${Math.abs(mNum)} to plot (${mDen}, ${b + mNum}).`
+            };
+          }
+
+          case 'S15': {
+            const isHoriz = seed % 2 === 0;
+            const val = pickRandom([-7, -4, -2, 3, 5, 6]);
+            return {
+              skillId: 15,
+              type: 'hv-equation',
+              isHoriz,
+              val,
+              prompt: isHoriz
+                ? 'Express the graphed horizontal line below as an equation.'
+                : 'Express the graphed vertical line below as an equation.',
+              hint: isHoriz
+                ? `Every point on this horizontal line has y-coordinate ${val}. Write y = k.`
+                : `Every point on this vertical line has x-coordinate ${val}. Write x = h.`,
+              solution: isHoriz
+                ? `Since y = ${val} for every x on the line, the equation is y = ${val}.`
+                : `Since x = ${val} for every y on the line, the equation is x = ${val}.`,
+              grid: {
+                lines: [
+                  isHoriz
+                    ? { m: 0, b: val, color: '#0284c7', width: 4 }
+                    : { type: 'vertical', x: val, color: '#e11d48', width: 4 }
+                ]
+              }
+            };
+          }
+
+          case 'S16':
+          default: {
+            const isHoriz = seed % 2 === 0;
+            const val = pickRandom([-6, -3, 2, 4, 5]);
+            return {
+              skillId: 16,
+              type: 'graph-plot',
+              subMode: 'hv',
+              isHoriz,
+              val,
+              prompt: `Graph the line ${isHoriz ? `y = ${val}` : `x = ${val}`} by plotting any TWO distinct points on that line.`,
+              hint: isHoriz
+                ? `Click any two grid points whose y-coordinate is ${val}, such as (0, ${val}) and (4, ${val}).`
+                : `Click any two grid points whose x-coordinate is ${val}, such as (${val}, 0) and (${val}, 4).`,
+              solution: isHoriz
+                ? `Plot two points with y = ${val}, e.g., (−3, ${val}) and (3, ${val}), forming the horizontal line y = ${val}.`
+                : `Plot two points with x = ${val}, e.g., (${val}, −3) and (${val}, 3), forming the vertical line x = ${val}.`
+            };
+          }
+        }
+      }
+
+      function initNewPracticeProblem() {
+        state.practice.seed += 1;
+        state.practice.problem = generateProblem(state.practice.selectedCode, state.practice.seed);
+        state.practice.textAns = '';
+        state.practice.xPairAns = '';
+        state.practice.yPairAns = '';
+        state.practice.eqMAns = '';
+        state.practice.eqBAns = '';
+        state.practice.mcqChoice = null;
+        state.practice.plottedPts = [];
+        state.practice.showHint = false;
+        state.practice.showSolution = false;
+        state.practice.feedback = null;
+      }
+
+      // Initialize default first problem
+      initNewPracticeProblem();
+
+      // ==========================================
+      // 8. TAB 3: PRACTICE & CHALLENGES RENDERER
+      // ==========================================
+      function renderPracticeTab(root) {
+        const prob = state.practice.problem;
+        const container = document.createElement('div');
+        container.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+
+        // Left Sidebar: Mixed + All 16 Skills
+        const sidebar = document.createElement('div');
+        sidebar.className = 'lg:col-span-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2 max-h-[680px] overflow-y-auto';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'flex items-center justify-between px-2 pb-2 border-b border-slate-100';
+        headerRow.innerHTML = `
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Choose Skill Mode</span>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Streak: ${state.practice.streak}</span>
+        `;
+        sidebar.appendChild(headerRow);
+
+        // Mixed Challenge Button
+        const mixedBtn = document.createElement('button');
+        mixedBtn.type = 'button';
+        mixedBtn.className = `w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-bold transition cursor-pointer ${
+          state.practice.selectedCode === 'MIXED'
+            ? 'bg-slate-900 text-white shadow-sm'
+            : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+        }`;
+        mixedBtn.innerHTML = `<span>🎲 Mixed Challenge (All 16 Skills)</span><span class="text-[10px] uppercase px-2 py-0.5 rounded bg-amber-400 text-slate-900">Shuffle</span>`;
+        mixedBtn.addEventListener('click', () => {
+          state.practice.selectedCode = 'MIXED';
+          initNewPracticeProblem();
+          renderApp();
+        });
+        sidebar.appendChild(mixedBtn);
+
+        SKILLS_LIST.forEach((sk) => {
+          const done = state.masteredSkills.includes(sk.id);
+          const active = state.practice.selectedCode === sk.code;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-semibold transition cursor-pointer ${
+            active ? 'bg-emerald-600 text-white shadow-sm' : 'hover:bg-slate-50 text-slate-700'
+          }`;
+          btn.innerHTML = `
+            <span class="line-clamp-2"><strong class="mr-1">${sk.id}.</strong>${sk.title}</span>
+            <span class="shrink-0 font-bold ${done ? (active ? 'text-white' : 'text-emerald-600') : (active ? 'text-emerald-200' : 'text-slate-300')}">${done ? '✓' : '○'}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.practice.selectedCode = sk.code;
+            initNewPracticeProblem();
+            renderApp();
+          });
+          sidebar.appendChild(btn);
+        });
+
+        // Right Workspace: Active Challenge
+        const mainCard = document.createElement('div');
+        mainCard.className = 'lg:col-span-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5';
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex flex-wrap items-center justify-between gap-2';
+        topBar.innerHTML = `
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+            Skill ${prob.skillId} Challenge ${state.practice.selectedCode === 'MIXED' ? '(Mixed Mode)' : ''}
+          </span>
+          <div class="flex flex-wrap gap-2">
+            <button id="prac-hint-btn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition cursor-pointer">
+              💡 ${state.practice.showHint ? 'Hide Hint' : 'Step Hint'}
+            </button>
+            <button id="prac-sol-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold border border-indigo-200 transition cursor-pointer">
+              📖 ${state.practice.showSolution ? 'Hide Worked Solution' : 'Show Solution'}
+            </button>
+            <button id="prac-new-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+              ↻ New Question
+            </button>
+          </div>
+        `;
+        mainCard.appendChild(topBar);
+
+        const promptEl = document.createElement('h3');
+        promptEl.className = 'text-base sm:text-lg font-bold text-slate-800 leading-relaxed whitespace-pre-line';
+        promptEl.textContent = prob.prompt;
+        mainCard.appendChild(promptEl);
+
+        if (state.practice.showHint) {
+          const hintBox = document.createElement('div');
+          hintBox.className = 'p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed';
+          hintBox.innerHTML = `<strong>Hint:</strong> ${prob.hint}`;
+          mainCard.appendChild(hintBox);
+        }
+
+        if (state.practice.showSolution) {
+          const solBox = document.createElement('div');
+          solBox.className = 'p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 whitespace-pre-line font-mono leading-relaxed';
+          solBox.textContent = `Worked Solution:\n${prob.solution}`;
+          mainCard.appendChild(solBox);
+        }
+
+        // Reference Grid (if problem has static graph)
+        if (prob.grid) {
+          mainCard.appendChild(buildCoordinatePlane({
+            lines: prob.grid.lines || [],
+            points: prob.grid.points || [],
+            triangles: prob.grid.triangles || [],
+            curves: prob.grid.curves || [],
+            size: 390
+          }));
+        }
+
+        // Interactive Two-Point Graphing Canvas (Skills 9, 14, 16)
+        if (prob.type === 'graph-plot') {
+          const plotControls = document.createElement('div');
+          plotControls.className = 'flex items-center justify-between text-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200';
+          const ptsListStr = state.practice.plottedPts.length === 0
+            ? 'Click 2 distinct points on the grid below'
+            : state.practice.plottedPts.map((p) => `(${p.x}, ${p.y})`).join(' and ');
+          plotControls.innerHTML = `
+            <span class="font-mono font-semibold">${ptsListStr}</span>
+            ${state.practice.plottedPts.length > 0 ? '<button id="clear-plot-btn" type="button" class="font-bold text-rose-600 hover:underline cursor-pointer">Clear Points</button>' : ''}
+          `;
+          mainCard.appendChild(plotControls);
+
+          const pts = state.practice.plottedPts;
+          let previewLines = [];
+          if (pts.length === 2) {
+            const [a, b] = pts;
+            if (a.x === b.x) {
+              previewLines.push({ type: 'vertical', x: a.x, color: '#4f46e5', width: 3.2 });
+            } else {
+              const m = (b.y - a.y) / (b.x - a.x);
+              const yInt = a.y - m * a.x;
+              previewLines.push({ m, b: yInt, color: '#4f46e5', width: 3.2 });
+            }
+          }
+
+          // If solution is shown, overlay target answer line in dashed green
+          if (state.practice.showSolution) {
+            if (prob.subMode === 'hv') {
+              previewLines.push(prob.isHoriz
+                ? { m: 0, b: prob.val, color: '#059669', width: 2.5, dashed: true }
+                : { type: 'vertical', x: prob.val, color: '#059669', width: 2.5, dashed: true });
+            } else if (prob.subMode === 'point-slope') {
+              const tm = prob.mNum / prob.mDen;
+              const tb = prob.givenPt.y - tm * prob.givenPt.x;
+              previewLines.push({ m: tm, b: tb, color: '#059669', width: 2.5, dashed: true });
+            } else {
+              previewLines.push({ m: prob.mNum / prob.mDen, b: prob.b, color: '#059669', width: 2.5, dashed: true });
+            }
+          }
+
+          const plotPlane = buildCoordinatePlane({
+            interactive: true,
+            size: 410,
+            lines: previewLines,
+            points: pts.map((p, idx) => ({
+              x: p.x, y: p.y,
+              color: idx === 0 ? '#4f46e5' : '#059669',
+              label: `(${p.x}, ${p.y})`
+            })),
+            onGridClick: (pt) => {
+              if (state.practice.feedback?.ok) return;
+              state.practice.feedback = null;
+              const cur = state.practice.plottedPts;
+              if (cur.length === 0) {
+                state.practice.plottedPts = [pt];
+              } else if (cur.length === 1) {
+                if (cur[0].x === pt.x && cur[0].y === pt.y) return;
+                state.practice.plottedPts = [cur[0], pt];
+              } else {
+                state.practice.plottedPts = [pt];
+              }
+              renderApp();
+            }
+          });
+          mainCard.appendChild(plotPlane);
+        }
+
+        // Input Widgets by Problem Type
+        const inputWrap = document.createElement('div');
+        if (prob.type === 'math-input') {
+          inputWrap.className = 'max-w-sm';
+          inputWrap.innerHTML = `
+            <label class="text-xs font-bold text-slate-600 block mb-1.5">Your Answer (integer or fraction like -3/4):</label>
+            <input id="ans-math" type="text" value="${state.practice.textAns}" placeholder="e.g. 2 or -3/4" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-emerald-600 focus:outline-none font-mono text-base" />
+          `;
+        } else if (prob.type === 'intercept-pairs') {
+          inputWrap.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+          inputWrap.innerHTML = `
+            <div>
+              <label class="text-xs font-bold text-rose-600 block mb-1">x-intercept Ordered Pair (x, 0):</label>
+              <input id="ans-xpair" type="text" value="${state.practice.xPairAns}" placeholder="e.g. (4, 0)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-mono text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-emerald-700 block mb-1">y-intercept Ordered Pair (0, y):</label>
+              <input id="ans-ypair" type="text" value="${state.practice.yPairAns}" placeholder="e.g. (0, -3)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-mono text-sm" />
+            </div>
+          `;
+        } else if (prob.type === 'equation-from-graph') {
+          inputWrap.className = 'space-y-2 max-w-md';
+          inputWrap.innerHTML = `
+            <label class="text-xs font-bold text-slate-600 block">Enter Slope-Intercept Equation (e.g. <span class="font-mono">y = -3/2x + 2</span> or <span class="font-mono">y = 2x - 3</span>):</label>
+            <input id="ans-fulleq" type="text" value="${state.practice.textAns}" placeholder="y = mx + b" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-emerald-600 focus:outline-none font-mono text-base" />
+          `;
+        } else if (prob.type === 'hv-equation') {
+          inputWrap.className = 'max-w-sm';
+          inputWrap.innerHTML = `
+            <label class="text-xs font-bold text-slate-600 block mb-1.5">Enter Equation (e.g. <span class="font-mono">y = -4</span> or <span class="font-mono">x = 3</span>):</label>
+            <input id="ans-hveq" type="text" value="${state.practice.textAns}" placeholder="y = ... or x = ..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-emerald-600 focus:outline-none font-mono text-base" />
+          `;
+        } else if (prob.type === 'mcq') {
+          inputWrap.className = 'space-y-2.5';
+          prob.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left p-3.5 rounded-xl border-2 text-sm font-medium transition cursor-pointer ${
+              state.practice.mcqChoice === idx
+                ? 'border-emerald-600 bg-emerald-50 text-emerald-950 font-semibold'
+                : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+            }`;
+            btn.textContent = opt;
+            btn.addEventListener('click', () => {
+              state.practice.mcqChoice = idx;
+              renderApp();
+            });
+            inputWrap.appendChild(btn);
+          });
+        }
+        mainCard.appendChild(inputWrap);
+
+        // Action Buttons Row
+        const actionRow = document.createElement('div');
+        actionRow.className = 'flex flex-wrap items-center gap-3 pt-2';
+        actionRow.innerHTML = `
+          <button id="check-ans-btn" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+            Check Answer
+          </button>
+          ${
+            state.practice.feedback?.ok
+              ? `<button id="next-prob-btn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer">
+                  Next Challenge →
+                </button>`
+              : ''
+          }
+        `;
+        mainCard.appendChild(actionRow);
+
+        if (state.practice.feedback) {
+          const fb = document.createElement('div');
+          fb.className = `p-4 rounded-xl border text-sm leading-relaxed whitespace-pre-line ${
+            state.practice.feedback.ok
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+              : 'bg-rose-50 border-rose-300 text-rose-950'
+          }`;
+          fb.textContent = state.practice.feedback.msg;
+          mainCard.appendChild(fb);
+        }
+
+        container.appendChild(sidebar);
+        container.appendChild(mainCard);
+        root.appendChild(container);
+
+        // Bind Practice Listeners
+        document.getElementById('prac-hint-btn').addEventListener('click', () => {
+          state.practice.showHint = !state.practice.showHint;
+          renderApp();
+        });
+        document.getElementById('prac-sol-btn').addEventListener('click', () => {
+          state.practice.showSolution = !state.practice.showSolution;
+          renderApp();
+        });
+        document.getElementById('prac-new-btn').addEventListener('click', () => {
+          initNewPracticeProblem();
+          renderApp();
+        });
+
+        const clearPlotBtn = document.getElementById('clear-plot-btn');
+        if (clearPlotBtn) {
+          clearPlotBtn.addEventListener('click', () => {
+            state.practice.plottedPts = [];
+            renderApp();
+          });
+        }
+
+        const bindEnterToCheck = (el) => {
+          if (!el) return;
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') evaluateCurrentPractice();
+          });
+        };
+
+        const ansMath = document.getElementById('ans-math');
+        if (ansMath) {
+          ansMath.addEventListener('input', (e) => { state.practice.textAns = e.target.value; });
+          bindEnterToCheck(ansMath);
+        }
+        const ansXPair = document.getElementById('ans-xpair');
+        if (ansXPair) {
+          ansXPair.addEventListener('input', (e) => { state.practice.xPairAns = e.target.value; });
+          bindEnterToCheck(ansXPair);
+        }
+        const ansYPair = document.getElementById('ans-ypair');
+        if (ansYPair) {
+          ansYPair.addEventListener('input', (e) => { state.practice.yPairAns = e.target.value; });
+          bindEnterToCheck(ansYPair);
+        }
+        const ansFullEq = document.getElementById('ans-fulleq');
+        if (ansFullEq) {
+          ansFullEq.addEventListener('input', (e) => { state.practice.textAns = e.target.value; });
+          bindEnterToCheck(ansFullEq);
+        }
+        const ansHvEq = document.getElementById('ans-hveq');
+        if (ansHvEq) {
+          ansHvEq.addEventListener('input', (e) => { state.practice.textAns = e.target.value; });
+          bindEnterToCheck(ansHvEq);
+        }
+
+        document.getElementById('check-ans-btn').addEventListener('click', evaluateCurrentPractice);
+        const nextBtn = document.getElementById('next-prob-btn');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            initNewPracticeProblem();
+            renderApp();
+          });
+        }
+      }
+
+      function evaluateCurrentPractice() {
+        const prob = state.practice.problem;
+        let ok = false;
+
+        if (prob.type === 'math-input') {
+          const val = parseMathInput(state.practice.textAns);
+          ok = !isNaN(val) && Math.abs(val - prob.answerVal) < 1e-4;
+        } else if (prob.type === 'mcq') {
+          if (state.practice.mcqChoice === null) {
+            state.practice.feedback = { ok: false, msg: 'Please select one of the answer choices above first.' };
+            renderApp();
+            return;
+          }
+          ok = state.practice.mcqChoice === prob.correctIdx;
+        } else if (prob.type === 'intercept-pairs') {
+          const px = parseOrderedPair(state.practice.xPairAns);
+          const py = parseOrderedPair(state.practice.yPairAns);
+          ok = px !== null && py !== null &&
+            Math.abs(px.x - prob.xInt) < 1e-4 && Math.abs(px.y) < 1e-4 &&
+            Math.abs(py.x) < 1e-4 && Math.abs(py.y - prob.yInt) < 1e-4;
+        } else if (prob.type === 'equation-from-graph') {
+          const parsed = parseLinearEquation(state.practice.textAns);
+          const targetM = prob.mNum / prob.mDen;
+          ok = parsed !== null &&
+            parsed.kind === 'slope-intercept' &&
+            Math.abs(parsed.m - targetM) < 1e-4 &&
+            Math.abs(parsed.b - prob.b) < 1e-4;
+        } else if (prob.type === 'hv-equation') {
+          const parsed = parseLinearEquation(state.practice.textAns);
+          if (prob.isHoriz) {
+            ok = parsed !== null && parsed.kind === 'slope-intercept' && Math.abs(parsed.m) < 1e-6 && Math.abs(parsed.b - prob.val) < 1e-4;
+          } else {
+            ok = parsed !== null && parsed.kind === 'vertical' && Math.abs(parsed.x - prob.val) < 1e-4;
+          }
+        } else if (prob.type === 'graph-plot') {
+          const pts = state.practice.plottedPts;
+          if (pts.length < 2) {
+            state.practice.feedback = { ok: false, msg: 'Please click TWO distinct grid points on the coordinate plane to graph your line!' };
+            renderApp();
+            return;
+          }
+          const [pA, pB] = pts;
+          if (prob.subMode === 'hv') {
+            ok = prob.isHoriz
+              ? (pA.y === prob.val && pB.y === prob.val && pA.x !== pB.x)
+              : (pA.x === prob.val && pB.x === prob.val && pA.y !== pB.y);
+          } else if (prob.subMode === 'point-slope') {
+            const tm = prob.mNum / prob.mDen;
+            const tb = prob.givenPt.y - tm * prob.givenPt.x;
+            const hasGiven = (pA.x === prob.givenPt.x && pA.y === prob.givenPt.y) ||
+                             (pB.x === prob.givenPt.x && pB.y === prob.givenPt.y);
+            const onA = Math.abs(pA.y - (tm * pA.x + tb)) < 1e-4;
+            const onB = Math.abs(pB.y - (tm * pB.x + tb)) < 1e-4;
+            if (!hasGiven && onA && onB) {
+              state.practice.feedback = {
+                ok: false,
+                msg: `Your line has the right equation, but make sure one of your two plotted points is the given point (${prob.givenPt.x}, ${prob.givenPt.y})!`
+              };
+              renderApp();
+              return;
+            }
+            ok = hasGiven && onA && onB;
+          } else {
+            const tm = prob.mNum / prob.mDen;
+            const onA = Math.abs(pA.y - (tm * pA.x + prob.b)) < 1e-4;
+            const onB = Math.abs(pB.y - (tm * pB.x + prob.b)) < 1e-4;
+            ok = onA && onB;
+          }
+        }
+
+        if (ok) {
+          if (!state.practice.showSolution) {
+            markMastered(prob.skillId);
+          }
+          state.practice.streak += 1;
+          state.practice.feedback = {
+            ok: true,
+            msg: `✓ Accurate! Skill ${prob.skillId} badge ${state.practice.showSolution ? 'reviewed' : 'unlocked'}!\n${prob.solution}`
+          };
+        } else {
+          state.practice.streak = 0;
+          state.practice.feedback = {
+            ok: false,
+            msg: `✗ Not quite yet. Tip: ${prob.hint}`
+          };
+        }
+        renderApp();
+      }
+
+      // ==========================================
+      // 9. NAVIGATION, MODAL & TOP-LEVEL RENDER
+      // ==========================================
+      function jumpToPractice(skillCode) {
+        state.practice.selectedCode = skillCode;
+        initNewPracticeProblem();
+        state.activeTab = 'practice';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderChecklistModal() {
+        const grid = document.getElementById('checklist-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        SKILLS_LIST.forEach((sk) => {
+          const isDone = state.masteredSkills.includes(sk.id);
+          const item = document.createElement('div');
+          item.className = `p-3.5 rounded-2xl border flex items-start gap-3 transition ${
+            isDone ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200'
+          }`;
+          item.innerHTML = `
+            <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+              isDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'
+            }">${isDone ? '✓' : sk.id}</div>
+            <div class="flex-1">
+              <div class="text-xs font-bold text-slate-800 leading-snug">Skill ${sk.id}: ${sk.title}</div>
+              <div class="flex gap-3 mt-2">
+                <button type="button" class="modal-learn-btn text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">
+                  Open Interactive →
+                </button>
+                <button type="button" class="modal-prac-btn text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">
+                  Practice Challenge →
+                </button>
+              </div>
+            </div>
+          `;
+
+          item.querySelector('.modal-learn-btn').addEventListener('click', () => {
+            closeChecklistModal();
+            if (sk.tab === 'explore') {
+              state.exploreSub = sk.sub;
+              state.activeTab = 'explore';
+            } else if (sk.tab === 'proofs') {
+              state.proofsSub = sk.sub;
+              state.activeTab = 'proofs';
+            } else {
+              jumpToPractice(sk.code);
+              return;
+            }
+            renderApp();
+          });
+
+          item.querySelector('.modal-prac-btn').addEventListener('click', () => {
+            closeChecklistModal();
+            jumpToPractice(sk.code);
+          });
+
+          grid.appendChild(item);
+        });
+      }
+
+      function openChecklistModal() {
+        renderChecklistModal();
+        const modal = document.getElementById('checklist-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeChecklistModal() {
+        const modal = document.getElementById('checklist-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderApp() {
+        updateHeaderMasteryUI();
+
+        // Update Main Tab Highlights
+        document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+          const tab = btn.getAttribute('data-main-tab');
+          const active = tab === state.activeTab;
+          if (tab === 'explore') {
+            btn.className = `main-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition cursor-pointer ${
+              active ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'text-slate-600 hover:bg-slate-50 border border-transparent'
+            }`;
+          } else if (tab === 'proofs') {
+            btn.className = `main-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition cursor-pointer ${
+              active ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'text-slate-600 hover:bg-slate-50 border border-transparent'
+            }`;
+          } else {
+            btn.className = `main-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition cursor-pointer ${
+              active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'text-slate-600 hover:bg-slate-50 border border-transparent'
+            }`;
+          }
+        });
+
+        const root = document.getElementById('app-root');
+        root.innerHTML = '';
+
+        if (state.activeTab === 'explore') {
+          renderExploreTab(root);
+        } else if (state.activeTab === 'proofs') {
+          renderProofsTab(root);
+        } else {
+          renderPracticeTab(root);
+        }
+      }
+
+      // Top-level static event bindings
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.getAttribute('data-main-tab');
+          renderApp();
+        });
+      });
+
+      document.getElementById('open-checklist-btn').addEventListener('click', openChecklistModal);
+      document.getElementById('close-checklist-btn').addEventListener('click', closeChecklistModal);
+      document.getElementById('checklist-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'checklist-modal') closeChecklistModal();
+      });
+
+      // Initial Mount
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
