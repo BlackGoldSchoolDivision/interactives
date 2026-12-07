@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Alberta Grade 8 Math: Pythagorean Theorem Explorer</title>
   <style>
-    /* ==========================================================================
-       DESIGN TOKENS & RESET
-       ========================================================================== */
     :root {
       --bg-page: #f4f7fb;
       --bg-card: #ffffff;
@@ -17,20 +14,15 @@
       --text-main: #0f172a;
       --text-muted: #475569;
       --border-color: #cbd5e1;
-
-      /* Color coding for triangle components */
-      --leg-a: #2563eb;       /* Royal Blue */
+      --leg-a: #2563eb;
       --leg-a-light: #dbeafe;
       --leg-a-dark: #1d4ed8;
-
-      --leg-b: #059669;       /* Emerald Green */
+      --leg-b: #059669;
       --leg-b-light: #d1fae5;
       --leg-b-dark: #047857;
-
-      --hyp-c: #ea580c;       /* Vibrant Coral/Orange */
+      --hyp-c: #ea580c;
       --hyp-c-light: #ffedd5;
       --hyp-c-dark: #c2410c;
-
       --indigo: #4f46e5;
       --indigo-hover: #4338ca;
       --success: #16a34a;
@@ -39,7 +31,6 @@
       --warning-bg: #fef3c7;
       --danger: #dc2626;
       --danger-bg: #fee2e2;
-
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 18px;
@@ -47,12 +38,7 @@
       --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-page);
@@ -60,787 +46,115 @@
       line-height: 1.55;
       min-height: 100vh;
     }
-
-    /* ==========================================================================
-       HEADER & NAVIGATION
-       ========================================================================== */
     header {
       background: linear-gradient(135deg, var(--header-bg) 0%, var(--header-accent) 100%);
       color: #ffffff;
       padding: 1.25rem 1rem 0 1rem;
       box-shadow: var(--shadow-md);
     }
-
-    .header-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
-
-    .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-    }
-
-    .brand-badge {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      font-weight: 800;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-
-    .brand h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand p {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-    }
-
-    .curriculum-pill {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 0.4rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #e0e7ff;
-    }
-
-    /* Navigation Tabs */
-    .nav-tabs {
-      display: flex;
-      gap: 0.4rem;
-      overflow-x: auto;
-      padding-bottom: 0;
-    }
-
-    .nav-tab {
-      background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-      border: none;
-      padding: 0.85rem 1.2rem;
-      border-top-left-radius: 12px;
-      border-top-right-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .nav-tab:hover {
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-    }
-
-    .nav-tab.active {
-      background: var(--bg-page);
-      color: var(--text-main);
-      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.12);
-    }
-
-    .tab-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    .nav-tab.active .tab-num {
-      background: var(--indigo);
-      color: #ffffff;
-    }
-
-    /* ==========================================================================
-       MAIN CONTAINER & COMMON COMPONENTS
-       ========================================================================== */
-    main {
-      max-width: 1180px;
-      margin: 1.5rem auto 3rem auto;
-      padding: 0 1rem;
-    }
-
-    .tab-panel {
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--bg-card);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      border: 1px solid #e2e8f0;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .card-title {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-bottom: 0.4rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .card-subtitle {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-      margin-bottom: 1.25rem;
-    }
-
-    /* Color badges for Leg a, Leg b, Hypotenuse c */
-    .tag-a {
-      background: var(--leg-a-light);
-      color: var(--leg-a-dark);
-      font-weight: 700;
-      padding: 0.15rem 0.5rem;
-      border-radius: 6px;
-      display: inline-block;
-    }
-
-    .tag-b {
-      background: var(--leg-b-light);
-      color: var(--leg-b-dark);
-      font-weight: 700;
-      padding: 0.15rem 0.5rem;
-      border-radius: 6px;
-      display: inline-block;
-    }
-
-    .tag-c {
-      background: var(--hyp-c-light);
-      color: var(--hyp-c-dark);
-      font-weight: 700;
-      padding: 0.15rem 0.5rem;
-      border-radius: 6px;
-      display: inline-block;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      padding: 0.65rem 1.15rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.18s ease;
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--indigo);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--indigo-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      border-color: var(--border-color);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: #e2e8f0;
-    }
-
-    .btn-warning {
-      background: var(--warning-bg);
-      color: #92400e;
-      border-color: #fcd34d;
-    }
-
-    .btn-warning:hover:not(:disabled) {
-      background: #fde68a;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #ffffff;
-    }
-
-    .btn-success:hover:not(:disabled) {
-      background: #15803d;
-    }
-
-    /* ==========================================================================
-       TAB 1: LEARN & MODEL
-       ========================================================================== */
-    .explorer-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 1.5rem;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .explorer-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .svg-stage {
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: var(--radius-md);
-      padding: 0.75rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 410px;
-    }
-
-    .svg-stage svg {
-      width: 100%;
-      max-width: 500px;
-      height: auto;
-      overflow: visible;
-    }
-
-    .control-group {
-      margin-bottom: 1.25rem;
-      background: var(--bg-subtle);
-      padding: 1rem;
-      border-radius: var(--radius-md);
-    }
-
-    .slider-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      margin-bottom: 0.4rem;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      cursor: pointer;
-      accent-color: var(--indigo);
-      height: 8px;
-    }
-
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-top: 0.5rem;
-    }
-
-    .preset-btn {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      padding: 0.35rem 0.75rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .preset-btn:hover {
-      border-color: var(--indigo);
-      color: var(--indigo);
-      background: #eef2ff;
-    }
-
-    .toggle-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-top: 0.75rem;
-    }
-
-    .checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .equation-board {
-      background: #0f172a;
-      color: #f8fafc;
-      border-radius: var(--radius-md);
-      padding: 1.15rem;
-      margin-top: 1rem;
-    }
-
-    .eq-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.4rem 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 0.95rem;
-    }
-
-    .eq-row:last-child {
-      border-bottom: none;
-    }
-
-    .eq-highlight {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #fbbf24;
-    }
-
-    /* Worked Examples Sub-tabs */
-    .example-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .ex-tab-btn {
-      padding: 0.6rem 1rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background: var(--bg-subtle);
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .ex-tab-btn.active {
-      background: var(--indigo);
-      color: #ffffff;
-      border-color: var(--indigo);
-    }
-
-    .worked-example-box {
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 1.5rem;
-      align-items: center;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-    }
-
-    @media (max-width: 768px) {
-      .worked-example-box {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .step-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .step-item {
-      background: #ffffff;
-      border-left: 4px solid var(--indigo);
-      padding: 0.75rem 1rem;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .step-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      font-weight: 700;
-      color: var(--indigo);
-      margin-bottom: 0.2rem;
-    }
-
-    /* ==========================================================================
-       TAB 2: SPOT THE ERROR
-       ========================================================================== */
-    .error-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .error-pill {
-      padding: 0.5rem 0.9rem;
-      border-radius: 999px;
-      border: 1px solid var(--border-color);
-      background: #ffffff;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .error-pill.active {
-      background: var(--indigo);
-      color: #ffffff;
-      border-color: var(--indigo);
-    }
-
-    .error-pill.solved {
-      border-color: var(--success);
-      background: var(--success-bg);
-      color: #14532d;
-    }
-
-    .error-pill.active.solved {
-      background: var(--success);
-      color: #ffffff;
-    }
-
-    .student-work-card {
-      background: #fffbeb;
-      border: 2px dashed #f59e0b;
-      border-radius: var(--radius-md);
-      padding: 1.15rem;
-    }
-
-    .flawed-step {
-      background: #ffffff;
-      border: 2px solid #e2e8f0;
-      border-radius: var(--radius-sm);
-      padding: 0.75rem 1rem;
-      margin-bottom: 0.6rem;
-      cursor: pointer;
-      transition: all 0.15s;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .flawed-step:hover {
-      border-color: var(--indigo);
-      background: #f8fafc;
-    }
-
-    .flawed-step.selected-wrong {
-      border-color: var(--danger);
-      background: var(--danger-bg);
-    }
-
-    .flawed-step.selected-right {
-      border-color: var(--success);
-      background: var(--success-bg);
-    }
-
-    /* ==========================================================================
-       TAB 3: GUIDED PRACTICE
-       ========================================================================== */
-    .practice-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      background: var(--bg-subtle);
-      padding: 1rem;
-      border-radius: var(--radius-md);
-      margin-bottom: 1.5rem;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    select, input[type="number"], input[type="text"] {
-      padding: 0.6rem 0.85rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      font-size: 0.95rem;
-      background: #ffffff;
-      color: var(--text-main);
-    }
-
-    select:focus, input:focus {
-      outline: 2px solid var(--indigo);
-      border-color: var(--indigo);
-    }
-
-    .stats-bar {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .stat-badge {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      padding: 0.45rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .problem-workspace {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 1.75rem;
-      align-items: start;
-    }
-
-    @media (max-width: 820px) {
-      .problem-workspace {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .diagram-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius-md);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .answer-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-      margin: 1.15rem 0;
-    }
-
-    .mc-options {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 0.65rem;
-      margin: 1rem 0;
-    }
-
-    .mc-btn {
-      padding: 0.8rem 1rem;
-      border-radius: var(--radius-sm);
-      border: 2px solid var(--border-color);
-      background: #ffffff;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s;
-    }
-
-    .mc-btn:hover:not(:disabled) {
-      border-color: var(--indigo);
-      background: #eef2ff;
-    }
-
-    .mc-btn.selected {
-      border-color: var(--indigo);
-      background: #e0e7ff;
-    }
-
-    .mc-btn.correct {
-      border-color: var(--success);
-      background: var(--success-bg);
-      color: #14532d;
-    }
-
-    .mc-btn.incorrect {
-      border-color: var(--danger);
-      background: var(--danger-bg);
-      color: #7f1d1d;
-    }
-
-    .feedback-box {
-      border-radius: var(--radius-md);
-      padding: 1rem 1.15rem;
-      margin-top: 1rem;
-      font-size: 0.94rem;
-      display: none;
-    }
-
-    .feedback-box.show {
-      display: block;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .feedback-box.hint {
-      background: var(--warning-bg);
-      border-left: 5px solid var(--warning);
-      color: #78350f;
-    }
-
-    .feedback-box.success {
-      background: var(--success-bg);
-      border-left: 5px solid var(--success);
-      color: #14532d;
-    }
-
-    .feedback-box.error {
-      background: var(--danger-bg);
-      border-left: 5px solid var(--danger);
-      color: #7f1d1d;
-    }
-
-    .hint-stack {
-      margin-top: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-
-    .hint-card {
-      background: #eef2ff;
-      border-left: 4px solid var(--indigo);
-      padding: 0.7rem 0.95rem;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      font-size: 0.9rem;
-    }
-
-    /* ==========================================================================
-       TAB 4: MASTERY CHECK (QUIZ)
-       ========================================================================== */
-    .quiz-progress-bar {
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 1.5rem;
-    }
-
-    .quiz-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--indigo), var(--leg-b));
-      width: 0%;
-      transition: width 0.3s ease;
-    }
-
-    .quiz-question-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius-md);
-      padding: 1.35rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .q-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.75rem;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .q-skill-badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      background: #e0e7ff;
-      color: var(--indigo);
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-    }
-
-    .quiz-grid-item {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 1.25rem;
-      align-items: center;
-    }
-
-    @media (max-width: 720px) {
-      .quiz-grid-item {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .results-summary {
-      background: linear-gradient(135deg, #1e293b, #312e81);
-      color: #ffffff;
-      border-radius: var(--radius-lg);
-      padding: 1.75rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .skill-breakdown-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.85rem;
-      margin-top: 1.25rem;
-    }
-
-    .skill-meter {
-      background: rgba(255, 255, 255, 0.12);
-      padding: 0.85rem;
-      border-radius: var(--radius-sm);
-    }
-
-    .math-inline {
-      font-family: "Cambria Math", "Times New Roman", serif;
-      font-size: 1.05em;
-    }
+    .header-inner { max-width: 1180px; margin: 0 auto; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+    .brand { display: flex; align-items: center; gap: 0.85rem; }
+    .brand-badge { width: 46px; height: 46px; border-radius: 12px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.25); }
+    .brand h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.85rem; color: #cbd5e1; }
+    .curriculum-pill { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: #e0e7ff; }
+    .nav-tabs { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0; }
+    .nav-tab { background: rgba(255, 255, 255, 0.08); color: #cbd5e1; border: none; padding: 0.85rem 1.2rem; border-top-left-radius: 12px; border-top-right-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.5rem; }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    .nav-tab.active { background: var(--bg-page); color: var(--text-main); box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.12); }
+    .tab-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.78rem; font-weight: 700; background: rgba(255, 255, 255, 0.2); }
+    .nav-tab.active .tab-num { background: var(--indigo); color: #ffffff; }
+    main { max-width: 1180px; margin: 1.5rem auto 3rem auto; padding: 0 1rem; }
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .card { background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .card-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem; }
+    .card-subtitle { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.25rem; }
+    .tag-a { background: var(--leg-a-light); color: var(--leg-a-dark); font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 6px; display: inline-block; }
+    .tag-b { background: var(--leg-b-light); color: var(--leg-b-dark); font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 6px; display: inline-block; }
+    .tag-c { background: var(--hyp-c-light); color: var(--hyp-c-dark); font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 6px; display: inline-block; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.65rem 1.15rem; border-radius: var(--radius-sm); font-size: 0.92rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.18s ease; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--indigo); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--indigo-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-subtle); color: var(--text-main); border-color: var(--border-color); }
+    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-warning { background: var(--warning-bg); color: #92400e; border-color: #fcd34d; }
+    .btn-warning:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .explorer-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 900px) { .explorer-grid { grid-template-columns: 1fr; } }
+    .svg-stage { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: var(--radius-md); padding: 0.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 410px; }
+    .svg-stage svg { width: 100%; max-width: 500px; height: auto; overflow: visible; }
+    .control-group { margin-bottom: 1.25rem; background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); }
+    .slider-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 0.4rem; }
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--indigo); height: 8px; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.5rem; }
+    .preset-btn { background: #ffffff; border: 1px solid var(--border-color); border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .preset-btn:hover { border-color: var(--indigo); color: var(--indigo); background: #eef2ff; }
+    .toggle-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.75rem; }
+    .checkbox-label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .equation-board { background: #0f172a; color: #f8fafc; border-radius: var(--radius-md); padding: 1.15rem; margin-top: 1rem; }
+    .eq-row { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.95rem; }
+    .eq-row:last-child { border-bottom: none; }
+    .eq-highlight { font-size: 1.1rem; font-weight: 700; color: #fbbf24; }
+    .example-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .ex-tab-btn { padding: 0.6rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-subtle); font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: all 0.15s; }
+    .ex-tab-btn.active { background: var(--indigo); color: #ffffff; border-color: var(--indigo); }
+    .worked-example-box { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 1.25rem; }
+    @media (max-width: 768px) { .worked-example-box { grid-template-columns: 1fr; } }
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+    .step-item { background: #ffffff; border-left: 4px solid var(--indigo); padding: 0.75rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
+    .step-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; color: var(--indigo); margin-bottom: 0.2rem; }
+    .error-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .error-pill { padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid var(--border-color); background: #ffffff; font-weight: 600; font-size: 0.86rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; }
+    .error-pill.active { background: var(--indigo); color: #ffffff; border-color: var(--indigo); }
+    .error-pill.solved { border-color: var(--success); background: var(--success-bg); color: #14532d; }
+    .error-pill.active.solved { background: var(--success); color: #ffffff; }
+    .student-work-card { background: #fffbeb; border: 2px dashed #f59e0b; border-radius: var(--radius-md); padding: 1.15rem; }
+    .flawed-step { background: #ffffff; border: 2px solid #e2e8f0; border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 0.6rem; cursor: pointer; transition: all 0.15s; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+    .flawed-step:hover { border-color: var(--indigo); background: #f8fafc; }
+    .flawed-step.selected-wrong { border-color: var(--danger); background: var(--danger-bg); }
+    .flawed-step.selected-right { border-color: var(--success); background: var(--success-bg); }
+    .practice-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; }
+    .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    select, input[type="number"], input[type="text"] { padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-size: 0.95rem; background: #ffffff; color: var(--text-main); }
+    select:focus, input:focus { outline: 2px solid var(--indigo); border-color: var(--indigo); }
+    .stats-bar { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .stat-badge { background: #ffffff; border: 1px solid var(--border-color); padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; }
+    .problem-workspace { display: grid; grid-template-columns: 340px 1fr; gap: 1.75rem; align-items: start; }
+    @media (max-width: 820px) { .problem-workspace { grid-template-columns: 1fr; } }
+    .diagram-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .answer-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 1.15rem 0; }
+    .mc-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.65rem; margin: 1rem 0; }
+    .mc-btn { padding: 0.8rem 1rem; border-radius: var(--radius-sm); border: 2px solid var(--border-color); background: #ffffff; font-weight: 600; font-size: 0.95rem; cursor: pointer; text-align: left; transition: all 0.15s; }
+    .mc-btn:hover:not(:disabled) { border-color: var(--indigo); background: #eef2ff; }
+    .mc-btn.selected { border-color: var(--indigo); background: #e0e7ff; }
+    .mc-btn.correct { border-color: var(--success); background: var(--success-bg); color: #14532d; }
+    .mc-btn.incorrect { border-color: var(--danger); background: var(--danger-bg); color: #7f1d1d; }
+    .feedback-box { border-radius: var(--radius-md); padding: 1rem 1.15rem; margin-top: 1rem; font-size: 0.94rem; display: none; }
+    .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .feedback-box.hint { background: var(--warning-bg); border-left: 5px solid var(--warning); color: #78350f; }
+    .feedback-box.success { background: var(--success-bg); border-left: 5px solid var(--success); color: #14532d; }
+    .feedback-box.error { background: var(--danger-bg); border-left: 5px solid var(--danger); color: #7f1d1d; }
+    .hint-stack { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.55rem; }
+    .hint-card { background: #eef2ff; border-left: 4px solid var(--indigo); padding: 0.7rem 0.95rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.9rem; }
+    .quiz-progress-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 1.5rem; }
+    .quiz-progress-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--leg-b)); width: 0%; transition: width 0.3s ease; }
+    .quiz-question-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 1.35rem; margin-bottom: 1.25rem; }
+    .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
+    .q-skill-badge { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: #e0e7ff; color: var(--indigo); padding: 0.25rem 0.65rem; border-radius: 999px; }
+    .quiz-grid-item { display: grid; grid-template-columns: 260px 1fr; gap: 1.25rem; align-items: center; }
+    @media (max-width: 720px) { .quiz-grid-item { grid-template-columns: 1fr; } }
+    .results-summary { background: linear-gradient(135deg, #1e293b, #312e81); color: #ffffff; border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem; }
+    .skill-breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-top: 1.25rem; }
+    .skill-meter { background: rgba(255, 255, 255, 0.12); padding: 0.85rem; border-radius: var(--radius-sm); }
   </style>
 </head>
 <body>
-
-  <!-- ========================================================================
-       HEADER & TAB NAVIGATION
-       ======================================================================== -->
   <header>
     <div class="header-inner">
       <div class="header-top">
@@ -853,42 +167,26 @@
         </div>
         <div class="curriculum-pill">Alberta Grade 8 Math • Shape &amp; Space</div>
       </div>
-
       <nav class="nav-tabs" role="tablist">
-        <button class="nav-tab active" data-tab="learn" role="tab" aria-selected="true">
-          <span class="tab-num">1</span> Learn &amp; Model
-        </button>
-        <button class="nav-tab" data-tab="errors" role="tab" aria-selected="false">
-          <span class="tab-num">2</span> Spot the Error!
-        </button>
-        <button class="nav-tab" data-tab="practice" role="tab" aria-selected="false">
-          <span class="tab-num">3</span> Guided Practice
-        </button>
-        <button class="nav-tab" data-tab="quiz" role="tab" aria-selected="false">
-          <span class="tab-num">4</span> Mastery Check
-        </button>
+        <button class="nav-tab active" data-tab="learn" role="tab" aria-selected="true"><span class="tab-num">1</span> Learn &amp; Model</button>
+        <button class="nav-tab" data-tab="errors" role="tab" aria-selected="false"><span class="tab-num">2</span> Spot the Error!</button>
+        <button class="nav-tab" data-tab="practice" role="tab" aria-selected="false"><span class="tab-num">3</span> Guided Practice</button>
+        <button class="nav-tab" data-tab="quiz" role="tab" aria-selected="false"><span class="tab-num">4</span> Mastery Check</button>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- ======================================================================
-         TAB 1: LEARN & MODEL
-         ====================================================================== -->
     <section id="tab-learn" class="tab-panel active">
       <div class="card">
         <h2 class="card-title">Interactive Area Square Model</h2>
         <p class="card-subtitle">
           In any <strong>right triangle</strong>, the two sides forming the 90° right angle are called <strong>legs</strong> (<span class="tag-a">a</span> and <span class="tag-b">b</span>). The longest side across from the 90° angle is the <strong>hypotenuse</strong> (<span class="tag-c">c</span>). The area of the square on the hypotenuse equals the sum of the areas of the squares on the two legs!
         </p>
-
         <div class="explorer-grid">
-          <!-- Interactive SVG Area Canvas -->
           <div class="svg-stage">
             <svg id="model-svg" viewBox="-160 -160 440 440" aria-label="Pythagorean Theorem Square Area Model"></svg>
           </div>
-
-          <!-- Controls & Live Math Breakdown -->
           <div>
             <div class="control-group">
               <div class="slider-header">
@@ -896,13 +194,11 @@
                 <span id="val-a-display" class="tag-a">a = 3 units</span>
               </div>
               <input type="range" id="slider-a" min="2" max="10" step="1" value="3" />
-
               <div class="slider-header" style="margin-top: 1rem;">
                 <span style="color: var(--leg-b-dark);">Leg b (Green Side)</span>
                 <span id="val-b-display" class="tag-b">b = 4 units</span>
               </div>
               <input type="range" id="slider-b" min="2" max="10" step="1" value="4" />
-
               <div style="margin-top: 1rem; font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">
                 Try Famous Right Triangles (Pythagorean Triples &amp; Non-Triples):
               </div>
@@ -913,62 +209,38 @@
                 <button class="preset-btn" onclick="setModelSides(8, 15)">8 - 15 - 17 (Triple)</button>
                 <button class="preset-btn" onclick="setModelSides(5, 7)">5 - 7 - √74 (Decimal)</button>
               </div>
-
               <div class="toggle-row">
-                <label class="checkbox-label">
-                  <input type="checkbox" id="toggle-grid" checked /> Show Unit Grid Squares
-                </label>
-                <label class="checkbox-label">
-                  <input type="checkbox" id="toggle-labels" checked /> Show Side &amp; Area Labels
-                </label>
+                <label class="checkbox-label"><input type="checkbox" id="toggle-grid" checked /> Show Unit Grid Squares</label>
+                <label class="checkbox-label"><input type="checkbox" id="toggle-labels" checked /> Show Side &amp; Area Labels</label>
               </div>
             </div>
-
-            <!-- Live Calculation Panel -->
-            <div class="equation-board" id="model-math-board">
-              <!-- Populated dynamically by JS -->
-            </div>
+            <div class="equation-board" id="model-math-board"></div>
           </div>
         </div>
       </div>
 
-      <!-- Step-by-Step Worked Examples -->
       <div class="card">
         <h2 class="card-title">Step-by-Step Worked Examples</h2>
         <p class="card-subtitle">Explore the 4 core Alberta Grade 8 problem types before trying them yourself.</p>
-
         <div class="example-tabs" id="worked-ex-tabs">
           <button class="ex-tab-btn active" data-ex="0">A. Square Areas &amp; Labeling</button>
           <button class="ex-tab-btn" data-ex="1">B. Finding the Hypotenuse (c)</button>
           <button class="ex-tab-btn" data-ex="2">C. Finding a Missing Leg (a or b)</button>
           <button class="ex-tab-btn" data-ex="3">D. Verifying a Right Triangle</button>
         </div>
-
-        <div id="worked-ex-content" class="worked-example-box">
-          <!-- Populated dynamically by JS -->
-        </div>
+        <div id="worked-ex-content" class="worked-example-box"></div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         TAB 2: SPOT THE ERROR!
-         ====================================================================== -->
     <section id="tab-errors" class="tab-panel">
       <div class="card">
         <h2 class="card-title">Spot the Error! Be the Math Detective</h2>
-        <p class="card-subtitle">
-          Below are real mistakes Grade 8 students often make when solving Pythagorean theorem problems. Click the step where the mistake happened, read why it's tricky, and fix the final answer!
-        </p>
-
+        <p class="card-subtitle">Below are real mistakes Grade 8 students often make when solving Pythagorean theorem problems. Click the step where the mistake happened, read why it's tricky, and fix the final answer!</p>
         <div class="error-nav" id="error-case-nav"></div>
-
         <div id="error-workspace"></div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         TAB 3: GUIDED PRACTICE
-         ====================================================================== -->
     <section id="tab-practice" class="tab-panel">
       <div class="card">
         <div class="practice-toolbar">
@@ -981,126 +253,74 @@
               <option value="leg">Find Missing Leg (a or b)</option>
               <option value="verify">Verify Right Triangle &amp; Word Problems</option>
             </select>
-
             <label for="practice-diff" style="font-weight: 700; font-size: 0.9rem; margin-left: 0.5rem;">Numbers:</label>
             <select id="practice-diff">
               <option value="whole">Whole Numbers (Triples)</option>
               <option value="decimal">Decimals (Round to 1 decimal place)</option>
             </select>
           </div>
-
           <div class="stats-bar">
             <div class="stat-badge">🔥 Streak: <span id="stat-streak">0</span></div>
             <div class="stat-badge">✅ Solved: <span id="stat-solved">0</span></div>
           </div>
         </div>
-
         <div class="problem-workspace">
           <div class="diagram-box">
             <svg id="practice-svg" viewBox="-175 -165 350 330" style="width: 100%; max-width: 310px; height: auto;"></svg>
-            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">
-              Diagram not drawn to exact scale. Look for the 90° right-angle symbol!
-            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">Diagram not drawn to exact scale. Look for the 90° right-angle symbol!</div>
           </div>
-
           <div>
             <div id="practice-category-tag" class="q-skill-badge" style="margin-bottom: 0.6rem;">Topic</div>
             <h3 id="practice-question-text" style="font-size: 1.15rem; margin-bottom: 0.75rem;">Loading question...</h3>
-
-            <!-- Dynamic input area (Numeric input or Multiple Choice buttons) -->
             <div id="practice-input-area"></div>
-
             <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.75rem;">
               <button class="btn btn-primary" id="btn-check-answer">Check My Answer</button>
               <button class="btn btn-warning" id="btn-get-hint">💡 Get Step-by-Step Hint (<span id="hint-count">0</span>/3)</button>
               <button class="btn btn-secondary" id="btn-next-problem">Next Problem →</button>
             </div>
-
-            <!-- Smart Diagnostic Feedback Box -->
             <div id="practice-feedback" class="feedback-box"></div>
-
-            <!-- Progressive Hints Container -->
             <div id="practice-hints-container" class="hint-stack"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         TAB 4: MASTERY CHECK
-         ====================================================================== -->
     <section id="tab-quiz" class="tab-panel">
       <div class="card">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem;">
           <div>
             <h2 class="card-title">Alberta Grade 8 Mastery Check</h2>
-            <p class="card-subtitle" style="margin-bottom: 0;">
-              Complete all 8 questions covering every outcome. Round decimal answers to <strong>1 decimal place</strong> (e.g., 7.8).
-            </p>
+            <p class="card-subtitle" style="margin-bottom: 0;">Complete all 8 questions covering every outcome. Round decimal answers to <strong>1 decimal place</strong> (e.g., 7.8).</p>
           </div>
           <button class="btn btn-secondary" id="btn-new-quiz">🔄 Generate Fresh Quiz</button>
         </div>
-
-        <div class="quiz-progress-bar">
-          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
-        </div>
-
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
         <div id="quiz-results-area"></div>
-
         <div id="quiz-questions-container"></div>
-
         <div style="text-align: center; margin-top: 1.5rem;">
-          <button class="btn btn-success" id="btn-submit-quiz" style="font-size: 1.05rem; padding: 0.85rem 2rem;">
-            Submit Mastery Check &amp; View Report
-          </button>
+          <button class="btn btn-success" id="btn-submit-quiz" style="font-size: 1.05rem; padding: 0.85rem 2rem;">Submit Mastery Check &amp; View Report</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ========================================================================
-       APPLICATION LOGIC
-       ======================================================================== -->
   <script>
-    /* ------------------------------------------------------------------------
-       UTILITY FUNCTIONS
-       ------------------------------------------------------------------------ */
     const round1 = (num) => Math.round(num * 10) / 10;
     const round2 = (num) => Math.round(num * 100) / 100;
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const TRIPLES = [[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[7,24,25],[12,16,20],[10,24,26]];
 
-    const TRIPLES = [
-      [3, 4, 5],
-      [6, 8, 10],
-      [5, 12, 13],
-      [9, 12, 15],
-      [8, 15, 17],
-      [7, 24, 25],
-      [12, 16, 20],
-      [10, 24, 26]
-    ];
-
-    /* ------------------------------------------------------------------------
-       TAB NAVIGATION
-       ------------------------------------------------------------------------ */
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-tab').forEach(b => {
-          b.classList.remove('active');
-          b.setAttribute('aria-selected', 'false');
-        });
+        document.querySelectorAll('.nav-tab').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-
         btn.classList.add('active');
         btn.setAttribute('aria-selected', 'true');
         document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
       });
     });
 
-    /* ------------------------------------------------------------------------
-       SECTION 1: INTERACTIVE AREA MODEL
-       ------------------------------------------------------------------------ */
     const sliderA = document.getElementById('slider-a');
     const sliderB = document.getElementById('slider-b');
     const toggleGrid = document.getElementById('toggle-grid');
@@ -1109,7 +329,6 @@
     function setModelSides(a, b) {
       sliderA.value = Math.min(10, a);
       sliderB.value = Math.min(10, b);
-      // Allow 12 or 15 if clicked from preset even though slider max is 10
       renderAreaModel(a, b);
     }
 
@@ -1123,58 +342,29 @@
       document.getElementById('val-a-display').textContent = `a = ${a} units`;
       document.getElementById('val-b-display').textContent = `b = ${b} units`;
 
-      // Update Math Breakdown Board
-      const board = document.getElementById('model-math-board');
-      board.innerHTML = `
-        <div class="eq-row">
-          <span>Area of Blue Square (<span style="color:#93c5fd;">a²</span>):</span>
-          <span>${a}² = <strong>${a * a} square units</strong></span>
-        </div>
-        <div class="eq-row">
-          <span>Area of Green Square (<span style="color:#6ee7b7;">b²</span>):</span>
-          <span>${b}² = <strong>${b * b} square units</strong></span>
-        </div>
-        <div class="eq-row">
-          <span>Area of Orange Square (<span style="color:#fdba74;">c² = a² + b²</span>):</span>
-          <span>${a * a} + ${b * b} = <strong>${c2} square units</strong></span>
-        </div>
-        <div class="eq-row eq-highlight">
-          <span>Hypotenuse Length (c = √${c2}):</span>
-          <span>${isWhole ? `c = ${c} units (Exact!)` : `c ≈ ${round2(c)} units`}</span>
-        </div>
+      document.getElementById('model-math-board').innerHTML = `
+        <div class="eq-row"><span>Area of Blue Square (<span style="color:#93c5fd;">a²</span>):</span><span>${a}² = <strong>${a * a} square units</strong></span></div>
+        <div class="eq-row"><span>Area of Green Square (<span style="color:#6ee7b7;">b²</span>):</span><span>${b}² = <strong>${b * b} square units</strong></span></div>
+        <div class="eq-row"><span>Area of Orange Square (<span style="color:#fdba74;">c² = a² + b²</span>):</span><span>${a * a} + ${b * b} = <strong>${c2} square units</strong></span></div>
+        <div class="eq-row eq-highlight"><span>Hypotenuse Length (c = √${c2}):</span><span>${isWhole ? `c = ${c} units (Exact!)` : `c ≈ ${round2(c)} units`}</span></div>
       `;
 
-      // Render SVG Geometric Square Model
       const svg = document.getElementById('model-svg');
       const showGrid = toggleGrid.checked;
       const showLabels = toggleLabels.checked;
-
-      // Dynamic scaling so the triangle + 3 squares always fit cleanly inside viewBox
-      // Right angle at (0, 0). Leg a goes UP to (0, -A_px). Leg b goes RIGHT to (B_px, 0).
       const scale = Math.min(20, 210 / Math.max(a, b, (a + b) * 0.65));
       const A_px = a * scale;
       const B_px = b * scale;
       const C_px = Math.hypot(A_px, B_px);
 
-      // Generous padding around all outer edges so side labels never clip or overlap squares
-      const padLeft = 64;
-      const padRight = 76;
-      const padTop = 44;
-      const padBottom = 42;
-
+      const padLeft = 64, padRight = 76, padTop = 44, padBottom = 42;
       const minX = -A_px - padLeft;
       const minY = -(A_px + B_px) - padTop;
       const totalW = (2 * A_px + B_px) + padLeft + padRight;
       const totalH = (A_px + 2 * B_px) + padTop + padBottom;
       svg.setAttribute('viewBox', `${minX} ${minY} ${totalW} ${totalH}`);
 
-      let svgHTML = '';
-
-      // 1. Square on Leg a (left of vertical leg from (0,0) to (0, -A_px))
-      svgHTML += `
-        <rect x="${-A_px}" y="${-A_px}" width="${A_px}" height="${A_px}"
-              fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" />
-      `;
+      let svgHTML = `<rect x="${-A_px}" y="${-A_px}" width="${A_px}" height="${A_px}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" />`;
       if (showGrid && a <= 15) {
         for (let i = 1; i < a; i++) {
           const pos = -i * scale;
@@ -1182,12 +372,7 @@
           svgHTML += `<line x1="0" y1="${pos}" x2="${-A_px}" y2="${pos}" stroke="#93c5fd" stroke-width="1" />`;
         }
       }
-
-      // 2. Square on Leg b (below horizontal leg from (0,0) to (B_px, 0))
-      svgHTML += `
-        <rect x="0" y="0" width="${B_px}" height="${B_px}"
-              fill="#d1fae5" stroke="#059669" stroke-width="2.5" />
-      `;
+      svgHTML += `<rect x="0" y="0" width="${B_px}" height="${B_px}" fill="#d1fae5" stroke="#059669" stroke-width="2.5" />`;
       if (showGrid && b <= 15) {
         for (let i = 1; i < b; i++) {
           const pos = i * scale;
@@ -1195,296 +380,123 @@
           svgHTML += `<line x1="0" y1="${pos}" x2="${B_px}" y2="${pos}" stroke="#6ee7b7" stroke-width="1" />`;
         }
       }
-
-      // 3. Square on Hypotenuse c (from P1=(0, -A_px) to P2=(B_px, 0))
-      // Outward normal vector for P1->P2 = (B_px, A_px) in SVG y-down is (A_px, -B_px)
-      const p1x = 0, p1y = -A_px;
-      const p2x = B_px, p2y = 0;
-      const p3x = B_px + A_px, p3y = -B_px;
-      const p4x = A_px, p4y = -(A_px + B_px);
-
-      svgHTML += `
-        <polygon points="${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y} ${p4x},${p4y}"
-                 fill="#ffedd5" stroke="#ea580c" stroke-width="2.5" />
-      `;
-
-      // Grid lines inside Hypotenuse square if it's an exact integer length
+      const p1x = 0, p1y = -A_px, p2x = B_px, p2y = 0, p3x = B_px + A_px, p3y = -B_px, p4x = A_px, p4y = -(A_px + B_px);
+      svgHTML += `<polygon points="${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y} ${p4x},${p4y}" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5" />`;
       if (showGrid && isWhole && c <= 17) {
         for (let i = 1; i < c; i++) {
           const t = i / c;
-          const sx1 = p1x + t * (p2x - p1x);
-          const sy1 = p1y + t * (p2y - p1y);
-          const ex1 = p4x + t * (p3x - p4x);
-          const ey1 = p4y + t * (p3y - p4y);
-          svgHTML += `<line x1="${sx1}" y1="${sy1}" x2="${ex1}" y2="${ey1}" stroke="#fdba74" stroke-width="1" />`;
-
-          const sx2 = p1x + t * (p4x - p1x);
-          const sy2 = p1y + t * (p4y - p1y);
-          const ex2 = p2x + t * (p3x - p2x);
-          const ey2 = p2y + t * (p3y - p2y);
-          svgHTML += `<line x1="${sx2}" y1="${sy2}" x2="${ex2}" y2="${ey2}" stroke="#fdba74" stroke-width="1" />`;
+          svgHTML += `<line x1="${p1x + t*(p2x-p1x)}" y1="${p1y + t*(p2y-p1y)}" x2="${p4x + t*(p3x-p4x)}" y2="${p4y + t*(p3y-p4y)}" stroke="#fdba74" stroke-width="1" />`;
+          svgHTML += `<line x1="${p1x + t*(p4x-p1x)}" y1="${p1y + t*(p4y-p1y)}" x2="${p2x + t*(p3x-p2x)}" y2="${p2y + t*(p3y-p2y)}" stroke="#fdba74" stroke-width="1" />`;
         }
       }
-
-      // 4. Right Triangle Core
-      svgHTML += `
-        <polygon points="0,0 0,${-A_px} ${B_px},0"
-                 fill="#ffffff" stroke="#0f172a" stroke-width="3" />
-      `;
-
-      // Right angle symbol at (0,0)
+      svgHTML += `<polygon points="0,0 0,${-A_px} ${B_px},0" fill="#ffffff" stroke="#0f172a" stroke-width="3" />`;
       const ra = Math.min(14, Math.min(A_px, B_px) * 0.28);
-      svgHTML += `
-        <polyline points="0,${-ra} ${ra},${-ra} ${ra},0"
-                  fill="none" stroke="#0f172a" stroke-width="2" />
-      `;
+      svgHTML += `<polyline points="0,${-ra} ${ra},${-ra} ${ra},0" fill="none" stroke="#0f172a" stroke-width="2" />`;
 
-      // 5. Non-overlapping Labels
       if (showLabels) {
         const baseFont = Math.max(12, Math.min(16, totalW * 0.036));
         const fontA = Math.max(9.5, Math.min(baseFont, A_px * 0.27));
         const fontB = Math.max(9.5, Math.min(baseFont, B_px * 0.27));
         const fontC = Math.max(10.5, Math.min(baseFont, C_px * 0.24));
         const sideFont = Math.max(11.5, Math.min(15, totalW * 0.033));
-
-        // Area labels centered inside each square with soft matching halos so grid lines stay legible
         svgHTML += `
-          <text x="${-A_px / 2}" y="${-A_px / 2}" text-anchor="middle" dominant-baseline="middle"
-                font-size="${fontA}" font-weight="800" fill="#1e3a8a"
-                paint-order="stroke" stroke="#dbeafe" stroke-width="5" stroke-linejoin="round">
-            a² = ${a * a}
-          </text>
-          <text x="${B_px / 2}" y="${B_px / 2}" text-anchor="middle" dominant-baseline="middle"
-                font-size="${fontB}" font-weight="800" fill="#065f46"
-                paint-order="stroke" stroke="#d1fae5" stroke-width="5" stroke-linejoin="round">
-            b² = ${b * b}
-          </text>
-          <text x="${(p1x + p3x) / 2}" y="${(p1y + p3y) / 2}" text-anchor="middle" dominant-baseline="middle"
-                font-size="${fontC}" font-weight="800" fill="#9a3412"
-                paint-order="stroke" stroke="#ffedd5" stroke-width="5" stroke-linejoin="round">
-            c² = ${c2}
-          </text>
+          <text x="${-A_px/2}" y="${-A_px/2}" text-anchor="middle" dominant-baseline="middle" font-size="${fontA}" font-weight="800" fill="#1e3a8a" paint-order="stroke" stroke="#dbeafe" stroke-width="5" stroke-linejoin="round">a² = ${a*a}</text>
+          <text x="${B_px/2}" y="${B_px/2}" text-anchor="middle" dominant-baseline="middle" font-size="${fontB}" font-weight="800" fill="#065f46" paint-order="stroke" stroke="#d1fae5" stroke-width="5" stroke-linejoin="round">b² = ${b*b}</text>
+          <text x="${(p1x+p3x)/2}" y="${(p1y+p3y)/2}" text-anchor="middle" dominant-baseline="middle" font-size="${fontC}" font-weight="800" fill="#9a3412" paint-order="stroke" stroke="#ffedd5" stroke-width="5" stroke-linejoin="round">c² = ${c2}</text>
         `;
-
-        // Side length labels placed cleanly OUTSIDE the outer edges of each square
-        const cEdgeMidX = (p3x + p4x) / 2;
-        const cEdgeMidY = (p3y + p4y) / 2;
-        const cNormX = A_px / C_px;
-        const cNormY = -B_px / C_px;
-        const cLabelX = cEdgeMidX + cNormX * 14;
-        const cLabelY = cEdgeMidY + cNormY * 14;
-
+        const cLabelX = (p3x+p4x)/2 + (A_px/C_px)*14;
+        const cLabelY = (p3y+p4y)/2 + (-B_px/C_px)*14;
         svgHTML += `
-          <text x="${-A_px - 10}" y="${-A_px / 2}" text-anchor="end" dominant-baseline="middle"
-                font-size="${sideFont}" font-weight="800" fill="#1d4ed8">a = ${a}</text>
-          <text x="${B_px / 2}" y="${B_px + 20}" text-anchor="middle" dominant-baseline="middle"
-                font-size="${sideFont}" font-weight="800" fill="#047857">b = ${b}</text>
-          <text x="${cLabelX}" y="${cLabelY}" text-anchor="start" dominant-baseline="middle"
-                font-size="${sideFont}" font-weight="800" fill="#c2410c">
-            c = ${isWhole ? c : '≈' + round1(c)}
-          </text>
+          <text x="${-A_px - 10}" y="${-A_px/2}" text-anchor="end" dominant-baseline="middle" font-size="${sideFont}" font-weight="800" fill="#1d4ed8">a = ${a}</text>
+          <text x="${B_px/2}" y="${B_px + 20}" text-anchor="middle" dominant-baseline="middle" font-size="${sideFont}" font-weight="800" fill="#047857">b = ${b}</text>
+          <text x="${cLabelX}" y="${cLabelY}" text-anchor="start" dominant-baseline="middle" font-size="${sideFont}" font-weight="800" fill="#c2410c">c = ${isWhole ? c : '≈' + round1(c)}</text>
         `;
       }
-
       svg.innerHTML = svgHTML;
     }
-
     sliderA.addEventListener('input', () => renderAreaModel());
     sliderB.addEventListener('input', () => renderAreaModel());
     toggleGrid.addEventListener('change', () => renderAreaModel());
     toggleLabels.addEventListener('change', () => renderAreaModel());
 
-    /* ------------------------------------------------------------------------
-       HELPER: DYNAMIC ROTATED RIGHT TRIANGLE SVG GENERATOR
-       ------------------------------------------------------------------------ */
-    function drawRightTriangleSVG({
-      legA = 6,
-      legB = 8,
-      labelA = '6 cm',
-      labelB = '8 cm',
-      labelC = 'c = ?',
-      highlightTarget = 'c', // 'a', 'b', 'c', 'none', 'areaA', 'areaB', 'areaC'
-      rotation = 0,          // degrees: 0, 90, 180, 270, or custom angle
-      showSquares = false,
-      areaTextA = '',
-      areaTextB = '',
-      areaTextC = ''
-    }) {
-      // Normalize triangle display proportions so extreme ratios (like 7-24-25) still look clear
-      const ratio = legA / legB;
-      const clampedRatio = Math.max(0.55, Math.min(1.8, ratio));
-
+    function drawRightTriangleSVG({ legA=6, legB=8, labelA='6 cm', labelB='8 cm', labelC='c = ?', highlightTarget='c', rotation=0, showSquares=false, areaTextA='', areaTextB='', areaTextC='' }) {
+      const clampedRatio = Math.max(0.55, Math.min(1.8, legA / legB));
       let baseW, baseH;
       if (showSquares) {
-        // Keep true squares compact so all 3 squares + labels fit comfortably inside viewBox
         const maxSide = 82;
-        if (clampedRatio >= 1) {
-          baseH = maxSide;
-          baseW = Math.max(52, maxSide / clampedRatio);
-        } else {
-          baseW = maxSide;
-          baseH = Math.max(52, maxSide * clampedRatio);
-        }
+        if (clampedRatio >= 1) { baseH = maxSide; baseW = Math.max(52, maxSide / clampedRatio); }
+        else { baseW = maxSide; baseH = Math.max(52, maxSide * clampedRatio); }
       } else {
-        baseW = 115;
-        baseH = baseW * clampedRatio;
-        if (baseH > 135) {
-          const k = 135 / baseH;
-          baseW *= k;
-          baseH *= k;
-        }
+        baseW = 115; baseH = baseW * clampedRatio;
+        if (baseH > 135) { const k = 135 / baseH; baseW *= k; baseH *= k; }
       }
-
-      // Position right-angle vertex so the entire figure is centered around (0,0)
       let x0, y0, x1, y1, x2, y2;
       if (showSquares) {
-        // Total bounding box of 3 true squares:
-        // x: [-baseH, baseW + baseH]  -> center x = baseW / 2
-        // y: [-(baseH + baseW), baseW] -> center y = -baseH / 2
-        const ox = -baseW / 2;
-        const oy = baseH / 2;
-        x0 = ox;          y0 = oy;          // Right angle
-        x1 = ox;          y1 = oy - baseH;  // Top of leg a
-        x2 = ox + baseW;  y2 = oy;          // Right of leg b
+        const ox = -baseW / 2, oy = baseH / 2;
+        x0 = ox; y0 = oy; x1 = ox; y1 = oy - baseH; x2 = ox + baseW; y2 = oy;
       } else {
-        const cx = baseW / 3;
-        const cy = -baseH / 3;
-        x0 = -cx;         y0 = -cy;
-        x1 = -cx;         y1 = -baseH - cy;
-        x2 = baseW - cx;  y2 = -cy;
+        const cx = baseW / 3, cy = -baseH / 3;
+        x0 = -cx; y0 = -cy; x1 = -cx; y1 = -baseH - cy; x2 = baseW - cx; y2 = -cy;
       }
-
-      const effRot = showSquares ? 0 : rotation;
-      const rad = (effRot * Math.PI) / 180;
-      const rot = (x, y) => ({
-        x: x * Math.cos(rad) - y * Math.sin(rad),
-        y: x * Math.sin(rad) + y * Math.cos(rad)
-      });
-
-      const P0 = rot(x0, y0);
-      const P1 = rot(x1, y1);
-      const P2 = rot(x2, y2);
-
-      // Right angle marker points
+      const rad = ((showSquares ? 0 : rotation) * Math.PI) / 180;
+      const rot = (x, y) => ({ x: x*Math.cos(rad) - y*Math.sin(rad), y: x*Math.sin(rad) + y*Math.cos(rad) });
+      const P0 = rot(x0, y0), P1 = rot(x1, y1), P2 = rot(x2, y2);
       const raSize = Math.min(14, Math.min(baseW, baseH) * 0.24);
-      const RA1 = rot(x0, y0 - raSize);
-      const RA2 = rot(x0 + raSize, y0 - raSize);
-      const RA3 = rot(x0 + raSize, y0);
+      const RA1 = rot(x0, y0 - raSize), RA2 = rot(x0 + raSize, y0 - raSize), RA3 = rot(x0 + raSize, y0);
 
-      // Compute true outward unit normal perpendicular to edge A->B (away from oppVertex)
-      const outwardNormal = (A, B, oppVertex) => {
-        const ex = B.x - A.x;
-        const ey = B.y - A.y;
-        const len = Math.hypot(ex, ey) || 1;
-        let nx = -ey / len;
-        let ny = ex / len;
-        const midX = (A.x + B.x) / 2;
-        const midY = (A.y + B.y) / 2;
-        // Flip if pointing toward oppVertex
-        if (nx * (midX - oppVertex.x) + ny * (midY - oppVertex.y) < 0) {
-          nx = -nx;
-          ny = -ny;
-        }
+      const outwardNormal = (A, B, opp) => {
+        const ex = B.x - A.x, ey = B.y - A.y, len = Math.hypot(ex, ey) || 1;
+        let nx = -ey / len, ny = ex / len;
+        if (nx * ((A.x+B.x)/2 - opp.x) + ny * ((A.y+B.y)/2 - opp.y) < 0) { nx = -nx; ny = -ny; }
         return { nx, ny };
       };
-
-      // Place side label along true outward normal with smart text-anchor to prevent line overlap
-      const renderSideLabel = (A, B, oppVertex, text, color, inward = false) => {
+      const renderSideLabel = (A, B, opp, text, color, inward=false) => {
         if (!text) return '';
-        const midX = (A.x + B.x) / 2;
-        const midY = (A.y + B.y) / 2;
-        let { nx, ny } = outwardNormal(A, B, oppVertex);
-        if (inward) {
-          nx = -nx;
-          ny = -ny;
-        }
-        let anchor = 'middle';
-        let dist = inward ? 18 : 20;
+        let { nx, ny } = outwardNormal(A, B, opp);
+        if (inward) { nx = -nx; ny = -ny; }
+        let anchor = 'middle', dist = inward ? 18 : 20;
         if (!inward) {
-          if (nx < -0.35) {
-            anchor = 'end';
-            dist = 13;
-          } else if (nx > 0.35) {
-            anchor = 'start';
-            dist = 13;
-          }
+          if (nx < -0.35) { anchor = 'end'; dist = 13; }
+          else if (nx > 0.35) { anchor = 'start'; dist = 13; }
         }
-        const lx = midX + nx * dist;
-        const ly = midY + ny * dist;
-        return `<text x="${lx}" y="${ly}" text-anchor="${anchor}" dominant-baseline="middle"
-                      font-size="13.5" font-weight="800" fill="${color}"
-                      paint-order="stroke" stroke="#f8fafc" stroke-width="4.5" stroke-linejoin="round">${text}</text>`;
+        return `<text x="${(A.x+B.x)/2 + nx*dist}" y="${(A.y+B.y)/2 + ny*dist}" text-anchor="${anchor}" dominant-baseline="middle" font-size="13.5" font-weight="800" fill="${color}" paint-order="stroke" stroke="#f8fafc" stroke-width="4.5" stroke-linejoin="round">${text}</text>`;
       };
 
       let squaresMarkup = '';
       if (showSquares) {
-        // True square on Leg a (left of P0-P1)
         squaresMarkup += `
-          <rect x="${P0.x - baseH}" y="${P1.y}" width="${baseH}" height="${baseH}"
-                fill="${highlightTarget === 'areaA' ? '#fef08a' : '#dbeafe'}"
-                stroke="#2563eb" stroke-width="2" />
-          <text x="${P0.x - baseH / 2}" y="${(P0.y + P1.y) / 2}" text-anchor="middle" dominant-baseline="middle"
-                font-size="11.5" font-weight="800" fill="#1e3a8a">${areaTextA}</text>
+          <rect x="${P0.x - baseH}" y="${P1.y}" width="${baseH}" height="${baseH}" fill="${highlightTarget==='areaA'?'#fef08a':'#dbeafe'}" stroke="#2563eb" stroke-width="2" />
+          <text x="${P0.x - baseH/2}" y="${(P0.y+P1.y)/2}" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">${areaTextA}</text>
+          <rect x="${P0.x}" y="${P0.y}" width="${baseW}" height="${baseW}" fill="${highlightTarget==='areaB'?'#fef08a':'#d1fae5'}" stroke="#059669" stroke-width="2" />
+          <text x="${(P0.x+P2.x)/2}" y="${P0.y + baseW/2}" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="800" fill="#065f46">${areaTextB}</text>
         `;
-
-        // True square on Leg b (below P0-P2)
+        const dx = P2.x - P1.x, dy = P2.y - P1.y;
+        const H3 = { x: P2.x + dy, y: P2.y - dx }, H4 = { x: P1.x + dy, y: P1.y - dx };
         squaresMarkup += `
-          <rect x="${P0.x}" y="${P0.y}" width="${baseW}" height="${baseW}"
-                fill="${highlightTarget === 'areaB' ? '#fef08a' : '#d1fae5'}"
-                stroke="#059669" stroke-width="2" />
-          <text x="${(P0.x + P2.x) / 2}" y="${P0.y + baseW / 2}" text-anchor="middle" dominant-baseline="middle"
-                font-size="11.5" font-weight="800" fill="#065f46">${areaTextB}</text>
-        `;
-
-        // True square on Hypotenuse c (outward normal in SVG y-down is (+dy, -dx))
-        const dx = P2.x - P1.x;
-        const dy = P2.y - P1.y;
-        const nx = dy;
-        const ny = -dx;
-        const H3 = { x: P2.x + nx, y: P2.y + ny };
-        const H4 = { x: P1.x + nx, y: P1.y + ny };
-        squaresMarkup += `
-          <polygon points="${P1.x},${P1.y} ${P2.x},${P2.y} ${H3.x},${H3.y} ${H4.x},${H4.y}"
-                   fill="${highlightTarget === 'areaC' ? '#fef08a' : '#ffedd5'}"
-                   stroke="#ea580c" stroke-width="2" />
-          <text x="${(P1.x + H3.x) / 2}" y="${(P1.y + H3.y) / 2}" text-anchor="middle" dominant-baseline="middle"
-                font-size="12" font-weight="800" fill="#9a3412">${areaTextC}</text>
+          <polygon points="${P1.x},${P1.y} ${P2.x},${P2.y} ${H3.x},${H3.y} ${H4.x},${H4.y}" fill="${highlightTarget==='areaC'?'#fef08a':'#ffedd5'}" stroke="#ea580c" stroke-width="2" />
+          <text x="${(P1.x+H3.x)/2}" y="${(P1.y+H3.y)/2}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="#9a3412">${areaTextC}</text>
         `;
       }
-
       const colorA = highlightTarget === 'a' ? '#dc2626' : '#1d4ed8';
       const colorB = highlightTarget === 'b' ? '#dc2626' : '#047857';
       const colorC = highlightTarget === 'c' ? '#dc2626' : '#c2410c';
-
       return `
         ${squaresMarkup}
-        <polygon points="${P0.x},${P0.y} ${P1.x},${P1.y} ${P2.x},${P2.y}"
-                 fill="#ffffff" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="round" />
-        <!-- Colored side overlays for visual clarity -->
+        <polygon points="${P0.x},${P0.y} ${P1.x},${P1.y} ${P2.x},${P2.y}" fill="#ffffff" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="round" />
         <line x1="${P0.x}" y1="${P0.y}" x2="${P1.x}" y2="${P1.y}" stroke="#2563eb" stroke-width="3.5" />
         <line x1="${P0.x}" y1="${P0.y}" x2="${P2.x}" y2="${P2.y}" stroke="#059669" stroke-width="3.5" />
         <line x1="${P1.x}" y1="${P1.y}" x2="${P2.x}" y2="${P2.y}" stroke="#ea580c" stroke-width="3.5" />
-
-        <!-- 90 degree right angle box -->
-        <polyline points="${RA1.x},${RA1.y} ${RA2.x},${RA2.y} ${RA3.x},${RA3.y}"
-                  fill="none" stroke="#0f172a" stroke-width="2" />
-
+        <polyline points="${RA1.x},${RA1.y} ${RA2.x},${RA2.y} ${RA3.x},${RA3.y}" fill="none" stroke="#0f172a" stroke-width="2" />
         ${renderSideLabel(P0, P1, P2, labelA, colorA, showSquares)}
-        ${renderSideLabel(P0, P2, P1, labelB, colorB, showSquares)}${renderSideLabel(P1, P2, P0, labelC, colorC, showSquares)}
+        ${renderSideLabel(P0, P2, P1, labelB, colorB, showSquares)}
+        ${renderSideLabel(P1, P2, P0, labelC, colorC, showSquares)}
       `;
     }
 
-    /* ------------------------------------------------------------------------
-       SECTION 1B: WORKED EXAMPLES DATA & RENDERER
-       ------------------------------------------------------------------------ */
     const WORKED_EXAMPLES = [
       {
         title: "Example A: Using Square Areas to Find a Missing Side",
-        svg: () => drawRightTriangleSVG({
-          legA: 6, legB: 8, labelA: '', labelB: '', labelC: 'c = ?',
-          showSquares: true, highlightTarget: 'areaC',
-          areaTextA: '36 cm²', areaTextB: '64 cm²', areaTextC: '? cm²'
-        }),
+        svg: () => drawRightTriangleSVG({ legA: 6, legB: 8, labelA: '', labelB: '', labelC: 'c = ?', showSquares: true, highlightTarget: 'areaC', areaTextA: '36 cm²', areaTextB: '64 cm²', areaTextC: '? cm²' }),
         steps: [
           { label: "Step 1: Identify the Square Areas", text: "The squares on the two legs touching the 90° angle have areas <strong>a² = 36 cm²</strong> and <strong>b² = 64 cm²</strong>." },
           { label: "Step 2: Add Leg Areas to Find Hypotenuse Area", text: "c² = a² + b² → c² = 36 + 64 = <strong>100 cm²</strong>." },
@@ -1493,10 +505,7 @@
       },
       {
         title: "Example B: Solving for the Hypotenuse (c)",
-        svg: () => drawRightTriangleSVG({
-          legA: 5, legB: 12, labelA: 'a = 5 m', labelB: 'b = 12 m', labelC: 'c = ?',
-          rotation: 25, highlightTarget: 'c'
-        }),
+        svg: () => drawRightTriangleSVG({ legA: 5, legB: 12, labelA: 'a = 5 m', labelB: 'b = 12 m', labelC: 'c = ?', rotation: 25, highlightTarget: 'c' }),
         steps: [
           { label: "Step 1: Label Legs & Hypotenuse", text: "Even though the triangle is tilted, the side across from the 90° box is the hypotenuse (<strong>c</strong>). The legs are <strong>a = 5 m</strong> and <strong>b = 12 m</strong>." },
           { label: "Step 2: Write Formula & Substitute", text: "a² + b² = c²  →  5² + 12² = c²" },
@@ -1506,10 +515,7 @@
       },
       {
         title: "Example C: Solving for a Missing Leg (a or b)",
-        svg: () => drawRightTriangleSVG({
-          legA: 8, legB: 15, labelA: 'a = ?', labelB: 'b = 15 cm', labelC: 'c = 17 cm',
-          rotation: 180, highlightTarget: 'a'
-        }),
+        svg: () => drawRightTriangleSVG({ legA: 8, legB: 15, labelA: 'a = ?', labelB: 'b = 15 cm', labelC: 'c = 17 cm', rotation: 180, highlightTarget: 'a' }),
         steps: [
           { label: "Step 1: Check What Is Given", text: "Across from the 90° angle is <strong>c = 17 cm</strong> (hypotenuse). One leg is <strong>b = 15 cm</strong>, and we need leg <strong>a</strong>." },
           { label: "Step 2: Substitute into a² + b² = c²", text: "a² + 15² = 17²  →  a² + 225 = 289" },
@@ -1519,10 +525,7 @@
       },
       {
         title: "Example D: Verifying If a Triangle Is a Right Triangle",
-        svg: () => drawRightTriangleSVG({
-          legA: 7, legB: 9, labelA: '7 m', labelB: '9 m', labelC: '12 m',
-          rotation: -15, highlightTarget: 'none'
-        }),
+        svg: () => drawRightTriangleSVG({ legA: 7, legB: 9, labelA: '7 m', labelB: '9 m', labelC: '12 m', rotation: -15, highlightTarget: 'none' }),
         steps: [
           { label: "Question", text: "A carpenter builds a triangular frame with sides <strong>7 m, 9 m, and 12 m</strong>. Does it have a 90° right corner?" },
           { label: "Step 1: Pick the Longest Side as c", text: "If it is a right triangle, the longest side must be the hypotenuse: <strong>c = 12</strong>, with legs <strong>a = 7</strong> and <strong>b = 9</strong>." },
@@ -1533,155 +536,42 @@
     ];
 
     function renderWorkedExample(index) {
-      document.querySelectorAll('.ex-tab-btn').forEach((btn, i) => {
-        btn.classList.toggle('active', i === index);
-      });
+      document.querySelectorAll('.ex-tab-btn').forEach((btn, i) => btn.classList.toggle('active', i === index));
       const ex = WORKED_EXAMPLES[index];
-      const container = document.getElementById('worked-ex-content');
-      container.innerHTML = `
-        <div class="diagram-box">
-          <svg viewBox="-175 -165 350 330" style="width:100%; max-width:270px; height:auto;">
-            ${ex.svg()}
-          </svg>
-        </div>
+      document.getElementById('worked-ex-content').innerHTML = `
+        <div class="diagram-box"><svg viewBox="-175 -165 350 330" style="width:100%; max-width:270px; height:auto;">${ex.svg()}</svg></div>
         <div>
           <h3 style="margin-bottom: 0.85rem; font-size: 1.1rem;">${ex.title}</h3>
-          <ul class="step-list">
-            ${ex.steps.map(s => `
-              <li class="step-item">
-                <div class="step-label">${s.label}</div>
-                <div>${s.text}</div>
-              </li>
-            `).join('')}
-          </ul>
+          <ul class="step-list">${ex.steps.map(s => `<li class="step-item"><div class="step-label">${s.label}</div><div>${s.text}</div></li>`).join('')}</ul>
         </div>
       `;
     }
+    document.querySelectorAll('.ex-tab-btn').forEach(btn => btn.addEventListener('click', () => renderWorkedExample(parseInt(btn.dataset.ex, 10))));
 
-    document.querySelectorAll('.ex-tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => renderWorkedExample(parseInt(btn.dataset.ex, 10)));
-    });
-
-    /* ------------------------------------------------------------------------
-       SECTION 2: SPOT THE ERROR! (INCORRECT WORKED EXAMPLES)
-       ------------------------------------------------------------------------ */
     const ERROR_CASES = [
-      {
-        id: 0,
-        title: "Case 1: Jordan's Hypotenuse",
-        prompt: "Jordan tried to find the hypotenuse c of this right triangle. Click the step where Jordan made a mistake.",
-        svg: () => drawRightTriangleSVG({
-          legA: 6, legB: 8, labelA: 'a = 6 cm', labelB: 'b = 8 cm', labelC: 'c = ?', rotation: 0, highlightTarget: 'c'
-        }),
-        steps: [
-          { text: "Step 1: Identify legs a = 6 and b = 8, hypotenuse = c." },
-          { text: "Step 2: Write the formula: a + b = c  →  6 + 8 = c" },
-          { text: "Step 3: Add the numbers: c = 14 cm" }
-        ],
-        errorStepIndex: 1,
-        explanation: "Good catch! In Step 2, Jordan added the side lengths (6 + 8) without squaring them first. The Pythagorean theorem connects the <strong>areas of the squares</strong> (a² + b² = c²), not the raw side lengths!",
-        fixPrompt: "Now calculate the true length of hypotenuse c (in cm):",
-        correctAnswer: 10,
-        unit: "cm"
-      },
-      {
-        id: 1,
-        title: "Case 2: Maya's Square Root",
-        prompt: "Maya solved for the missing hypotenuse c. Click the step containing the error.",
-        svg: () => drawRightTriangleSVG({
-          legA: 5, legB: 12, labelA: 'a = 5 m', labelB: 'b = 12 m', labelC: 'c = ?', rotation: 20, highlightTarget: 'c'
-        }),
-        steps: [
-          { text: "Step 1: Set up the equation: 5² + 12² = c²" },
-          { text: "Step 2: Calculate the squares: 25 + 144 = c²" },
-          { text: "Step 3: Add them together: c = 169 m" }
-        ],
-        errorStepIndex: 2,
-        explanation: "Spot on! 169 m² is the <strong>area of the square</strong> (c²), not the side length c! Maya forgot the final step: taking the square root (√169).",
-        fixPrompt: "What is the actual side length c (in m)?",
-        correctAnswer: 13,
-        unit: "m"
-      },
-      {
-        id: 2,
-        title: "Case 3: Liam's Missing Leg",
-        prompt: "Liam needed to find the missing leg b. Click the step where Liam went wrong.",
-        svg: () => drawRightTriangleSVG({
-          legA: 9, legB: 12, labelA: 'a = 9 cm', labelB: 'b = ?', labelC: 'c = 15 cm', rotation: -15, highlightTarget: 'b'
-        }),
-        steps: [
-          { text: "Step 1: Substitute into the formula: 9² + 15² = b²" },
-          { text: "Step 2: Calculate squares: 81 + 225 = b² → 306 = b²" },
-          { text: "Step 3: Take square root: b = √306 ≈ 17.5 cm" }
-        ],
-        errorStepIndex: 0,
-        explanation: "Exactly! 15 cm is across from the 90° angle, so it is the <strong>hypotenuse (c)</strong>. Liam plugged 15 in as a leg and added! It should be 9² + b² = 15², meaning b² = 15² − 9².",
-        fixPrompt: "Find the correct length of leg b (in cm):",
-        correctAnswer: 12,
-        unit: "cm"
-      },
-      {
-        id: 3,
-        title: "Case 4: Priya's Tilted Triangle",
-        prompt: "This triangle is rotated upside-down. Priya tried to find side x. Click the step with the mistake.",
-        svg: () => drawRightTriangleSVG({
-          legA: 8, legB: 15, labelA: '8 m', labelB: 'x = ?', labelC: '17 m', rotation: 145, highlightTarget: 'b'
-        }),
-        steps: [
-          { text: "Step 1: Look at the bottom side: 17 m is across from the 90° angle, so c = 17." },
-          { text: "Step 2: Set up equation: 8² + x² = 17² → 64 + x² = 289" },
-          { text: "Step 3: Subtract: x² = 289 − 64 = 225, so x = 225 m" }
-        ],
-        errorStepIndex: 2,
-        explanation: "Nice eye! Priya identified the tilted hypotenuse and subtracted properly, but in Step 3 forgot to take √225 to turn x² into x.",
-        fixPrompt: "What is the true length of side x (in m)?",
-        correctAnswer: 15,
-        unit: "m"
-      }
+      { id: 0, title: "Case 1: Jordan's Hypotenuse", prompt: "Jordan tried to find the hypotenuse c of this right triangle. Click the step where Jordan made a mistake.", svg: () => drawRightTriangleSVG({ legA: 6, legB: 8, labelA: 'a = 6 cm', labelB: 'b = 8 cm', labelC: 'c = ?', rotation: 0, highlightTarget: 'c' }), steps: [{ text: "Step 1: Identify legs a = 6 and b = 8, hypotenuse = c." }, { text: "Step 2: Write the formula: a + b = c  →  6 + 8 = c" }, { text: "Step 3: Add the numbers: c = 14 cm" }], errorStepIndex: 1, explanation: "Good catch! In Step 2, Jordan added the side lengths (6 + 8) without squaring them first. The Pythagorean theorem connects the <strong>areas of the squares</strong> (a² + b² = c²), not the raw side lengths!", fixPrompt: "Now calculate the true length of hypotenuse c (in cm):", correctAnswer: 10, unit: "cm" },
+      { id: 1, title: "Case 2: Maya's Square Root", prompt: "Maya solved for the missing hypotenuse c. Click the step containing the error.", svg: () => drawRightTriangleSVG({ legA: 5, legB: 12, labelA: 'a = 5 m', labelB: 'b = 12 m', labelC: 'c = ?', rotation: 20, highlightTarget: 'c' }), steps: [{ text: "Step 1: Set up the equation: 5² + 12² = c²" }, { text: "Step 2: Calculate the squares: 25 + 144 = c²" }, { text: "Step 3: Add them together: c = 169 m" }], errorStepIndex: 2, explanation: "Spot on! 169 m² is the <strong>area of the square</strong> (c²), not the side length c! Maya forgot the final step: taking the square root (√169).", fixPrompt: "What is the actual side length c (in m)?", correctAnswer: 13, unit: "m" },
+      { id: 2, title: "Case 3: Liam's Missing Leg", prompt: "Liam needed to find the missing leg b. Click the step where Liam went wrong.", svg: () => drawRightTriangleSVG({ legA: 9, legB: 12, labelA: 'a = 9 cm', labelB: 'b = ?', labelC: 'c = 15 cm', rotation: -15, highlightTarget: 'b' }), steps: [{ text: "Step 1: Substitute into the formula: 9² + 15² = b²" }, { text: "Step 2: Calculate squares: 81 + 225 = b² → 306 = b²" }, { text: "Step 3: Take square root: b = √306 ≈ 17.5 cm" }], errorStepIndex: 0, explanation: "Exactly! 15 cm is across from the 90° angle, so it is the <strong>hypotenuse (c)</strong>. Liam plugged 15 in as a leg and added! It should be 9² + b² = 15², meaning b² = 15² − 9².", fixPrompt: "Find the correct length of leg b (in cm):", correctAnswer: 12, unit: "cm" },
+      { id: 3, title: "Case 4: Priya's Tilted Triangle", prompt: "This triangle is rotated upside-down. Priya tried to find side x. Click the step with the mistake.", svg: () => drawRightTriangleSVG({ legA: 8, legB: 15, labelA: '8 m', labelB: 'x = ?', labelC: '17 m', rotation: 145, highlightTarget: 'b' }), steps: [{ text: "Step 1: Look at the bottom side: 17 m is across from the 90° angle, so c = 17." }, { text: "Step 2: Set up equation: 8² + x² = 17² → 64 + x² = 289" }, { text: "Step 3: Subtract: x² = 289 − 64 = 225, so x = 225 m" }], errorStepIndex: 2, explanation: "Nice eye! Priya identified the tilted hypotenuse and subtracted properly, but in Step 3 forgot to take √225 to turn x² into x.", fixPrompt: "What is the true length of side x (in m)?", correctAnswer: 15, unit: "m" }
     ];
-
     let currentErrorIndex = 0;
     const errorSolvedState = [false, false, false, false];
-
     function renderErrorCase(idx) {
       currentErrorIndex = idx;
-      const nav = document.getElementById('error-case-nav');
-      nav.innerHTML = ERROR_CASES.map((c, i) => `
-        <button class="error-pill ${i === idx ? 'active' : ''} ${errorSolvedState[i] ? 'solved' : ''}"
-                onclick="renderErrorCase(${i})">
-          ${errorSolvedState[i] ? '✅' : '🔍'} ${c.title}
-        </button>
-      `).join('');
-
+      document.getElementById('error-case-nav').innerHTML = ERROR_CASES.map((c, i) => `<button class="error-pill ${i===idx?'active':''} ${errorSolvedState[i]?'solved':''}" onclick="renderErrorCase(${i})">${errorSolvedState[i]?'✅':'🔍'} ${c.title}</button>`).join('');
       const item = ERROR_CASES[idx];
-      const ws = document.getElementById('error-workspace');
-      ws.innerHTML = `
+      document.getElementById('error-workspace').innerHTML = `
         <div class="problem-workspace">
-          <div class="diagram-box">
-            <svg viewBox="-175 -165 350 330" style="width:100%; max-width:290px; height:auto;">
-              ${item.svg()}
-            </svg>
-          </div>
+          <div class="diagram-box"><svg viewBox="-175 -165 350 330" style="width:100%; max-width:290px; height:auto;">${item.svg()}</svg></div>
           <div>
             <p style="font-weight: 700; margin-bottom: 0.75rem; font-size: 1.05rem;">${item.prompt}</p>
             <div class="student-work-card">
-              <div style="font-size: 0.8rem; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 0.5rem;">
-                Student's Notebook (Click the flawed step):
-              </div>
-              ${item.steps.map((st, sIdx) => `
-                <div class="flawed-step" id="err-step-${sIdx}" onclick="checkErrorStep(${sIdx})">
-                  <span>${st.text}</span>
-                  <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">Select →</span>
-                </div>
-              `).join('')}
+              <div style="font-size: 0.8rem; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 0.5rem;">Student's Notebook (Click the flawed step):</div>
+              ${item.steps.map((st, sIdx) => `<div class="flawed-step" id="err-step-${sIdx}" onclick="checkErrorStep(${sIdx})"><span>${st.text}</span><span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">Select →</span></div>`).join('')}
             </div>
-
             <div id="err-feedback" class="feedback-box"></div>
-
             <div id="err-fix-box" style="display: none; margin-top: 1rem; background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid #cbd5e1;">
-              <label for="err-fix-input" style="font-weight: 700; display: block; margin-bottom: 0.5rem;">
-                ${item.fixPrompt}
-              </label>
+              <label for="err-fix-input" style="font-weight: 700; display: block; margin-bottom: 0.5rem;">${item.fixPrompt}</label>
               <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
                 <input type="number" step="any" id="err-fix-input" placeholder="Enter corrected value" style="width: 190px;" />
                 <span style="font-weight: 700;">${item.unit}</span>
@@ -1693,14 +583,10 @@
         </div>
       `;
     }
-
     function checkErrorStep(stepIdx) {
       const item = ERROR_CASES[currentErrorIndex];
       const fb = document.getElementById('err-feedback');
-      document.querySelectorAll('.flawed-step').forEach(el => {
-        el.classList.remove('selected-wrong', 'selected-right');
-      });
-
+      document.querySelectorAll('.flawed-step').forEach(el => el.classList.remove('selected-wrong', 'selected-right'));
       const clickedEl = document.getElementById(`err-step-${stepIdx}`);
       if (stepIdx === item.errorStepIndex) {
         clickedEl.classList.add('selected-right');
@@ -1713,317 +599,185 @@
         fb.innerHTML = `<strong>Not quite!</strong> That step is actually valid math. Look closely at the other steps—did the student forget to square, forget to take a square root, or add instead of subtract?`;
       }
     }
-
     function checkErrorFix() {
       const item = ERROR_CASES[currentErrorIndex];
       const val = parseFloat(document.getElementById('err-fix-input').value);
       const msg = document.getElementById('err-fix-msg');
-      if (isNaN(val)) {
-        msg.style.color = 'var(--danger)';
-        msg.textContent = 'Please type a number first.';
-        return;
-      }
+      if (isNaN(val)) { msg.style.color = 'var(--danger)'; msg.textContent = 'Please type a number first.'; return; }
       if (Math.abs(val - item.correctAnswer) <= 0.15) {
         msg.style.color = 'var(--success)';
-        msg.innerHTML = `✅ Awesome! ${item.correctAnswer}${item.unit} is completely correct. Try another case above!`;
+        msg.innerHTML = `✅ Awesome! ${item.correctAnswer} ${item.unit} is completely correct. Try another case above!`;
         errorSolvedState[currentErrorIndex] = true;
         const pills = document.querySelectorAll('.error-pill');
-        if (pills[currentErrorIndex]) {
-          pills[currentErrorIndex].classList.add('solved');
-          pills[currentErrorIndex].innerHTML = `✅ ${item.title}`;
-        }
+        if (pills[currentErrorIndex]) { pills[currentErrorIndex].classList.add('solved'); pills[currentErrorIndex].innerHTML = `✅ ${item.title}`; }
       } else {
         msg.style.color = 'var(--danger)';
         msg.textContent = `Not quite (${val}). Remember to apply the corrected Pythagorean step and take the square root at the end!`;
       }
     }
 
-    /* ------------------------------------------------------------------------
-       SECTION 3: GUIDED PRACTICE GENERATOR & DIAGNOSTIC HINTS
-       ------------------------------------------------------------------------ */
-    let currentProblem = null;
-    let hintsRevealed = 0;
-    let practiceStreak = 0;
-    let practiceSolved = 0;
-    let problemAlreadyCounted = false;
-    let selectedMC = null;
-
+    let currentProblem = null, hintsRevealed = 0, practiceStreak = 0, practiceSolved = 0, problemAlreadyCounted = false, selectedMC = null;
     function generateProblem(topicFilter, diffFilter) {
-      const topics = ['area', 'hypotenuse', 'leg', 'verify'];
-      const chosenTopic = topicFilter === 'all' ? pickRandom(topics) : topicFilter;
-      const rotations = [0, 25, -20, 90, 145, 180, 215, 270];
-      const rot = pickRandom(rotations);
-
-      // Pick side lengths
+      const chosenTopic = topicFilter === 'all' ? pickRandom(['area', 'hypotenuse', 'leg', 'verify']) : topicFilter;
+      const rot = pickRandom([0, 25, -20, 90, 145, 180, 215, 270]);
       let a, b, c;
-      if (diffFilter === 'whole') {
-        [a, b, c] = pickRandom(TRIPLES);
-        if (Math.random() > 0.5) [a, b] = [b, a];
-      } else {
-        a = randInt(4, 13);
-        b = randInt(5, 15);
-        while (Number.isInteger(Math.hypot(a, b))) {
-          b++;
-        }
-        c = round1(Math.hypot(a, b));
-      }
+      if (diffFilter === 'whole') { [a, b, c] = pickRandom(TRIPLES); if (Math.random() > 0.5) [a, b] = [b, a]; }
+      else { a = randInt(4, 13); b = randInt(5, 15); while (Number.isInteger(Math.hypot(a, b))) b++; c = round1(Math.hypot(a, b)); }
 
       if (chosenTopic === 'area') {
-        const subType = randInt(1, 2);
-        const areaA = a * a;
-        const areaB = b * b;
-        const areaC = areaA + areaB;
-        if (subType === 1) {
-          const findHypArea = Math.random() > 0.45;
-          if (findHypArea) {
-            return {
-              category: 'Labeling & Square Areas',
-              type: 'numeric',
-              question: `The squares attached to the two legs of this right triangle have areas of <strong>${areaA} cm²</strong> and <strong>${areaB} cm²</strong>. What is the area of the largest square (c²)?`,
-              unit: 'cm²',
-              answer: areaC,
-              tolerance: 0.1,
-              svg: drawRightTriangleSVG({
-                legA: a, legB: b, labelA: '', labelB: '', labelC: '',
-                showSquares: true, highlightTarget: 'areaC',
-                areaTextA: `${areaA} cm²`, areaTextB: `${areaB} cm²`, areaTextC: '? cm²'
-              }),
-              hints: [
-                "Hint 1 (Concept): The area of the square on the hypotenuse equals the sum of the areas of the squares on the two legs (c² = a² + b²).",
-                `Hint 2 (Setup): Add the two smaller square areas together: ${areaA} +${areaB}.`,
-                `Hint 3 (Note): You are asked for the AREA of the square (c²), so do NOT take the square root this time!`
-              ],
-              diagnose: (guess) => {
-                if (Math.abs(guess - Math.sqrt(areaC)) <= 0.2) {
-                  return "Careful! You found the side length c, but the question asks for the <strong>area of the square (c²)</strong>. Don't take the square root!";
-                }
-                if (Math.abs(guess - Math.abs(areaB - areaA)) <= 0.1) {
-                  return "You subtracted the areas, which we only do when the largest square is already known. Here, add the two leg squares!";
-                }
-                return null;
-              }
-            };
+        const areaA = a*a, areaB = b*b, areaC = areaA + areaB;
+        if (randInt(1, 2) === 1) {
+          if (Math.random() > 0.45) {
+            return { category: 'Labeling & Square Areas', type: 'numeric', question: `The squares attached to the two legs of this right triangle have areas of <strong>${areaA} cm²</strong> and <strong>${areaB} cm²</strong>. What is the area of the largest square (c²)?`, unit: 'cm²', answer: areaC, tolerance: 0.1, svg: drawRightTriangleSVG({ legA: a, legB: b, labelA: '', labelB: '', labelC: '', showSquares: true, highlightTarget: 'areaC', areaTextA: `${areaA} cm²`, areaTextB: `${areaB} cm²`, areaTextC: '? cm²' }), hints: ["Hint 1 (Concept): c² = a² + b².", `Hint 2 (Setup): Add ${areaA} + ${areaB}.`, "Hint 3 (Note): You are asked for the AREA (c²), so do NOT take the square root!"], diagnose: (g) => Math.abs(g - Math.sqrt(areaC)) <= 0.2 ? "You found the side length c, but the question asks for the area (c²)." : null };
           } else {
-            return {
-              category: 'Labeling & Square Areas',
-              type: 'numeric',
-              question: `The square on the hypotenuse has an area of <strong>${areaC} cm²</strong>, and one leg's square has an area of <strong>${areaA} cm²</strong>. What is the area of the missing leg's square (b²)?`,
-              unit: 'cm²',
-              answer: areaB,
-              tolerance: 0.1,
-              svg: drawRightTriangleSVG({
-                legA: a, legB: b, labelA: '', labelB: '', labelC: '',
-                showSquares: true, highlightTarget: 'areaB',
-                areaTextA: `${areaA} cm²`, areaTextB: '? cm²', areaTextC: `${areaC} cm²`
-              }),
-              hints: [
-                "Hint 1 (Concept): Since a² + b² = c², a missing leg's square area is found by subtracting: b² = c² − a².",
-                `Hint 2 (Setup): Subtract the known leg square from the largest square: ${areaC} −${areaA}.`,
-                `Hint 3 (Note): You are looking for the square's AREA, so leave your answer in cm².`
-              ],
-              diagnose: (guess) => {
-                if (Math.abs(guess - (areaC + areaA)) <= 0.1) {
-                  return `Watch out! You added the two areas together. Because the largest square (${areaC} cm²) is already given, you need to subtract!`;
-                }
-                if (Math.abs(guess - b) <= 0.2) {
-                  return "You found the side length b, but the question asks for the <strong>area</strong> of the square (b²).";
-                }
-                return null;
-              }
-            };
+            return { category: 'Labeling & Square Areas', type: 'numeric', question: `The square on the hypotenuse has an area of <strong>${areaC} cm²</strong>, and one leg's square has an area of <strong>${areaA} cm²</strong>. What is the area of the missing leg's square (b²)?`, unit: 'cm²', answer: areaB, tolerance: 0.1, svg: drawRightTriangleSVG({ legA: a, legB: b, labelA: '', labelB: '', labelC: '', showSquares: true, highlightTarget: 'areaB', areaTextA: `${areaA} cm²`, areaTextB: '? cm²', areaTextC: `${areaC} cm²` }), hints: ["Hint 1 (Concept): b² = c² − a².", `Hint 2 (Setup): Subtract ${areaC} − ${areaA}.`, "Hint 3 (Note): Leave your answer as an area in cm²."], diagnose: (g) => Math.abs(g - (areaC + areaA)) <= 0.1 ? "Subtract instead of adding when the largest square is given!" : null };
           }
         } else {
-          return {
-            category: 'Labeling & Right Angles',
-            type: 'mc',
-            question: `Look closely at the 90° right-angle symbol at vertex Q. Which side is the <strong>hypotenuse</strong> of ΔPQR?`,
-            options: ['Side PQ', 'Side QR', 'Side PR', 'All three sides'],
-            answer: 'Side PR',
-            svg: drawRightTriangleSVG({
-              legA: a, legB: b, labelA: 'PQ', labelB: 'QR', labelC: 'PR', rotation: rot, highlightTarget: 'none'
-            }),
-            hints: [
-              "Hint 1 (Definition): The hypotenuse is always the longest side of a right triangle.",
-              "Hint 2 (Visual Trick): Find the 90° square corner symbol. The two sides touching that box are the legs.",
-              "Hint 3 (Opposite Side): Look directly across from the 90° box—that side does not touch the right angle."
-            ],
-            diagnose: () => "Look at where the 90° square box sits—it touches both PQ and QR, which makes them the legs. The side directly across from the box is the hypotenuse!"
-          };
+          return { category: 'Labeling & Right Angles', type: 'mc', question: `Look closely at the 90° right-angle symbol at vertex Q. Which side is the <strong>hypotenuse</strong> of ΔPQR?`, options: ['Side PQ', 'Side QR', 'Side PR', 'All three sides'], answer: 'Side PR', svg: drawRightTriangleSVG({ legA: a, legB: b, labelA: 'PQ', labelB: 'QR', labelC: 'PR', rotation: rot, highlightTarget: 'none' }), hints: ["Hint 1: The hypotenuse is the longest side.", "Hint 2: The two sides touching the 90° box are legs.", "Hint 3: Look directly across from the 90° box."], diagnose: () => "Look across from the 90° square box to find the hypotenuse!" };
         }
       }
-
       if (chosenTopic === 'hypotenuse') {
-        const trueC = Math.hypot(a, b);
-        const ans = diffFilter === 'whole' ? trueC : round1(trueC);
-        return {
-          category: 'Finding the Hypotenuse (c)',
-          type: 'numeric',
-          question: `Calculate the length of the hypotenuse <strong>c</strong>${diffFilter === 'decimal' ? ' (round to <strong>1 decimal place</strong>)' : ''}.`,
-          unit: 'cm',
-          answer: ans,
-          tolerance: diffFilter === 'whole' ? 0.05 : 0.15,
-          svg: drawRightTriangleSVG({
-            legA: a, legB: b, labelA: `${a} cm`, labelB: `${b} cm`, labelC: 'c = ?', rotation: rot, highlightTarget: 'c'
-          }),
-          hints: [
-            "Hint 1 (Formula): Both sides touching the 90° box are legs, so use a² + b² = c².",
-            `Hint 2 (Substitute): ${a}² + ${b}² = c²  →  ${a * a} + ${b * b} = c²`,
-            `Hint 3 (Square Root): c² = ${a * a + b * b}. Now take the square root: c = √${a * a + b * b}.`
-          ],
-          diagnose: (guess) => {
-            if (Math.abs(guess - (a * a + b * b)) <= 0.5) {
-              return `You found <strong>c² = ${a * a + b * b}</strong> (the area of the square)! Don't forget the final step: take the square root (√${a * a + b * b}).`;
-            }
-            if (Math.abs(guess - (a + b)) <= 0.2) {
-              return `Remember not to just add the sides (${a} +${b})! You must square each leg first: ${a}² +${b}² = c².`;
-            }
-            if (Math.abs(guess - Math.sqrt(Math.abs(b * b - a * a))) <= 0.3) {
-              return "You subtracted instead of adding! Since we are solving for the longest side (the hypotenuse), add a² + b².";
-            }
-            return null;
-          }
-        };
+        const ans = diffFilter === 'whole' ? Math.hypot(a, b) : round1(Math.hypot(a, b));
+        return { category: 'Finding the Hypotenuse (c)', type: 'numeric', question: `Calculate the length of the hypotenuse <strong>c</strong>${diffFilter==='decimal'?' (round to <strong>1 decimal place</strong>)':''}.`, unit: 'cm', answer: ans, tolerance: diffFilter==='whole'?0.05:0.15, svg: drawRightTriangleSVG({ legA: a, legB: b, labelA: `${a} cm`, labelB: `${b} cm`, labelC: 'c = ?', rotation: rot, highlightTarget: 'c' }), hints: ["Hint 1: Use a² + b² = c².", `Hint 2: ${a}² + ${b}² = ${a*a} + ${b*b} = ${a*a+b*b}.`, `Hint 3: Take √${a*a+b*b}.`], diagnose: (g) => Math.abs(g - (a*a+b*b)) <= 0.5 ? `Don't forget to take √${a*a+b*b}!` : null };
       }
-
       if (chosenTopic === 'leg') {
         const findA = Math.random() > 0.5;
         let legKnown, hypKnown, trueMissing;
-        if (diffFilter === 'whole') {
-          legKnown = findA ? b : a;
-          hypKnown = c;
-          trueMissing = findA ? a : b;
-        } else {
-          legKnown = randInt(5, 11);
-          hypKnown = legKnown + randInt(3, 7);
-          trueMissing = round1(Math.sqrt(hypKnown * hypKnown - legKnown * legKnown));
-        }
-
+        if (diffFilter === 'whole') { legKnown = findA ? b : a; hypKnown = c; trueMissing = findA ? a : b; }
+        else { legKnown = randInt(5, 11); hypKnown = legKnown + randInt(3, 7); trueMissing = round1(Math.sqrt(hypKnown*hypKnown - legKnown*legKnown)); }
         const varName = findA ? 'a' : 'b';
-        return {
-          category: 'Finding a Missing Leg (a or b)',
-          type: 'numeric',
-          question: `Find the length of the missing leg <strong>${varName}</strong>${diffFilter === 'decimal' ? ' (round to <strong>1 decimal place</strong>)' : ''}.`,
-          unit: 'm',
-          answer: trueMissing,
-          tolerance: diffFilter === 'whole' ? 0.05 : 0.15,
-          svg: drawRightTriangleSVG({
-            legA: findA ? trueMissing : legKnown,
-            legB: findA ? legKnown : trueMissing,
-            labelA: findA ? 'a = ?' : `${legKnown} m`,
-            labelB: findA ? `${legKnown} m` : 'b = ?',
-            labelC: `${hypKnown} m`,
-            rotation: rot,
-            highlightTarget: varName
-          }),
-          hints: [
-            `Hint 1 (Identify): ${hypKnown} m is across from the 90° angle, so it is the hypotenuse (c).`,
-            `Hint 2 (Substitute): ${varName}² +${legKnown}² = ${hypKnown}²  →  ${varName}² + ${legKnown * legKnown} =${hypKnown * hypKnown}`,
-            `Hint 3 (Subtract & Root): ${varName}² =${hypKnown * hypKnown} − ${legKnown * legKnown} =${hypKnown * hypKnown - legKnown * legKnown}. Now take √${hypKnown * hypKnown - legKnown * legKnown}.`
-          ],
-          diagnose: (guess) => {
-            const addedSq = hypKnown * hypKnown + legKnown * legKnown;
-            if (Math.abs(guess - round1(Math.sqrt(addedSq))) <= 0.3) {
-              return `Careful! ${hypKnown} m is already the <strong>hypotenuse</strong> (longest side). You added ${hypKnown}² +${legKnown}², which makes the leg longer than the hypotenuse! Subtract instead: ${hypKnown}² −${legKnown}².`;
-            }
-            const diffSq = hypKnown * hypKnown - legKnown * legKnown;
-            if (Math.abs(guess - diffSq) <= 0.5) {
-              return `You correctly subtracted to get ${varName}² = ${diffSq}, but forgot to take the square root (√${diffSq}) at the end!`;
-            }
-            if (Math.abs(guess - (hypKnown - legKnown)) <= 0.2) {
-              return `Make sure to square the numbers before subtracting: ${hypKnown}² −${legKnown}², not ${hypKnown} −${legKnown}.`;
-            }
-            return null;
-          }
-        };
+        return { category: 'Finding a Missing Leg (a or b)', type: 'numeric', question: `Find the length of the missing leg <strong>${varName}</strong>${diffFilter==='decimal'?' (round to <strong>1 decimal place</strong>)':''}.`, unit: 'm', answer: trueMissing, tolerance: diffFilter==='whole'?0.05:0.15, svg: drawRightTriangleSVG({ legA: findA?trueMissing:legKnown, legB: findA?legKnown:trueMissing, labelA: findA?'a = ?':`${legKnown} m`, labelB: findA?`${legKnown} m`:'b = ?', labelC: `${hypKnown} m`, rotation: rot, highlightTarget: varName }), hints: [`Hint 1: ${hypKnown} m is the hypotenuse c.`, `Hint 2: ${varName}² + ${legKnown}² = ${hypKnown}².`, `Hint 3: Subtract and take √${hypKnown*hypKnown - legKnown*legKnown}.`], diagnose: (g) => Math.abs(g - (hypKnown*hypKnown - legKnown*legKnown)) <= 0.5 ? "Don't forget the square root!" : null };
       }
-
-      // Topic: Verify Right Triangle or Real-World Context
       if (Math.random() > 0.5) {
         const isRight = Math.random() > 0.45;
-        const [ta, tb, tc] = pickRandom(TRIPLES);
-        const s1 = ta;
-        const s2 = tb;
+        const [s1, s2, tc] = pickRandom(TRIPLES);
         const s3 = isRight ? tc : tc + (Math.random() > 0.5 ? 1 : -1);
-        return {
-          category: 'Verifying a Right Triangle',
-          type: 'mc',
-          question: `A triangle has side lengths <strong>${s1} cm, ${s2} cm, and${s3} cm</strong>. Is it a right triangle?`,
-          options: [
-            `Yes, because ${s1}² + ${s2}² =${s3}²`,
-            `No, because ${s1}² +${s2}² ≠ ${s3}²`,
-            `Yes, because ${s1} + ${s2} >${s3}`,
-            `Not enough information to tell`
-          ],
-          answer: isRight ? `Yes, because ${s1}² + ${s2}² =${s3}²` : `No, because ${s1}² +${s2}² ≠ ${s3}²`,
-          svg: drawRightTriangleSVG({
-            legA: s1, legB: s2, labelA: `${s1} cm`, labelB: `${s2} cm`, labelC: `${s3} cm`,
-            rotation: 12, highlightTarget: 'none'
-          }),
-          hints: [
-            `Hint 1 (Longest Side): If this is a right triangle, the longest side (${s3} cm) must be the hypotenuse c.`,
-            `Hint 2 (Calculate Legs): Find a² + b² = ${s1}² +${s2}² = ${s1 * s1} +${s2 * s2} = ${s1 * s1 + s2 * s2}.`,
-            `Hint 3 (Compare): Compare ${s1 * s1 + s2 * s2} with c² = ${s3}² =${s3 * s3}. Are they equal?`
-          ],
-          diagnose: () => `Check whether ${s1}² + ${s2}² (${s1 * s1 + s2 * s2}) equals ${s3}² (${s3 * s3}). A triangle is a right triangle ONLY when a² + b² = c²!`
-        };
+        return { category: 'Verifying a Right Triangle', type: 'mc', question: `A triangle has side lengths <strong>${s1} cm, ${s2} cm, and ${s3} cm</strong>. Is it a right triangle?`, options: [`Yes, because ${s1}² + ${s2}² = ${s3}²`, `No, because ${s1}² + ${s2}² ≠ ${s3}²`, `Yes, because ${s1} + ${s2} > ${s3}`, `Not enough information to tell`], answer: isRight ? `Yes, because ${s1}² + ${s2}² = ${s3}²` : `No, because ${s1}² + ${s2}² ≠ ${s3}²`, svg: drawRightTriangleSVG({ legA: s1, legB: s2, labelA: `${s1} cm`, labelB: `${s2} cm`, labelC: `${s3} cm`, rotation: 12, highlightTarget: 'none' }), hints: [`Hint 1: Longest side is ${s3} cm.`, `Hint 2: ${s1}² + ${s2}² = ${s1*s1+s2*s2}.`, `Hint 3: Compare with ${s3}² = ${s3*s3}.`], diagnose: () => `Compare ${s1}² + ${s2}² (${s1*s1+s2*s2}) with ${s3}² (${s3*s3}).` };
       } else {
-        const contexts = [
-          {
-            text: (x, y) => `An Edmonton homeowner leans a ladder against a vertical wall. The base of the ladder is <strong>${x} m</strong> from the wall, and the ladder reaches <strong>${y} m</strong> high up the wall. How long is the ladder?`,
-            lA: (y) => `Wall: ${y} m`, lB: (x) => `Ground: ${x} m`, lC: 'Ladder = ?'
-          },
-          {
-            text: (x, y) => `A rectangular community hockey rink in Red Deer measures <strong>${x} m</strong> wide by <strong>${y} m</strong> long. A player skates diagonally from one corner to the opposite corner. How far does the player skate?`,
-            lA: (y) => `${y} m`, lB: (x) => `${x} m`, lC: 'Diagonal = ?'
-          }
-        ];
-        const ctx = pickRandom(contexts);
         const trueC = diffFilter === 'whole' ? c : round1(Math.hypot(a, b));
-        return {
-          category: 'Real-World Application',
-          type: 'numeric',
-          question: `${ctx.text(a, b)}${diffFilter === 'decimal' ? ' (Round to <strong>1 decimal place</strong>.)' : ''}`,
-          unit: 'm',
-          answer: trueC,
-          tolerance: diffFilter === 'whole' ? 0.05 : 0.15,
-          svg: drawRightTriangleSVG({
-            legA: b, legB: a, labelA: ctx.lA(b), labelB: ctx.lB(a), labelC: ctx.lC, rotation: 0, highlightTarget: 'c'
-          }),
-          hints: [
-            "Hint 1 (Visualize): The wall and ground (or width and length) meet at a 90° angle, so they are legs a and b.",
-            `Hint 2 (Equation): ${a}² +${b}² = c²  →  ${a * a} +${b * b} = c²`,
-            `Hint 3 (Solve): Take the square root of ${a * a + b * b} to find the diagonal/ladder length.`
-          ],
-          diagnose: (guess) => {
-            if (Math.abs(guess - (a * a + b * b)) <= 0.5) {
-              return `You found c² = ${a * a + b * b}, which is the square of the length. Take √${a * a + b * b} to get the distance in metres!`;
-            }
-            return null;
-          }
-        };
+        return { category: 'Real-World Application', type: 'numeric', question: `An Edmonton homeowner leans a ladder against a vertical wall. The base of the ladder is <strong>${a} m</strong> from the wall, and the ladder reaches <strong>${b} m</strong> high up the wall. How long is the ladder?${diffFilter==='decimal'?' (Round to <strong>1 decimal place</strong>.)':''}`, unit: 'm', answer: trueC, tolerance: diffFilter==='whole'?0.05:0.15, svg: drawRightTriangleSVG({ legA: b, legB: a, labelA: `Wall: ${b} m`, labelB: `Ground: ${a} m`, labelC: 'Ladder = ?', rotation: 0, highlightTarget: 'c' }), hints: ["Hint 1: Wall and ground meet at 90°.", `Hint 2: ${a}² + ${b}² = ${a*a+b*b}.`, `Hint 3: Take √${a*a+b*b}.`], diagnose: (g) => Math.abs(g - (a*a+b*b)) <= 0.5 ? `Take √${a*a+b*b}!` : null };
       }
     }
 
     function loadNewPracticeProblem() {
-      const topic = document.getElementById('practice-topic').value;
-      const diff = document.getElementById('practice-diff').value;
-      currentProblem = generateProblem(topic, diff);
-      hintsRevealed = 0;
-      problemAlreadyCounted = false;
-      selectedMC = null;
-
+      currentProblem = generateProblem(document.getElementById('practice-topic').value, document.getElementById('practice-diff').value);
+      hintsRevealed = 0; problemAlreadyCounted = false; selectedMC = null;
       document.getElementById('practice-category-tag').textContent = currentProblem.category;
       document.getElementById('practice-question-text').innerHTML = currentProblem.question;
       document.getElementById('practice-svg').innerHTML = currentProblem.svg;
       document.getElementById('hint-count').textContent = '0';
       document.getElementById('btn-get-hint').disabled = false;
-
-      const fb = document.getElementById('practice-feedback');
-      fb.className = 'feedback-box';
-      fb.innerHTML = '';
+      document.getElementById('practice-feedback').className = 'feedback-box';
       document.getElementById('practice-hints-container').innerHTML = '';
-
       const inputArea = document.getElementById('practice-input-area');
       if (currentProblem.type === 'numeric') {
-        inputArea.innerHTML = `
-          <div class="answer-row">
+        inputArea.innerHTML = `<div class="answer-row"><label for="practice-num-input" style="font-weight:700;">Your Answer:</label><input type="number" step="any" id="practice-num-input" placeholder="e.g., 10 or 7.8" style="width:175px;" /><span style="font-weight:700; color:var(--text-muted);">${currentProblem.unit}</span></div>`;
+        document.getElementById('practice-num-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkPracticeAnswer(); });
+      } else {
+        inputArea.innerHTML = `<div class="mc-options">${currentProblem.options.map(opt => `<button class="mc-btn" data-opt="${opt}" onclick="selectPracticeMC(this, '${opt.replace(/'/g, "\\'")}')">${opt}</button>`).join('')}</div>`;
+      }
+    }
+    function selectPracticeMC(btn, val) { selectedMC = val; document.querySelectorAll('#practice-input-area .mc-btn').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); }
+    function revealNextHint() {
+      if (!currentProblem || hintsRevealed >= currentProblem.hints.length) return;
+      const div = document.createElement('div'); div.className = 'hint-card'; div.innerHTML = currentProblem.hints[hintsRevealed++];
+      document.getElementById('practice-hints-container').appendChild(div);
+      document.getElementById('hint-count').textContent = hintsRevealed;
+      if (hintsRevealed >= currentProblem.hints.length) document.getElementById('btn-get-hint').disabled = true;
+    }
+    function checkPracticeAnswer() {
+      const fb = document.getElementById('practice-feedback');
+      if (currentProblem.type === 'numeric') {
+        const guess = parseFloat(document.getElementById('practice-num-input').value);
+        if (isNaN(guess)) { fb.className = 'feedback-box error show'; fb.innerHTML = 'Please enter a numerical value.'; return; }
+        if (Math.abs(guess - currentProblem.answer) <= currentProblem.tolerance) {
+          fb.className = 'feedback-box success show'; fb.innerHTML = `<strong>🎉 Correct!</strong> Answer: <strong>${currentProblem.answer} ${currentProblem.unit}</strong>.`;
+          if (!problemAlreadyCounted) { practiceStreak++; practiceSolved++; problemAlreadyCounted = true; document.getElementById('stat-streak').textContent = practiceStreak; document.getElementById('stat-solved').textContent = practiceSolved; }
+        } else {
+          practiceStreak = 0; document.getElementById('stat-streak').textContent = 0;
+          const specific = currentProblem.diagnose ? currentProblem.diagnose(guess) : null;
+          fb.className = 'feedback-box hint show'; fb.innerHTML = specific ? `<strong>Not quite (${guess} ${currentProblem.unit}):</strong> ${specific}` : `<strong>Not quite (${guess} ${currentProblem.unit}):</strong> Try checking your setup or using a hint!`;
+        }
+      } else {
+        if (!selectedMC) { fb.className = 'feedback-box error show'; fb.innerHTML = 'Please select a choice first.'; return; }
+        if (selectedMC === currentProblem.answer) {
+          fb.className = 'feedback-box success show'; fb.innerHTML = `<strong>🎉 Spot on!</strong> ${currentProblem.answer} is right.`;
+          document.querySelectorAll('#practice-input-area .mc-btn').forEach(b => { if (b.dataset.opt === currentProblem.answer) b.classList.add('correct'); });
+          if (!problemAlreadyCounted) { practiceStreak++; practiceSolved++; problemAlreadyCounted = true; document.getElementById('stat-streak').textContent = practiceStreak; document.getElementById('stat-solved').textContent = practiceSolved; }
+        } else {
+          practiceStreak = 0; document.getElementById('stat-streak').textContent = 0;
+          fb.className = 'feedback-box hint show'; fb.innerHTML = `<strong>Not quite:</strong> ${currentProblem.diagnose()}`;
+        }
+      }
+    }
+    document.getElementById('btn-check-answer').addEventListener('click', checkPracticeAnswer);
+    document.getElementById('btn-get-hint').addEventListener('click', revealNextHint);
+    document.getElementById('btn-next-problem').addEventListener('click', loadNewPracticeProblem);
+    document.getElementById('practice-topic').addEventListener('change', loadNewPracticeProblem);
+    document.getElementById('practice-diff').addEventListener('change', loadNewPracticeProblem);
+
+    let quizQuestions = [], quizAnswersUser = {}, quizSubmitted = false;
+    function buildQuiz() {
+      quizSubmitted = false; quizAnswersUser = {};
+      document.getElementById('quiz-results-area').innerHTML = '';
+      document.getElementById('btn-submit-quiz').disabled = false;
+      const [a2, b2, c2] = pickRandom([[3,4,5],[6,8,10],[5,12,13]]);
+      const [a3, b3, c3] = pickRandom([[5,12,13],[8,15,17],[9,12,15]]);
+      const a4 = randInt(5,9), b4 = randInt(6,11), c4 = round1(Math.hypot(a4,b4));
+      const [a5, b5, c5] = pickRandom([[6,8,10],[8,15,17],[7,24,25]]);
+      const leg6 = randInt(6,10), hyp6 = leg6 + randInt(4,7), ans6 = round1(Math.sqrt(hyp6*hyp6 - leg6*leg6));
+      const isRight7 = Math.random() > 0.5, s7c = isRight7 ? 15 : 16;
+      quizQuestions = [
+        { skill: '1. Labeling & Definitions', type: 'mc', prompt: 'In right triangle XYZ, the 90° angle is at vertex Y. Which side is the hypotenuse?', options: ['Side XY', 'Side YZ', 'Side XZ', 'Cannot be determined'], answer: 'Side XZ', explanation: 'Directly opposite vertex Y is XZ.', svg: drawRightTriangleSVG({ legA: 6, legB: 8, labelA: 'XY', labelB: 'YZ', labelC: 'XZ', rotation: 135, highlightTarget: 'none' }) },
+        { skill: '2. Square Area Models', type: 'numeric', unit: 'cm²', prompt: `Squares are drawn on all three sides. The two smaller squares have areas <strong>${a2*a2} cm²</strong> and <strong>${b2*b2} cm²</strong>. What is the area of the largest square?`, answer: c2*c2, tolerance: 0.1, explanation: `${a2*a2} + ${b2*b2} = ${c2*c2} cm².`, svg: drawRightTriangleSVG({ legA: a2, legB: b2, labelA: '', labelB: '', labelC: '', showSquares: true, highlightTarget: 'areaC', areaTextA: `${a2*a2} cm²`, areaTextB: `${b2*b2} cm²`, areaTextC: '? cm²' }) },
+        { skill: '3. Find Hypotenuse (Whole)', type: 'numeric', unit: 'm', prompt: 'Find the exact length of hypotenuse <strong>c</strong>.', answer: c3, tolerance: 0.05, explanation: `√(${a3*a3} + ${b3*b3}) = ${c3} m.`, svg: drawRightTriangleSVG({ legA: a3, legB: b3, labelA: `${a3} m`, labelB: `${b3} m`, labelC: 'c = ?', rotation: 20, highlightTarget: 'c' }) },
+        { skill: '4. Find Hypotenuse (Decimal)', type: 'numeric', unit: 'cm', prompt: 'Calculate hypotenuse <strong>c</strong> (round to <strong>1 decimal place</strong>).', answer: c4, tolerance: 0.15, explanation: `√(${a4*a4+b4*b4}) ≈ ${c4} cm.`, svg: drawRightTriangleSVG({ legA: a4, legB: b4, labelA: `${a4} cm`, labelB: `${b4} cm`, labelC: 'c = ?', rotation: -15, highlightTarget: 'c' }) },
+        { skill: '5. Find Missing Leg (Whole)', type: 'numeric', unit: 'cm', prompt: 'Solve for missing leg <strong>a</strong>.', answer: a5, tolerance: 0.05, explanation: `√(${c5*c5} − ${b5*b5}) = ${a5} cm.`, svg: drawRightTriangleSVG({ legA: a5, legB: b5, labelA: 'a = ?', labelB: `${b5} cm`, labelC: `${c5} cm`, rotation: 180, highlightTarget: 'a' }) },
+        { skill: '6. Find Missing Leg (Decimal)', type: 'numeric', unit: 'm', prompt: 'Find missing leg <strong>b</strong> (round to <strong>1 decimal place</strong>).', answer: ans6, tolerance: 0.15, explanation: `√(${hyp6*hyp6 - leg6*leg6}) ≈ ${ans6} m.`, svg: drawRightTriangleSVG({ legA: leg6, legB: ans6, labelA: `${leg6} m`, labelB: 'b = ?', labelC: `${hyp6} m`, rotation: 90, highlightTarget: 'b' }) },
+        { skill: '7. Verifying Right Triangles', type: 'mc', prompt: `A wooden brace has sides <strong>9 cm, 12 cm, and ${s7c} cm</strong>. Does it form a right triangle?`, options: [`Yes, because 9² + 12² = ${s7c}²`, `No, because 9² + 12² ≠ ${s7c}²`], answer: isRight7 ? `Yes, because 9² + 12² = ${s7c}²` : `No, because 9² + 12² ≠ ${s7c}²`, explanation: `81 + 144 = 225 vs ${s7c*s7c}.`, svg: drawRightTriangleSVG({ legA: 9, legB: 12, labelA: '9 cm', labelB: '12 cm', labelC: `${s7c} cm`, rotation: 0, highlightTarget: 'none' }) },
+        { skill: '8. Alberta Word Problem', type: 'numeric', unit: 'm', prompt: 'A skateboard ramp at a Calgary park rises <strong>5 m</strong> vertically over a horizontal ground distance of <strong>12 m</strong>. What is the sloped surface length?', answer: 13, tolerance: 0.05, explanation: '√(25 + 144) = 13 m.', svg: drawRightTriangleSVG({ legA: 5, legB: 12, labelA: '5 m', labelB: '12 m', labelC: 'Ramp = ?', rotation: 0, highlightTarget: 'c' }) }
+      ];
+      document.getElementById('quiz-questions-container').innerHTML = quizQuestions.map((q, idx) => `
+        <div class="quiz-question-card" id="q-card-${idx}">
+          <div class="q-header"><span style="font-weight:800;">Question ${idx+1} of 8</span><span class="q-skill-badge">${q.skill}</span></div>
+          <div class="quiz-grid-item">
+            <div class="diagram-box" style="padding:0.65rem;"><svg viewBox="-175 -165 350 330" style="width:100%; max-width:230px; height:auto;">${q.svg}</svg></div>
+            <div>
+              <p style="margin-bottom:0.85rem;">${q.prompt}</p>
+              ${q.type==='numeric' ? `<div style="display:flex; align-items:center; gap:0.5rem;"><input type="number" step="any" id="quiz-in-${idx}" placeholder="Enter answer" oninput="recordQuizNumeric(${idx}, this.value)" style="width:170px;" /><span style="font-weight:700; color:var(--text-muted);">${q.unit}</span></div>` : `<div class="mc-options" id="quiz-mc-group-${idx}">${q.options.map(opt => `<button type="button" class="mc-btn" data-opt="${opt}" onclick="recordQuizMC(${idx}, this, '${opt.replace(/'/g, "\\'")}')">${opt}</button>`).join('')}</div>`}
+              <div id="quiz-q-fb-${idx}" class="feedback-box"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      updateQuizProgress();
+    }
+    function recordQuizNumeric(idx, val) { if (val === '' || isNaN(parseFloat(val))) delete quizAnswersUser[idx]; else quizAnswersUser[idx] = parseFloat(val); updateQuizProgress(); }
+    function recordQuizMC(idx, btn, val) { if (quizSubmitted) return; quizAnswersUser[idx] = val; document.querySelectorAll(`#quiz-mc-group-${idx} .mc-btn`).forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); updateQuizProgress(); }
+    function updateQuizProgress() { document.getElementById('quiz-progress-fill').style.width = `${(Object.keys(quizAnswersUser).length / quizQuestions.length) * 100}%`; }
+    document.getElementById('btn-submit-quiz').addEventListener('click', () => {
+      quizSubmitted = true; document.getElementById('btn-submit-quiz').disabled = true;
+      let score = 0;
+      const breakdownHTML = quizQuestions.map((q, idx) => {
+        const u = quizAnswersUser[idx];
+        const ok = u !== undefined && (q.type === 'numeric' ? Math.abs(u - q.answer) <= q.tolerance : u === q.answer);
+        if (ok) score++;
+        const fb = document.getElementById(`quiz-q-fb-${idx}`);
+        fb.className = `feedback-box ${ok?'success':'error'} show`;
+        fb.innerHTML = ok ? `<strong>✅ Correct!</strong> ${q.explanation}` : `<strong>❌ Incorrect.</strong> Correct: <strong>${q.answer}${q.unit?' '+q.unit:''}</strong>. ${q.explanation}`;
+        return `<div class="skill-meter"><div style="font-size:0.78rem; color:#cbd5e1;">${q.skill}</div><div style="font-weight:800; margin-top:0.2rem; color:${ok?'#86efac':'#fca5a5'};">${ok?'✔ Mastered':'✘ Needs Review'}</div></div>`;
+      }).join('');
+      document.getElementById('quiz-results-area').innerHTML = `<div class="results-summary"><div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;"><div><h3 style="font-size:1.45rem;">Your Score: ${score} / 8 (${Math.round(score/8*100)}%)</h3></div><button class="btn btn-primary" onclick="buildQuiz()" style="background:#fff; color:#1e293b;">Retake with New Numbers</button></div><div class="skill-breakdown-grid">${breakdownHTML}</div></div>`;
+    });
+    document.getElementById('btn-new-quiz').addEventListener('click', buildQuiz);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAreaModel(3, 4);
+      renderWorkedExample(0);
+      renderErrorCase(0);
+      loadNewPracticeProblem();
+      buildQuiz();
+    });
+  </script>
+</body>
+</html>
