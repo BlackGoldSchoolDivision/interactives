@@ -1,0 +1,3567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triangle Angle Sum Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent-indigo: #4f46e5;
+      --accent-teal: #0d9488;
+      --accent-amber: #d97706;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .card-surface {
+      background: var(--bg-card);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+    }
+
+    .tab-btn-active {
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+    }
+
+    .tab-btn-inactive {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .tab-btn-inactive:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+
+    @keyframes pulseStreak {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .streak-pop {
+      animation: pulseStreak 0.35s ease-in-out;
+    }
+
+    /* Custom clean range slider styling */
+    input[type="range"].angle-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    input[type="range"].angle-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].angle-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Printable Exit Slip & Sheet Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-sheet {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .page-break-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+        <!-- Three Main Mode Tabs + Exit Slip Drawer Button + EN/FR Language Toggle -->
+        <nav aria-label="Primary Learning Modes" class="flex flex-wrap items-center gap-2">
+          <button
+            id="tab-vocab"
+            type="button"
+            onclick="switchMode('vocab')"
+            class="tab-btn-active px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <span>1. Vocabulary &amp; Foundations</span>
+          </button>
+          <button
+            id="tab-guided"
+            type="button"
+            onclick="switchMode('guided')"
+            class="tab-btn-inactive px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <span>2. Guided Mastery Path</span>
+          </button>
+          <button
+            id="tab-game"
+            type="button"
+            onclick="switchMode('game')"
+            class="tab-btn-inactive px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <span>3. Level-Up Challenge (Game)</span>
+          </button>
+          <button
+            id="btn-open-exit-slip"
+            type="button"
+            onclick="openExitSlipModal()"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="nav-exit-slip-label">Exit Slip</span>
+          </button>
+
+          <!-- Bilingual EN / FR Toggle -->
+          <div
+            role="group"
+            aria-label="Language Selector / Sélecteur de langue"
+            class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 ml-0.5"
+          >
+            <button
+              id="btn-lang-en"
+              type="button"
+              onclick="setLanguage('en')"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition cursor-pointer"
+            >
+              EN
+            </button>
+            <button
+              id="btn-lang-fr"
+              type="button"
+              onclick="setLanguage('fr')"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-950 transition cursor-pointer"
+            >
+              FR
+            </button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Non-Blocking Notification Banner -->
+  <div id="toast-banner" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm">
+    <div id="toast-inner" class="rounded-xl px-4 py-3 text-sm font-semibold shadow-lg border flex items-center gap-2.5 bg-slate-900 text-white border-slate-700">
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ===================================================================== -->
+    <!-- MODE 1: VOCABULARY & FOUNDATIONS                                      -->
+    <!-- ===================================================================== -->
+    <section id="mode-vocab" class="space-y-8 animate-pop">
+      <!-- Intro Banner -->
+      <div class="card-surface rounded-2xl p-5 sm:p-7 bg-gradient-to-r from-indigo-50/70 via-white to-teal-50/70">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="space-y-2 max-w-3xl">
+            <span id="vocab-core-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+              Core Theorem: Interior Angle Sum = 180°
+            </span>
+            <h2 id="vocab-hero-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Angle Vocabulary &amp; Interactive 180° Explorer
+            </h2>
+            <p id="vocab-hero-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              In every Euclidean triangle, the three interior angles add up to exactly <strong class="text-slate-900">180°</strong>.
+              Explore essential geometry terms below, test quick concept checks, and manipulate the interactive triangle to watch the angles join on a straight line.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <button
+              id="btn-vocab-start-guided"
+              type="button"
+              onclick="switchMode('guided')"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+            >
+              Start Guided Path &rarr;
+            </button>
+            <button
+              id="btn-vocab-open-exit"
+              type="button"
+              onclick="openExitSlipModal()"
+              class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold transition cursor-pointer"
+            >
+              Open Exit Slip
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Triangle Angle Sum Explorer -->
+      <div class="card-surface rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
+          <div>
+            <h3 id="explorer-title" class="text-lg sm:text-xl font-bold text-slate-900">
+              Interactive Triangle Sum &amp; Straight-Line Visualizer
+            </h3>
+            <p id="explorer-subtitle" class="text-xs sm:text-sm text-slate-600">
+              Adjust Angle A and Angle B (or pick a triangle preset) to see Angle C update automatically and watch all three angles align to form 180°.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="explorer-presets">
+            <button id="preset-eq" type="button" onclick="applyExplorerPreset(60, 60)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-800 text-slate-700 transition cursor-pointer">
+              Equilateral (60°, 60°, 60°)
+            </button>
+            <button id="preset-iso" type="button" onclick="applyExplorerPreset(40, 70)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-800 text-slate-700 transition cursor-pointer">
+              Isosceles (40°, 70°, 70°)
+            </button>
+            <button id="preset-right-iso" type="button" onclick="applyExplorerPreset(90, 45)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-800 text-slate-700 transition cursor-pointer">
+              Right Isosceles (90°, 45°, 45°)
+            </button>
+            <button id="preset-right-scal" type="button" onclick="applyExplorerPreset(90, 35)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-800 text-slate-700 transition cursor-pointer">
+              Right Scalene (90°, 35°, 55°)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Left: Dynamic Triangle SVG -->
+          <div class="lg:col-span-6 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col items-center">
+            <svg id="explorer-triangle-svg" viewBox="0 0 420 260" class="w-full max-w-md h-auto">
+              <!-- Populated dynamically via JS -->
+            </svg>
+            <div class="mt-2 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800" id="badge-angle-a">Angle A: 60°</span>
+              <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800" id="badge-angle-b">Angle B: 60°</span>
+              <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800" id="badge-angle-c">Angle C: 60°</span>
+            </div>
+          </div>
+
+          <!-- Right: Controls & Straight-Line Sum Demonstration -->
+          <div class="lg:col-span-6 space-y-5">
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label id="label-slider-a" for="slider-a" class="text-rose-700">Interior Angle A</label>
+                  <span id="val-a" class="font-mono-code text-slate-900">60°</span>
+                </div>
+                <input id="slider-a" type="range" min="15" max="140" value="60" class="w-full angle-slider" oninput="updateExplorerFromSliders()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label id="label-slider-b" for="slider-b" class="text-indigo-700">Interior Angle B</label>
+                  <span id="val-b" class="font-mono-code text-slate-900">60°</span>
+                </div>
+                <input id="slider-b" type="range" min="15" max="140" value="60" class="w-full angle-slider" oninput="updateExplorerFromSliders()" />
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-teal-50/80 border border-teal-200 flex items-center justify-between">
+                <div>
+                  <div id="label-val-c-title" class="text-xs font-bold uppercase tracking-wider text-teal-800">Remaining Interior Angle C</div>
+                  <div id="label-val-c-sub" class="text-xs text-teal-700 mt-0.5">Calculated using 180° &minus; (Angle A + Angle B)</div>
+                </div>
+                <div id="val-c" class="text-2xl font-extrabold font-mono-code text-teal-900">60°</div>
+              </div>
+            </div>
+
+            <!-- Straight-line angle join visual -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div id="explorer-line-title" class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Straight-Line Angle Join (180° Total)
+              </div>
+              <svg id="explorer-line-svg" viewBox="0 0 420 110" class="w-full h-auto">
+                <!-- Populated dynamically via JS -->
+              </svg>
+              <div id="explorer-equation" class="mt-2 text-center font-mono-code text-sm font-bold text-slate-800">
+                60° + 60° + 60° = 180°
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vocabulary Cards Grid -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h3 id="vocab-section-title" class="text-xl font-bold text-slate-900">Essential Geometry Vocabulary &amp; Quick Checks</h3>
+            <p id="vocab-section-sub" class="text-sm text-slate-600">
+              Review each term and click <span class="font-semibold text-indigo-700">"Quick Check"</span> on any card to verify your understanding.
+            </p>
+          </div>
+          <div id="vocab-check-progress" class="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700">
+            Quick Checks Completed: 0 / 7
+          </div>
+        </div>
+
+        <div id="vocab-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: GUIDED MASTERY PATH                                           -->
+    <!-- ===================================================================== -->
+    <section id="mode-guided" class="hidden space-y-6 animate-pop">
+      <!-- Level Selector & Progress Bar -->
+      <div class="card-surface rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+          <div>
+            <span id="guided-kicker" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Progressive Skill Ladder</span>
+            <h2 id="guided-title" class="text-2xl font-extrabold text-slate-900">Guided Mastery Path</h2>
+            <p id="guided-desc" class="text-sm text-slate-600">
+              Advance from basic 180° angle subtraction to isosceles/equilateral theorems, algebraic expressions, composite triangles, and error analysis.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-guided-reshuffle"
+              type="button"
+              onclick="reshuffleGuidedLevel()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>New Question Set</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Level Pills -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="guided-level-tabs">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Active Question Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Diagram & Theorem Reference -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="card-surface rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span id="guided-q-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">
+                Level 1 &bull; Question 1 of 5
+              </span>
+              <span id="guided-q-tag" class="text-xs font-semibold text-slate-500">
+                Interior Angle Sum
+              </span>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex items-center justify-center min-h-[220px]">
+              <svg id="guided-diagram-svg" viewBox="0 0 380 230" class="w-full max-w-sm h-auto">
+                <!-- Dynamic geometry SVG -->
+              </svg>
+            </div>
+
+            <p id="guided-diagram-caption" class="mt-3 text-xs text-slate-500 text-center italic">
+              Tick marks indicate congruent (equal-length) sides; angle arcs or squares show given angle measures.
+            </p>
+          </div>
+
+          <!-- Key Justification Reminder Card -->
+          <div class="card-surface rounded-2xl p-5 bg-slate-50/70">
+            <h3 id="toolkit-heading" class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+              Angle Reasoning Toolkit
+            </h3>
+            <ul id="toolkit-list" class="space-y-1.5 text-xs text-slate-600 leading-relaxed">
+              <li><strong class="text-slate-800">Triangle Sum Theorem:</strong> Interior angles of a triangle sum to 180°.</li>
+              <li><strong class="text-slate-800">Isosceles Triangle:</strong> Equal sides have equal opposite (base) angles.</li>
+              <li><strong class="text-slate-800">Equilateral Triangle:</strong> All three sides are equal and each interior angle is 60°.</li>
+              <li><strong class="text-slate-800">Straight Line / Supplementary:</strong> Angles along a straight line sum to 180°.</li>
+              <li><strong class="text-slate-800">Right Triangle:</strong> Contains a 90° angle; the two acute angles sum to 90°.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right Column: Prompt, Hint, Answer & Justification -->
+        <div class="lg:col-span-7 card-surface rounded-2xl p-5 sm:p-7 space-y-5">
+          <div class="space-y-2">
+            <h3 id="guided-q-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+              Loading question...
+            </h3>
+            <p id="guided-q-prompt" class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              ...
+            </p>
+          </div>
+
+          <!-- Dynamic Answer Inputs Area -->
+          <div id="guided-answer-area" class="space-y-4 pt-1">
+            <!-- Populated dynamically based on question type -->
+          </div>
+
+          <!-- Justification / Theorem Selector -->
+          <div class="space-y-1.5 pt-2 border-t border-slate-100">
+            <label id="label-guided-just" for="guided-justification-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              Primary Geometric Justification / Rule Used
+            </label>
+            <select
+              id="guided-justification-select"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+            >
+              <!-- Populated dynamically in EN or FR -->
+            </select>
+          </div>
+
+          <!-- Action Buttons: Check, Hint, Next -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              id="btn-guided-check"
+              type="button"
+              onclick="checkGuidedAnswer()"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+            >
+              Check Answer
+            </button>
+            <button
+              id="btn-guided-hint"
+              type="button"
+              onclick="toggleGuidedHint()"
+              class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-sm font-semibold transition cursor-pointer"
+            >
+              Show Step-by-Step Hint
+            </button>
+            <button
+              id="btn-guided-next"
+              type="button"
+              onclick="nextGuidedQuestion()"
+              class="ml-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition cursor-pointer"
+            >
+              Next Question &rarr;
+            </button>
+          </div>
+
+          <!-- Step-by-Step Hint Box -->
+          <div id="guided-hint-box" class="hidden rounded-xl bg-amber-50/90 border border-amber-200 p-4 text-sm text-amber-950 space-y-1">
+            <div id="guided-hint-label" class="font-bold text-amber-900">Step-by-Step Hint:</div>
+            <p id="guided-hint-text" class="leading-relaxed"></p>
+          </div>
+
+          <!-- Feedback & Worked Solution Box -->
+          <div id="guided-feedback-box" class="hidden rounded-xl border p-4 space-y-2 animate-pop">
+            <div id="guided-feedback-heading" class="font-bold text-base"></div>
+            <p id="guided-feedback-message" class="text-sm leading-relaxed"></p>
+            <div id="guided-worked-solution" class="text-xs sm:text-sm bg-white/80 rounded-lg p-3 border border-black/5 font-mono-code text-slate-800 whitespace-pre-line"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 3: LEVEL-UP CHALLENGE (GAME - "ANGLE ASCENT")                    -->
+    <!-- ===================================================================== -->
+    <section id="mode-game" class="hidden space-y-6 animate-pop">
+      <!-- Game HUD & Controls -->
+      <div class="card-surface rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-slate-800">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div id="game-kicker-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-bold mb-2">
+              <span>GAMIFIED PROGRESSION</span>
+              <span>&bull;</span>
+              <span>4 ASCENT TIERS</span>
+            </div>
+            <h2 id="game-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Angle Ascent</h2>
+            <p id="game-subtitle" class="text-slate-300 text-xs sm:text-sm">
+              Climb from Tier 1 Foundations to Tier 4 Composite &amp; Error-Analysis mastery. Build streaks for bonus XP!
+            </p>
+          </div>
+
+          <!-- HUD Stats -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/10">
+              <div id="hud-label-tier" class="text-[11px] uppercase tracking-wider text-indigo-200 font-semibold">Tier / Stage</div>
+              <div id="game-hud-tier" class="text-lg font-extrabold font-mono-code">Tier 1 / 4</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/10">
+              <div id="hud-label-score" class="text-[11px] uppercase tracking-wider text-teal-200 font-semibold">Score / XP</div>
+              <div id="game-hud-score" class="text-lg font-extrabold font-mono-code">0 XP</div>
+            </div>
+            <div id="game-streak-card" class="bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/10">
+              <div id="hud-label-streak" class="text-[11px] uppercase tracking-wider text-amber-200 font-semibold">Streak</div>
+              <div id="game-hud-streak" class="text-lg font-extrabold font-mono-code">0 &#128293;</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/10">
+              <div id="hud-label-lives" class="text-[11px] uppercase tracking-wider text-rose-200 font-semibold">Shields</div>
+              <div id="game-hud-lives" class="text-lg font-extrabold font-mono-code">&#9829;&#9829;&#9829;</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Mode Options Bar -->
+        <div class="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button
+              id="btn-toggle-timer"
+              type="button"
+              onclick="toggleGameTimerMode()"
+              class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition cursor-pointer"
+            >
+              <span id="game-timer-prefix">Timer Mode:</span> <span id="game-timer-label" class="text-amber-300">Relaxed (Off)</span>
+            </button>
+            <span id="game-timer-display" class="hidden px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 font-mono-code font-bold">
+              00:30
+            </span>
+          </div>
+
+          <button
+            id="btn-game-shuffle"
+            type="button"
+            onclick="startNewGameRun()"
+            class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow transition cursor-pointer"
+          >
+            Shuffle New Run
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Game Stage -->
+      <div id="game-play-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 card-surface rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span id="game-q-progress" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">
+              Challenge 1 of 12
+            </span>
+            <span id="game-q-skill" class="text-xs font-semibold text-slate-500">Skill</span>
+          </div>
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex items-center justify-center min-h-[220px]">
+            <svg id="game-diagram-svg" viewBox="0 0 380 230" class="w-full max-w-sm h-auto"></svg>
+          </div>
+          <!-- Ascent Progress Bar -->
+          <div class="mt-4">
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+              <span id="game-ascent-label">Summit Ascent Progress</span>
+              <span id="game-ascent-pct">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="game-ascent-bar" class="h-full bg-gradient-to-r from-indigo-600 via-teal-500 to-amber-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 card-surface rounded-2xl p-5 sm:p-7 space-y-5">
+          <div>
+            <div id="game-tier-banner" class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">
+              Tier 1 &bull; Foundations
+            </div>
+            <h3 id="game-q-prompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+              Loading challenge...
+            </h3>
+          </div>
+
+          <div id="game-answer-area" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              id="btn-game-submit"
+              type="button"
+              onclick="submitGameAnswer()"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+            >
+              Lock In Answer
+            </button>
+            <button
+              id="btn-game-next"
+              type="button"
+              onclick="advanceGameQuestion()"
+              class="hidden px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+            >
+              Continue Ascent &rarr;
+            </button>
+          </div>
+
+          <div id="game-feedback-box" class="hidden rounded-xl border p-4 space-y-1.5 animate-pop">
+            <div id="game-feedback-title" class="font-bold text-sm sm:text-base"></div>
+            <p id="game-feedback-detail" class="text-xs sm:text-sm leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Completion / Summary Panel -->
+      <div id="game-summary-panel" class="hidden card-surface rounded-2xl p-6 sm:p-8 space-y-6 animate-pop">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <span id="game-summary-pill" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-100 text-teal-800">
+              Run Summary
+            </span>
+            <h3 id="game-summary-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+              Summit Reached!
+            </h3>
+            <p id="game-summary-subtext" class="text-sm text-slate-600 mt-1">
+              Here is how your angle reasoning performed across each skill area.
+            </p>
+          </div>
+          <div class="text-left sm:text-right">
+            <div id="game-summary-xp-label" class="text-xs font-bold uppercase text-slate-500">Total Earned</div>
+            <div id="game-summary-xp" class="text-3xl font-extrabold font-mono-code text-indigo-700">0 XP</div>
+          </div>
+        </div>
+
+        <div id="game-skill-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Skill breakdown cards populated by JS -->
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button
+            id="btn-game-play-again"
+            type="button"
+            onclick="startNewGameRun()"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition cursor-pointer"
+          >
+            Play Again with Fresh Questions
+          </button>
+          <button
+            id="btn-game-exit-slip"
+            type="button"
+            onclick="openExitSlipModal()"
+            class="px-5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 text-sm font-bold transition cursor-pointer"
+          >
+            Complete Exit Slip for Teacher
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- EXIT SLIP MODAL & PRINTABLE SHEET                                     -->
+  <!-- ===================================================================== -->
+  <div id="exit-slip-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4 print-only-sheet">
+      <!-- Modal Top Bar (Hidden on Print) -->
+      <div class="no-print bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="exit-modal-title" class="text-lg font-extrabold">Triangle Sum Theorem — Printable Exit Slip</h2>
+          <p id="exit-modal-sub" class="text-xs text-slate-300">
+            Fill out your responses below, then print or save as PDF / copy summary to share with your teacher.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-exit-new-q"
+            type="button"
+            onclick="generateFreshExitSlip()"
+            class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer"
+          >
+            New Exit Questions
+          </button>
+          <button
+            id="btn-exit-copy"
+            type="button"
+            onclick="copyExitSlipSummary()"
+            class="px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold transition cursor-pointer"
+          >
+            Copy Summary Text
+          </button>
+          <button
+            id="btn-exit-print"
+            type="button"
+            onclick="window.print()"
+            class="px-3.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Print / Save PDF
+          </button>
+          <button
+            id="btn-exit-close"
+            type="button"
+            onclick="closeExitSlipModal()"
+            class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Exit Slip Document Body -->
+      <div id="exit-slip-content" class="p-6 sm:p-8 space-y-6">
+        <div class="border-b-2 border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h3 id="exit-sheet-title" class="text-2xl font-extrabold text-slate-900">Exit Slip: Triangle Angle Sum &amp; Reasoning</h3>
+            <p id="exit-sheet-sub" class="text-xs text-slate-600 mt-0.5">
+              Show your calculations and justify each step using angle relationships.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm w-full sm:w-auto">
+            <div>
+              <label id="label-exit-name" for="exit-student-name" class="block text-xs font-bold uppercase text-slate-600">Student Name</label>
+              <input
+                id="exit-student-name"
+                type="text"
+                placeholder="Enter your name"
+                class="mt-1 w-full border-b-2 border-slate-400 focus:border-indigo-600 px-1 py-1 text-slate-900 font-medium outline-none bg-transparent"
+              />
+            </div>
+            <div>
+              <label id="label-exit-date" for="exit-date" class="block text-xs font-bold uppercase text-slate-600">Date</label>
+              <input
+                id="exit-date"
+                type="date"
+                class="mt-1 w-full border-b-2 border-slate-400 focus:border-indigo-600 px-1 py-1 text-slate-900 font-medium outline-none bg-transparent"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamically Rendered Exit Slip Prompts -->
+        <div id="exit-slip-questions" class="space-y-5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Self-Reflection Box -->
+        <div class="page-break-avoid border border-slate-300 rounded-xl p-4 bg-slate-50/60 space-y-2">
+          <label id="label-exit-reflection" for="exit-reflection" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+            Confidence Check &amp; Question for My Teacher
+          </label>
+          <textarea
+            id="exit-reflection"
+            rows="2"
+            placeholder="Which type of triangle or angle problem felt clearest today? Is there anything you want more practice with?"
+            class="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm text-slate-800 focus:border-indigo-500 outline-none"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="no-print border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span id="footer-left">Triangle Angle Sum Studio &bull; Interactive Geometry &amp; Proof Practice</span>
+      <span id="footer-right">Interior Angles Sum to 180&deg; &bull; Isosceles, Equilateral, Algebraic &amp; Composite Reasoning</span>
+    </div>
+  </footer>
+
+  <script>
+    /* =======================================================================
+     * APPLICATION STATE, BILINGUAL TRANSLATIONS & LARGE QUESTION BANK
+     * ======================================================================= */
+    const state = {
+      lang: 'en',
+      activeMode: 'vocab',
+      explorer: { a: 60, b: 60 },
+      vocabCompleted: new Set(),
+      guidedLevel: 1,
+      guidedIndex: 0,
+      guidedSets: { 1: [], 2: [], 3: [], 4: [] },
+      guidedAnswered: false,
+      guidedRecentIds: [],
+      game: {
+        questions: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        lives: 3,
+        answered: false,
+        finished: false,
+        timerEnabled: false,
+        timeLeft: 30,
+        timerInterval: null,
+        skillStats: {}
+      },
+      exitQuestions: []
+    };
+
+    const UI_COPY = {
+      en: {
+        appTitle: 'Triangle Angle Sum Studio',
+        appSubtitle: 'Interior Angles, Isosceles & Equilateral Reasoning, Algebra & Angle Proofs',
+        tabVocab: '1. Vocabulary & Foundations',
+        tabGuided: '2. Guided Mastery Path',
+        tabGame: '3. Level-Up Challenge (Game)',
+        exitSlip: 'Exit Slip',
+        vocabCoreBadge: 'Core Theorem: Interior Angle Sum = 180°',
+        vocabHeroTitle: 'Angle Vocabulary & Interactive 180° Explorer',
+        vocabHeroDesc: 'In every Euclidean triangle, the three interior angles add up to exactly <strong>180°</strong>. Explore essential geometry terms below, test quick concept checks, and manipulate the interactive triangle to watch the angles join on a straight line.',
+        startGuided: 'Start Guided Path →',
+        openExitSlip: 'Open Exit Slip',
+        explorerTitle: 'Interactive Triangle Sum & Straight-Line Visualizer',
+        explorerSubtitle: 'Adjust Angle A and Angle B (or pick a triangle preset) to see Angle C update automatically and watch all three angles align to form 180°.',
+        presetEq: 'Equilateral (60°, 60°, 60°)',
+        presetIso: 'Isosceles (40°, 70°, 70°)',
+        presetRightIso: 'Right Isosceles (90°, 45°, 45°)',
+        presetRightScal: 'Right Scalene (90°, 35°, 55°)',
+        badgeA: (v) => `Angle A: ${v}°`,
+        badgeB: (v) => `Angle B: ${v}°`,
+        badgeC: (v) => `Angle C: ${v}°`,
+        sliderA: 'Interior Angle A',
+        sliderB: 'Interior Angle B',
+        valCTitle: 'Remaining Interior Angle C',
+        valCSub: 'Calculated using 180° − (Angle A + Angle B)',
+        explorerLineTitle: 'Straight-Line Angle Join (180° Total)',
+        vocabSectionTitle: 'Essential Geometry Vocabulary & Quick Checks',
+        vocabSectionSub: 'Review each term and click <span class="font-semibold text-indigo-700">"Quick Check"</span> on any card to verify your understanding.',
+        vocabProgress: (done, total) => `Quick Checks Completed: ${done} / ${total}`,
+        quickCheckBtn: 'Quick Check: Test Your Understanding',
+        checkedLabel: '✓ Checked',
+        vocabCorrectPrefix: 'Correct!',
+        vocabWrongPrefix: 'Not quite —',
+        guidedKicker: 'Progressive Skill Ladder',
+        guidedTitle: 'Guided Mastery Path',
+        guidedDesc: 'Advance from basic 180° angle subtraction to isosceles/equilateral theorems, algebraic expressions, composite triangles, and error analysis.',
+        newQuestionSet: 'New Question Set',
+        diagramCaption: 'Tick marks indicate congruent (equal-length) sides; angle arcs or squares show given angle measures.',
+        toolkitHeading: 'Angle Reasoning Toolkit',
+        toolkitItems: [
+          '<strong>Triangle Sum Theorem:</strong> Interior angles of a triangle sum to 180°.',
+          '<strong>Isosceles Triangle:</strong> Equal sides have equal opposite (base) angles.',
+          '<strong>Equilateral Triangle:</strong> All three sides are equal and each interior angle is 60°.',
+          '<strong>Straight Line / Supplementary:</strong> Angles along a straight line sum to 180°.',
+          '<strong>Right Triangle:</strong> Contains a 90° angle; the two acute angles sum to 90°.'
+        ],
+        guidedBadge: (lvl, idx, tot) => `Level ${lvl} • Question ${idx + 1} of ${tot}`,
+        guidedPracticeTitle: (skill) => `${skill} Practice`,
+        guidedJustLabel: 'Primary Geometric Justification / Rule Used',
+        justOptions: [
+          { val: '', text: '-- Select the main rule or justification --' },
+          { val: 'triangle-sum', text: 'Interior Angle Sum Theorem (angles in a triangle sum to 180°)' },
+          { val: 'isosceles', text: 'Isosceles Triangle Theorem (angles opposite equal sides are equal)' },
+          { val: 'equilateral', text: 'Equilateral Triangle Property (each interior angle is 60°)' },
+          { val: 'straight-line', text: 'Supplementary / Straight Line Angles (angles on a straight line sum to 180°)' },
+          { val: 'right-triangle', text: 'Right Triangle Property (one angle is 90°; acute angles sum to 90°)' },
+          { val: 'algebra-sum', text: 'Interior Angle Sum + Algebraic Equation (sum of expressions = 180°)' }
+        ],
+        checkAnswer: 'Check Answer',
+        showHint: 'Show Step-by-Step Hint',
+        nextQuestion: 'Next Question →',
+        hintLabel: 'Step-by-Step Hint:',
+        singleInputLabel: (unit) => `Your Angle Measure (${unit})`,
+        enterNumber: 'Enter number',
+        valuePlaceholder: 'Value',
+        fbBothCorrectHeading: 'Excellent Reasoning & Calculation!',
+        fbBothCorrectMsg: 'Both your angle/value solution and your geometric justification match.',
+        fbNumCorrectHeading: 'Numeric Answer Correct — Refine Your Justification',
+        fbNumCorrectMsgWithChoice: 'Your calculation is right, but another angle relationship is the primary reason for this step.',
+        fbNumCorrectMsgNoChoice: 'Your calculation is right! Selecting a geometric rule helps explain why your answer works.',
+        fbWrongHeading: 'Let’s Review the Steps Together',
+        fbWrongMsg: 'Check the worked solution below and try a similar question next.',
+        levels: {
+          1: { title: 'Level 1: Foundations', desc: '180° sum, right & equilateral triangles' },
+          2: { title: 'Level 2: Isosceles & Right-Iso', desc: 'Equal sides, base & vertex angles' },
+          3: { title: 'Level 3: Algebraic Angles', desc: 'Equations with x and angle measures' },
+          4: { title: 'Level 4: Composite & Proofs', desc: 'Straight lines, multi-step & error analysis' }
+        },
+        gameKicker: 'GAMIFIED PROGRESSION • 4 ASCENT TIERS',
+        gameTitle: 'Angle Ascent',
+        gameSubtitle: 'Climb from Tier 1 Foundations to Tier 4 Composite & Error-Analysis mastery. Build streaks for bonus XP!',
+        hudTier: 'Tier / Stage',
+        hudTierVal: (t) => `Tier ${t} / 4`,
+        hudScore: 'Score / XP',
+        hudStreak: 'Streak',
+        hudLives: 'Shields',
+        timerPrefix: 'Timer Mode:',
+        timerOff: 'Relaxed (Off)',
+        timerOn: 'Timed (30s / Q)',
+        shuffleRun: 'Shuffle New Run',
+        gameProgress: (idx, tot) => `Challenge ${idx + 1} of ${tot}`,
+        ascentLabel: 'Summit Ascent Progress',
+        gameTierBanner: (lvl, name) => `Tier ${lvl} • ${name}`,
+        gameInputLabel: (unit) => `Enter Angle / Value (${unit})`,
+        gameTypePlaceholder: 'Type your answer',
+        lockAnswer: 'Lock In Answer',
+        continueAscent: 'Continue Ascent →',
+        gameCorrectTitle: (xp, streak) => `Spot On! +${xp} XP (Streak: ${streak})`,
+        gameWrongTitle: 'Not Quite — Shield Lost (-1 ♥)',
+        gameTimeoutTitle: 'Time’s Up! Shield Lost',
+        summaryPill: 'Run Summary',
+        summarySummitHeading: 'Summit Reached! All 4 Tiers Completed',
+        summaryEndedHeading: 'Run Complete — Ready for Another Climb!',
+        summarySubtext: (streak, lives) => `Best Streak: ${streak} in a row • Shields Remaining: ${lives}/3`,
+        totalEarned: 'Total Earned',
+        playAgain: 'Play Again with Fresh Questions',
+        completeExitSlip: 'Complete Exit Slip for Teacher',
+        exitModalTitle: 'Triangle Sum Theorem — Printable Exit Slip',
+        exitModalSub: 'Fill out your responses below, then print or save as PDF / copy summary to share with your teacher.',
+        newExitQuestions: 'New Exit Questions',
+        copySummary: 'Copy Summary Text',
+        printPdf: 'Print / Save PDF',
+        closeBtn: 'Close',
+        exitSheetTitle: 'Exit Slip: Triangle Angle Sum & Reasoning',
+        exitSheetSub: 'Show your calculations and justify each step using angle relationships.',
+        studentName: 'Student Name',
+        namePlaceholder: 'Enter your name',
+        dateLabel: 'Date',
+        reflectionLabel: 'Confidence Check & Question for My Teacher',
+        reflectionPlaceholder: 'Which type of triangle or angle problem felt clearest today? Is there anything you want more practice with?',
+        exitQHeader: (idx, skill) => `Question ${idx + 1} • ${skill}`,
+        exitYourAns: 'Your Answer(s):',
+        exitAnsPlaceholder: 'Write your angle measures or explanation',
+        exitYourJust: 'Calculation & Angle Justification:',
+        exitJustPlaceholder: 'Show your equation and name the angle theorem/rule',
+        toastMissing: 'Please enter or select an answer first.',
+        toastCopied: 'Exit slip summary copied to clipboard!',
+        toastNewSet: (lvl) => `Generated a fresh Level ${lvl} question set!`,
+        toastNewRun: 'New Angle Ascent run shuffled!',
+        footerLeft: 'Triangle Angle Sum Studio • Interactive Geometry & Proof Practice',
+        footerRight: 'Interior Angles Sum to 180° • Isosceles, Equilateral, Algebraic & Composite Reasoning'
+      },
+      fr: {
+        appTitle: 'Atelier de la somme des angles d’un triangle',
+        appSubtitle: 'Angles intérieurs, triangles isocèles et équilatéraux, algèbre et justifications',
+        tabVocab: '1. Vocabulaire et bases',
+        tabGuided: '2. Parcours guidé',
+        tabGame: '3. Défi par niveaux (Jeu)',
+        exitSlip: 'Billet de sortie',
+        vocabCoreBadge: 'Théorème clé : Somme des angles intérieurs = 180°',
+        vocabHeroTitle: 'Vocabulaire des angles et explorateur interactif à 180°',
+        vocabHeroDesc: 'Dans tout triangle euclidien, la somme des trois angles intérieurs est exactement de <strong>180°</strong>. Explorez le vocabulaire essentiel, vérifiez votre compréhension et ajustez le triangle interactif pour observer les angles alignés sur une droite.',
+        startGuided: 'Commencer le parcours →',
+        openExitSlip: 'Ouvrir le billet de sortie',
+        explorerTitle: 'Visualiseur interactif : somme des angles et angle plat',
+        explorerSubtitle: 'Ajustez l’angle A et l’angle B (ou choisissez un modèle) pour voir l’angle C se mettre à jour et former 180° sur une droite.',
+        presetEq: 'Équilatéral (60°, 60°, 60°)',
+        presetIso: 'Isocèle (40°, 70°, 70°)',
+        presetRightIso: 'Rectangle isocèle (90°, 45°, 45°)',
+        presetRightScal: 'Rectangle scalène (90°, 35°, 55°)',
+        badgeA: (v) => `Angle A : ${v}°`,
+        badgeB: (v) => `Angle B : ${v}°`,
+        badgeC: (v) => `Angle C : ${v}°`,
+        sliderA: 'Angle intérieur A',
+        sliderB: 'Angle intérieur B',
+        valCTitle: 'Angle intérieur restant C',
+        valCSub: 'Calculé avec 180° − (Angle A + Angle B)',
+        explorerLineTitle: 'Assemblage sur une droite (Total de 180°)',
+        vocabSectionTitle: 'Vocabulaire géométrique et mini-vérifications',
+        vocabSectionSub: 'Lisez chaque définition et cliquez sur <span class="font-semibold text-indigo-700">« Mini-vérification »</span> pour tester vos connaissances.',
+        vocabProgress: (done, total) => `Mini-vérifications réussies : ${done} / ${total}`,
+        quickCheckBtn: 'Mini-vérification : Tester ma compréhension',
+        checkedLabel: '✓ Vérifié',
+        vocabCorrectPrefix: 'Bravo !',
+        vocabWrongPrefix: 'Pas tout à fait —',
+        guidedKicker: 'Progression graduelle',
+        guidedTitle: 'Parcours guidé de maîtrise',
+        guidedDesc: 'Progressez de la soustraction à 180° vers les triangles isocèles/équilatéraux, les équations algébriques, les figures composées et l’analyse d’erreurs.',
+        newQuestionSet: 'Nouvelle série de questions',
+        diagramCaption: 'Les traits indiquent des côtés congrus (de même longueur) ; les arcs ou carrés indiquent des mesures d’angles.',
+        toolkitHeading: 'Boîte à outils de raisonnement',
+        toolkitItems: [
+          '<strong>Somme des angles d’un triangle :</strong> Les trois angles intérieurs d’un triangle ont une somme de 180°.',
+          '<strong>Triangle isocèle :</strong> Des côtés égaux ont des angles opposés (angles à la base) égaux.',
+          '<strong>Triangle équilatéral :</strong> Les trois côtés sont égaux et chaque angle intérieur mesure 60°.',
+          '<strong>Angle plat / Supplémentaires :</strong> Les angles sur une ligne droite ont une somme de 180°.',
+          '<strong>Triangle rectangle :</strong> Comporte un angle de 90° ; les deux angles aigus ont une somme de 90°.'
+        ],
+        guidedBadge: (lvl, idx, tot) => `Niveau ${lvl} • Question ${idx + 1} sur ${tot}`,
+        guidedPracticeTitle: (skill) => `Pratique : ${skill}`,
+        guidedJustLabel: 'Justification géométrique ou propriété principale',
+        justOptions: [
+          { val: '', text: '-- Choisissez la propriété ou justification principale --' },
+          { val: 'triangle-sum', text: 'Somme des angles intérieurs d’un triangle (total de 180°)' },
+          { val: 'isosceles', text: 'Propriété du triangle isocèle (angles opposés à des côtés égaux sont égaux)' },
+          { val: 'equilateral', text: 'Propriété du triangle équilatéral (chaque angle intérieur mesure 60°)' },
+          { val: 'straight-line', text: 'Angles sur une droite / supplémentaires (somme de 180°)' },
+          { val: 'right-triangle', text: 'Propriété du triangle rectangle (un angle de 90° ; aigus = 90°)' },
+          { val: 'algebra-sum', text: 'Somme des angles à 180° + équation algébrique' }
+        ],
+        checkAnswer: 'Vérifier la réponse',
+        showHint: 'Afficher un indice étape par étape',
+        nextQuestion: 'Question suivante →',
+        hintLabel: 'Indice étape par étape :',
+        singleInputLabel: (unit) => `Votre mesure d’angle (${unit})`,
+        enterNumber: 'Entrez un nombre',
+        valuePlaceholder: 'Valeur',
+        fbBothCorrectHeading: 'Excellent raisonnement et bon calcul !',
+        fbBothCorrectMsg: 'Votre réponse numérique et votre justification géométrique concordent.',
+        fbNumCorrectHeading: 'Valeur numérique juste — Précisez la justification',
+        fbNumCorrectMsgWithChoice: 'Votre calcul est bon, mais une autre propriété géométrique explique mieux cette étape.',
+        fbNumCorrectMsgNoChoice: 'Votre calcul est juste ! Choisir une propriété aide à justifier votre réponse.',
+        fbWrongHeading: 'Revoyons les étapes ensemble',
+        fbWrongMsg: 'Consultez la solution détaillée ci-dessous et passez à la question suivante.',
+        levels: {
+          1: { title: 'Niveau 1 : Bases', desc: 'Somme à 180°, triangles rectangles et équilatéraux' },
+          2: { title: 'Niveau 2 : Isocèles et rectangles', desc: 'Côtés égaux, angles à la base et au sommet' },
+          3: { title: 'Niveau 3 : Angles et algèbre', desc: 'Équations avec x et mesures d’angles' },
+          4: { title: 'Niveau 4 : Figures composées et preuves', desc: 'Droites, étapes multiples et analyse d’erreurs' }
+        },
+        gameKicker: 'PROGRESSION LUDIQUE • 4 PALIERS',
+        gameTitle: 'Ascension des angles',
+        gameSubtitle: 'Grimpez du palier 1 au palier 4 (figures composées et analyse d’erreurs) et accumulez des XP !',
+        hudTier: 'Palier',
+        hudTierVal: (t) => `Palier ${t} / 4`,
+        hudScore: 'Score / XP',
+        hudStreak: 'Série',
+        hudLives: 'Boucliers',
+        timerPrefix: 'Chrono :',
+        timerOff: 'Sans chrono',
+        timerOn: 'Chrono (30 s / Q)',
+        shuffleRun: 'Nouvelle partie',
+        gameProgress: (idx, tot) => `Défi ${idx + 1} sur ${tot}`,
+        ascentLabel: 'Progression vers le sommet',
+        gameTierBanner: (lvl, name) => `Palier ${lvl} • ${name}`,
+        gameInputLabel: (unit) => `Entrez la mesure / valeur (${unit})`,
+        gameTypePlaceholder: 'Écrivez votre réponse',
+        lockAnswer: 'Valider la réponse',
+        continueAscent: 'Continuer l’ascension →',
+        gameCorrectTitle: (xp, streak) => `Parfait ! +${xp} XP (Série : ${streak})`,
+        gameWrongTitle: 'Pas tout à fait — Bouclier perdu (-1 ♥)',
+        gameTimeoutTitle: 'Temps écoulé ! Bouclier perdu',
+        summaryPill: 'Bilan de la partie',
+        summarySummitHeading: 'Sommet atteint ! Les 4 paliers sont réussis',
+        summaryEndedHeading: 'Partie terminée — Prêt pour une autre ascension !',
+        summarySubtext: (streak, lives) => `Meilleure série : ${streak} d’affilée • Boucliers restants : ${lives}/3`,
+        totalEarned: 'Total gagné',
+        playAgain: 'Rejouer avec de nouvelles questions',
+        completeExitSlip: 'Remplir le billet de sortie',
+        exitModalTitle: 'Somme des angles d’un triangle — Billet de sortie imprimable',
+        exitModalSub: 'Remplissez vos réponses ci-dessous, puis imprimez en PDF ou copiez le résumé pour votre enseignant ou enseignante.',
+        newExitQuestions: 'Nouvelles questions',
+        copySummary: 'Copier le résumé',
+        printPdf: 'Imprimer / PDF',
+        closeBtn: 'Fermer',
+        exitSheetTitle: 'Billet de sortie : Somme des angles d’un triangle',
+        exitSheetSub: 'Montrez vos calculs et justifiez chaque étape à l’aide des relations entre les angles.',
+        studentName: 'Nom de l’élève',
+        namePlaceholder: 'Entrez votre nom',
+        dateLabel: 'Date',
+        reflectionLabel: 'Auto-évaluation et question pour l’enseignant(e)',
+        reflectionPlaceholder: 'Quel type de problème d’angles as-tu le mieux compris aujourd’hui ? As-tu besoin d’aide sur un point ?',
+        exitQHeader: (idx, skill) => `Question ${idx + 1} • ${skill}`,
+        exitYourAns: 'Votre ou vos réponse(s) :',
+        exitAnsPlaceholder: 'Indiquez la ou les mesures d’angles ou votre explication',
+        exitYourJust: 'Calcul et justification géométrique :',
+        exitJustPlaceholder: 'Écrivez votre équation et nommez la propriété des angles',
+        toastMissing: 'Veuillez entrer ou sélectionner une réponse d’abord.',
+        toastCopied: 'Résumé du billet de sortie copié dans le presse-papiers !',
+        toastNewSet: (lvl) => `Nouvelle série de questions générée pour le niveau ${lvl} !`,
+        toastNewRun: 'Nouvelle partie d’Ascension des angles préparée !',
+        footerLeft: 'Atelier de la somme des angles • Géométrie et justification',
+        footerRight: 'Somme des angles intérieurs = 180° • Isocèle, équilatéral, algèbre et figures composées'
+      }
+    };
+
+    const VOCAB_ITEMS = [
+      {
+        id: 'interior-angle',
+        term: 'Interior Angle',
+        badge: 'Core Angle',
+        diagramType: 'interior',
+        definition: 'An angle formed inside a polygon between two adjacent sides. In every triangle, the three interior angles always add up to 180°.',
+        ruleNote: 'm∠1 + m∠2 + m∠3 = 180°',
+        checkQuestion: 'A triangle has two interior angles measuring 48° and 72°. What is the third interior angle?',
+        options: ['50°', '60°', '70°', '120°'],
+        correctIndex: 1,
+        explanation: '180° − (48° + 72°) = 180° − 120° = 60°.'
+      },
+      {
+        id: 'straight-line-angle',
+        term: 'Straight Line / Supplementary Angles',
+        badge: '180° Line',
+        diagramType: 'straight-line',
+        definition: 'Adjacent angles along a straight line sum to 180°. Extending a side or placing triangles along a straight line creates supplementary angle pairs.',
+        ruleNote: 'Angles on a Straight Line = 180°',
+        checkQuestion: 'Points A, B, and C lie on a straight line. If ∠ABD = 60°, what is ∠DBC?',
+        options: ['30°', '60°', '120°', '180°'],
+        correctIndex: 2,
+        explanation: 'Because A, B, and C form a straight line, ∠ABD + ∠DBC = 180°, so ∠DBC = 180° − 60° = 120°.'
+      },
+      {
+        id: 'isosceles-triangle',
+        term: 'Isosceles Triangle',
+        badge: 'Equal Sides',
+        diagramType: 'isosceles',
+        definition: 'A triangle with at least two sides of equal length (shown with matching tick marks). The angles opposite those equal sides are also equal.',
+        ruleNote: 'Equal Sides ⇒ Equal Opposite Angles',
+        checkQuestion: 'In an isosceles triangle with two equal sides, one angle is 40° and the other two are equal. What are the two equal angles?',
+        options: ['40° and 40°', '70° and 70°', '80° and 80°', '140° and 140°'],
+        correctIndex: 1,
+        explanation: '180° − 40° = 140° split equally between the two base angles: 140° ÷ 2 = 70° each.'
+      },
+      {
+        id: 'base-vertex-angles',
+        term: 'Vertex Angle & Base Angles',
+        badge: 'Isosceles Parts',
+        diagramType: 'vertex-base',
+        definition: 'In an isosceles triangle, the vertex angle sits between the two congruent sides, while the base angles lie opposite the congruent sides.',
+        ruleNote: 'Vertex + 2 × (Base Angle) = 180°',
+        checkQuestion: 'If each base angle of an isosceles triangle is 54°, what is the vertex angle?',
+        options: ['54°', '63°', '72°', '126°'],
+        correctIndex: 2,
+        explanation: 'Two base angles of 54° total 108°. Subtracting from 180° gives 180° − 108° = 72°.'
+      },
+      {
+        id: 'equilateral-triangle',
+        term: 'Equilateral Triangle',
+        badge: 'Regular Triangle',
+        diagramType: 'equilateral',
+        definition: 'A triangle with all three sides equal in length. Because all three sides are equal, all three interior angles are equal and each measures 60°.',
+        ruleNote: '3 Equal Sides ⇒ Each Angle = 60°',
+        checkQuestion: 'What is the measure of each interior angle in an equilateral triangle?',
+        options: ['45°', '60°', '90°', '120°'],
+        correctIndex: 1,
+        explanation: '180° ÷ 3 = 60° for each of the three congruent interior angles.'
+      },
+      {
+        id: 'right-triangle',
+        term: 'Right Triangle',
+        badge: '90° Angle',
+        diagramType: 'right',
+        definition: 'A triangle containing one 90° right angle (often marked with a small square). The remaining two acute angles add up to 90°.',
+        ruleNote: 'Right Angle = 90° ⇒ Two Acute Angles = 90°',
+        checkQuestion: 'In a right triangle, one acute angle is 35°. What is the other acute angle?',
+        options: ['45°', '55°', '65°', '145°'],
+        correctIndex: 1,
+        explanation: '180° − (90° + 35°) = 55° (or 90° − 35° = 55°).'
+      },
+      {
+        id: 'angle-justification',
+        term: 'Justification & Error Analysis',
+        badge: 'Reasoning',
+        diagramType: 'justification',
+        definition: 'Explaining why an angle measure is true using geometric theorems and checking whether a claim is possible (for example, two 100° angles would exceed 180°).',
+        ruleNote: 'State the Rule + Show the Math',
+        checkQuestion: 'Why can an isosceles triangle NOT have two 100° angles?',
+        options: [
+          '100° + 100° = 200°, which exceeds the 180° interior angle sum',
+          'An isosceles triangle cannot have an obtuse angle',
+          'Base angles are always 45°',
+          '180° minus 100° only leaves 40°'
+        ],
+        correctIndex: 0,
+        explanation: 'Two 100° angles already sum to 200° > 180°, which is impossible in a triangle.'
+      }
+    ];
+
+    const QUESTION_BANK = [
+      // Level 1: Foundations (180° sum, right & equilateral triangles)
+      {
+        id: 'L1-01',
+        level: 1,
+        skill: 'Interior Angle Sum',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'P', B: 'Q', C: 'R' },
+        angles: { A: '65°', B: '48°', C: '?' },
+        justification: 'triangle-sum',
+        answer: 67,
+        prompt: 'In ΔPQR, ∠P = 65° and ∠Q = 48°. Find the measure of ∠R.',
+        hint: 'Add the two known angles (65° + 48°), then subtract that sum from 180°.',
+        solution: '∠P + ∠Q + ∠R = 180°\n65° + 48° + ∠R = 180°\n113° + ∠R = 180° ⇒ ∠R = 67°'
+      },
+      {
+        id: 'L1-02',
+        level: 1,
+        skill: 'Interior Angle Sum',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'M', B: 'O', C: 'N' },
+        angles: { A: '37°', B: '82°', C: '?' },
+        justification: 'triangle-sum',
+        answer: 61,
+        prompt: 'In ΔMNO, ∠M = 37° and ∠O = 82°. Determine the measure of ∠N.',
+        hint: 'First calculate 37° + 82° = 119°, then subtract from 180°.',
+        solution: '37° + ∠N + 82° = 180°\n119° + ∠N = 180° ⇒ ∠N = 61°'
+      },
+      {
+        id: 'L1-03',
+        level: 1,
+        skill: 'Right Triangle',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'H', B: 'J', C: 'G' },
+        angles: { A: '90°', B: '?', C: '42°' },
+        rightAngle: 'B',
+        justification: 'right-triangle',
+        answer: 48,
+        prompt: 'Right triangle GHJ has a right angle at H and ∠G = 42°. What is the measure of ∠J?',
+        hint: 'The right angle at H is 90°. Subtract 90° and 42° from 180° (or subtract 42° from 90°).',
+        solution: '90° + 42° + ∠J = 180°\n132° + ∠J = 180° ⇒ ∠J = 48°'
+      },
+      {
+        id: 'L1-04',
+        level: 1,
+        skill: 'Right Triangle',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'V', B: 'W', C: 'U' },
+        angles: { A: '90°', B: '29°', C: '?' },
+        rightAngle: 'B',
+        justification: 'right-triangle',
+        answer: 61,
+        prompt: 'In right triangle UVW, ∠V = 90° and ∠W = 29°. Find ∠U.',
+        hint: 'Since ∠V = 90°, angles ∠U and ∠W must add to 90°.',
+        solution: '∠U + 90° + 29° = 180°\n∠U + 119° = 180° ⇒ ∠U = 61°'
+      },
+      {
+        id: 'L1-05',
+        level: 1,
+        skill: 'Equilateral Triangle',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'A', B: 'B', C: 'C' },
+        angles: { A: '60°', B: '?', C: '60°' },
+        sidesEqual: ['AB', 'BC', 'CA'],
+        justification: 'equilateral',
+        answer: 60,
+        prompt: 'Triangle ABC is equilateral (all three sides equal). What is the measure of ∠B?',
+        hint: 'All three interior angles of an equilateral triangle are equal. Divide 180° by 3.',
+        solution: '3 × ∠B = 180° ⇒ ∠B = 180° ÷ 3 = 60°'
+      },
+      {
+        id: 'L1-06',
+        level: 1,
+        skill: 'Interior Angle Sum',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'S', B: 'T', C: 'U' },
+        angles: { A: '74°', B: '51°', C: '?' },
+        justification: 'triangle-sum',
+        answer: 55,
+        prompt: 'In ΔSTU, ∠S = 74° and ∠T = 51°. Calculate ∠U.',
+        hint: 'Add 74° and 51° to get 125°, then subtract from 180°.',
+        solution: '74° + 51° + ∠U = 180°\n125° + ∠U = 180° ⇒ ∠U = 55°'
+      },
+      {
+        id: 'L1-07',
+        level: 1,
+        skill: 'Interior Angle Sum',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'D', B: 'E', C: 'F' },
+        angles: { A: '112°', B: '33°', C: '?' },
+        justification: 'triangle-sum',
+        answer: 35,
+        prompt: 'In obtuse triangle DEF, ∠D = 112° and ∠E = 33°. Find ∠F.',
+        hint: 'Even with an obtuse angle of 112°, all three interior angles still sum to 180°.',
+        solution: '112° + 33° + ∠F = 180°\n145° + ∠F = 180° ⇒ ∠F = 35°'
+      },
+      {
+        id: 'L1-08',
+        level: 1,
+        skill: 'Right Triangle',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'L', B: 'M', C: 'K' },
+        angles: { A: '90°', B: '?', C: '53°' },
+        rightAngle: 'B',
+        justification: 'right-triangle',
+        answer: 37,
+        prompt: 'In right triangle KLM with a right angle at L, ∠K = 53°. Find ∠M.',
+        hint: '90° − 53° gives the other acute angle.',
+        solution: '90° + 53° + ∠M = 180° ⇒ ∠M = 37°'
+      },
+      {
+        id: 'L1-09',
+        level: 1,
+        skill: 'Interior Angle Sum',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'P', B: 'Q', C: 'R' },
+        angles: { A: '84°', B: '?', C: '46°' },
+        justification: 'triangle-sum',
+        answer: 50,
+        prompt: 'In ΔPQR, ∠P = 84° and ∠R = 46°. What is the measure of ∠Q?',
+        hint: '84° + 46° = 130°. Subtract 130° from 180°.',
+        solution: '84° + ∠Q + 46° = 180°\n130° + ∠Q = 180° ⇒ ∠Q = 50°'
+      },
+      {
+        id: 'L1-10',
+        level: 1,
+        skill: 'Equilateral Triangle',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'X', B: 'Y', C: 'Z' },
+        angles: { A: '60°', B: '60°', C: '?' },
+        sidesEqual: ['AB', 'BC', 'CA'],
+        justification: 'equilateral',
+        answer: 60,
+        prompt: 'ΔXYZ has three equal sides (XY = YZ = ZX). Find the measure of ∠Z.',
+        hint: 'Three equal sides mean three equal interior angles summing to 180°.',
+        solution: 'All three angles are equal: 180° ÷ 3 = 60°.'
+      },
+      {
+        id: 'L1-11',
+        level: 1,
+        skill: 'Interior Angle Sum',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'A', B: 'B', C: 'C' },
+        angles: { A: '28°', B: '96°', C: '?' },
+        justification: 'triangle-sum',
+        answer: 56,
+        prompt: 'In ΔABC, ∠A = 28° and ∠B = 96°. Find ∠C.',
+        hint: 'Add 28° and 96° first (124°), then subtract from 180°.',
+        solution: '28° + 96° + ∠C = 180°\n124° + ∠C = 180° ⇒ ∠C = 56°'
+      },
+
+      // Level 2: Isosceles & Right-Isosceles Triangles (matching attached photo styles)
+      {
+        id: 'L2-01',
+        level: 2,
+        skill: 'Isosceles (Vertex Known)',
+        type: 'dual',
+        labels: { A: 'E', B: 'F', C: 'D' },
+        angles: { A: '∠E', B: '∠F', C: '40°' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        fields: [
+          { key: 'E', label: '∠E (°)', answer: 70 },
+          { key: 'F', label: '∠F (°)', answer: 70 }
+        ],
+        prompt: 'In ΔDEF, DE = DF and vertex angle ∠D = 40°. Determine the measures of base angles ∠E and ∠F.',
+        hint: 'Since DE = DF, ∠E = ∠F. Subtract 40° from 180°, then divide by 2.',
+        solution: '∠E = ∠F (base angles of isosceles ΔDEF)\n40° + 2(∠E) = 180° ⇒ 2(∠E) = 140° ⇒ ∠E = 70°, ∠F = 70°'
+      },
+      {
+        id: 'L2-02',
+        level: 2,
+        skill: 'Isosceles (Base Known)',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'L', B: 'M', C: 'K' },
+        angles: { A: '54°', B: '54°', C: 'y' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        answer: 72,
+        prompt: 'In ΔKLM, KL = KM and base angle ∠L = 54°. Find the measure of vertex angle ∠K (y).',
+        hint: 'Because KL = KM, ∠M is also 54°. Subtract both 54° angles from 180°.',
+        solution: '∠M = ∠L = 54° (angles opposite equal sides)\ny + 54° + 54° = 180° ⇒ y + 108° = 180° ⇒ y = 72°'
+      },
+      {
+        id: 'L2-03',
+        level: 2,
+        skill: 'Right Isosceles',
+        type: 'dual',
+        labels: { A: 'Y', B: 'Z', C: 'X' },
+        angles: { A: '90°', B: '∠Z', C: '∠X' },
+        sidesEqual: ['AB', 'AC'],
+        rightAngle: 'B',
+        justification: 'isosceles',
+        fields: [
+          { key: 'X', label: '∠X (°)', answer: 45 },
+          { key: 'Z', label: '∠Z (°)', answer: 45 }
+        ],
+        prompt: 'In right triangle XYZ with right angle at Y, XY = YZ. Determine the measures of ∠X and ∠Z.',
+        hint: 'Since XY = YZ, the angles opposite them (∠Z and ∠X) are equal and share the remaining 90°.',
+        solution: '∠X = ∠Z (opposite equal sides XY = YZ)\n90° + ∠X + ∠Z = 180° ⇒ 2(∠X) = 90° ⇒ ∠X = 45°, ∠Z = 45°'
+      },
+      {
+        id: 'L2-04',
+        level: 2,
+        skill: 'Isosceles (Vertex Known)',
+        type: 'dual',
+        labels: { A: 'Q', B: 'R', C: 'P' },
+        angles: { A: '∠Q', B: '∠R', C: '68°' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        fields: [
+          { key: 'Q', label: '∠Q (°)', answer: 56 },
+          { key: 'R', label: '∠R (°)', answer: 56 }
+        ],
+        prompt: 'In ΔPQR, PQ = PR and ∠P = 68°. Find ∠Q and ∠R.',
+        hint: '180° − 68° = 112°. Split 112° evenly between ∠Q and ∠R.',
+        solution: '∠Q = ∠R\n68° + 2(∠Q) = 180° ⇒ 2(∠Q) = 112° ⇒ ∠Q = 56°, ∠R = 56°'
+      },
+      {
+        id: 'L2-05',
+        level: 2,
+        skill: 'Isosceles (Base Known)',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'B', B: 'C', C: 'A' },
+        angles: { A: '63°', B: '63°', C: '?' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        answer: 54,
+        prompt: 'In ΔABC, AB = AC and ∠B = 63°. Calculate ∠A.',
+        hint: '∠C is also 63°. Add 63° + 63° = 126°, then subtract from 180°.',
+        solution: '∠C = ∠B = 63°\n∠A = 180° − (63° + 63°) = 180° − 126° = 54°'
+      },
+      {
+        id: 'L2-06',
+        level: 2,
+        skill: 'Isosceles (Vertex Known)',
+        type: 'dual',
+        labels: { A: 'U', B: 'V', C: 'T' },
+        angles: { A: '∠U', B: '∠V', C: '104°' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        fields: [
+          { key: 'U', label: '∠U (°)', answer: 38 },
+          { key: 'V', label: '∠V (°)', answer: 38 }
+        ],
+        prompt: 'In ΔTUV, TU = TV and obtuse vertex angle ∠T = 104°. Find ∠U and ∠V.',
+        hint: '180° − 104° = 76° left for the two equal angles ∠U and ∠V.',
+        solution: '∠U = ∠V\n104° + 2(∠U) = 180° ⇒ 2(∠U) = 76° ⇒ ∠U = 38°, ∠V = 38°'
+      },
+      {
+        id: 'L2-07',
+        level: 2,
+        skill: 'Isosceles (Base Known)',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'J', B: 'K', C: 'H' },
+        angles: { A: '71°', B: '71°', C: '?' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        answer: 38,
+        prompt: 'In ΔHJK, HJ = HK and base angle ∠J = 71°. Find ∠H.',
+        hint: 'Both base angles equal 71°. Subtract 2 × 71° = 142° from 180°.',
+        solution: '∠K = ∠J = 71°\n∠H = 180° − 142° = 38°'
+      },
+      {
+        id: 'L2-08',
+        level: 2,
+        skill: 'Isosceles (Vertex Known)',
+        type: 'dual',
+        labels: { A: 'N', B: 'P', C: 'M' },
+        angles: { A: '∠N', B: '∠P', C: '26°' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        fields: [
+          { key: 'N', label: '∠N (°)', answer: 77 },
+          { key: 'P', label: '∠P (°)', answer: 77 }
+        ],
+        prompt: 'In ΔMNP, MN = MP and ∠M = 26°. Find ∠N and ∠P.',
+        hint: '180° − 26° = 154°. Divide 154° by 2.',
+        solution: '∠N = ∠P = (180° − 26°) ÷ 2 = 154° ÷ 2 = 77°'
+      },
+      {
+        id: 'L2-09',
+        level: 2,
+        skill: 'Isosceles (Base Known)',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'S', B: 'T', C: 'R' },
+        angles: { A: '49°', B: '49°', C: '?' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        answer: 82,
+        prompt: 'In ΔRST, RS = RT and ∠S = 49°. Find ∠R.',
+        hint: '∠T = 49°. Subtract 49° + 49° = 98° from 180°.',
+        solution: '∠T = ∠S = 49°\n∠R = 180° − 98° = 82°'
+      },
+      {
+        id: 'L2-10',
+        level: 2,
+        skill: 'Isosceles (Vertex Known)',
+        type: 'dual',
+        labels: { A: 'X', B: 'Y', C: 'W' },
+        angles: { A: '∠X', B: '∠Y', C: '88°' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        fields: [
+          { key: 'X', label: '∠X (°)', answer: 46 },
+          { key: 'Y', label: '∠Y (°)', answer: 46 }
+        ],
+        prompt: 'In ΔWXY, WX = WY and ∠W = 88°. Find ∠X and ∠Y.',
+        hint: '180° − 88° = 92°. Divide 92° equally between ∠X and ∠Y.',
+        solution: '∠X = ∠Y = (180° − 88°) ÷ 2 = 92° ÷ 2 = 46°'
+      },
+      {
+        id: 'L2-11',
+        level: 2,
+        skill: 'Isosceles (Base Known)',
+        type: 'single',
+        unit: '°',
+        labels: { A: 'D', B: 'E', C: 'B' },
+        angles: { A: '60°', B: '60°', C: '?' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'isosceles',
+        answer: 60,
+        prompt: 'In isosceles triangle BDE, BD = BE and base angle ∠D = 60°. What is the third angle?',
+        hint: 'Both base angles are 60°, leaving 180° − 120° = 60° for the third angle.',
+        solution: 'Second base angle = 60°; third angle = 180° − (60° + 60°) = 60°.'
+      },
+
+      // Level 3: Algebraic Angle Relationships (matching attached photo style: 2x, 3x, 55°)
+      {
+        id: 'L3-01',
+        level: 3,
+        skill: 'Equation & Angle Sum',
+        type: 'dual',
+        labels: { A: 'A', B: 'B', C: 'C' },
+        angles: { A: '2x°', B: '3x°', C: '55°' },
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 25 },
+          { key: 'A', label: '∠A (°)', answer: 50 }
+        ],
+        prompt: 'In ΔABC, ∠A = 2x°, ∠B = 3x°, and ∠C = 55°. Solve for x and find ∠A.',
+        hint: 'Set up 2x + 3x + 55 = 180. Combine like terms: 5x + 55 = 180, so 5x = 125.',
+        solution: '2x + 3x + 55 = 180\n5x = 125 ⇒ x = 25\n∠A = 2(25°) = 50° (and ∠B = 75°)'
+      },
+      {
+        id: 'L3-02',
+        level: 3,
+        skill: 'Equation & Angle Sum',
+        type: 'dual',
+        labels: { A: 'A', B: 'B', C: 'C' },
+        angles: { A: '2x°', B: '3x°', C: '55°' },
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 25 },
+          { key: 'B', label: '∠B (°)', answer: 75 }
+        ],
+        prompt: 'In ΔABC, ∠A = 2x°, ∠B = 3x°, and ∠C = 55°. Find x and the measure of ∠B.',
+        hint: '5x + 55 = 180 ⇒ x = 25. Then compute ∠B = 3x.',
+        solution: '5x + 55 = 180 ⇒ x = 25\n∠B = 3(25°) = 75°'
+      },
+      {
+        id: 'L3-03',
+        level: 3,
+        skill: 'Equation & Angle Sum',
+        type: 'dual',
+        labels: { A: 'P', B: 'Q', C: 'R' },
+        angles: { A: 'x°', B: '2x°', C: '60°' },
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 40 },
+          { key: 'Q', label: '∠Q (°)', answer: 80 }
+        ],
+        prompt: 'In ΔPQR, ∠P = x°, ∠Q = 2x°, and ∠R = 60°. Solve for x and find ∠Q.',
+        hint: 'x + 2x + 60 = 180 ⇒ 3x + 60 = 180 ⇒ 3x = 120.',
+        solution: '3x + 60 = 180 ⇒ 3x = 120 ⇒ x = 40\n∠Q = 2(40°) = 80°'
+      },
+      {
+        id: 'L3-04',
+        level: 3,
+        skill: 'Equation & Angle Sum',
+        type: 'dual',
+        labels: { A: 'D', B: 'E', C: 'F' },
+        angles: { A: '4x°', B: '2x°', C: '36°' },
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 24 },
+          { key: 'D', label: '∠D (°)', answer: 96 }
+        ],
+        prompt: 'In ΔDEF, ∠D = 4x°, ∠E = 2x°, and ∠F = 36°. Find x and ∠D.',
+        hint: '4x + 2x + 36 = 180 ⇒ 6x = 144.',
+        solution: '6x + 36 = 180 ⇒ 6x = 144 ⇒ x = 24\n∠D = 4(24°) = 96°'
+      },
+      {
+        id: 'L3-05',
+        level: 3,
+        skill: 'Isosceles & Algebra',
+        type: 'dual',
+        labels: { A: 'B', B: 'C', C: 'A' },
+        angles: { A: 'x°', B: 'x°', C: '40°' },
+        sidesEqual: ['AC', 'BC'],
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 70 },
+          { key: 'base', label: 'Base Angle (°)', answer: 70 }
+        ],
+        prompt: 'In isosceles ΔABC (AB = AC), vertex angle ∠A = 40° and base angles are x°. Find x and each base angle.',
+        hint: '40 + x + x = 180 ⇒ 2x = 140.',
+        solution: '40 + 2x = 180 ⇒ 2x = 140 ⇒ x = 70\nEach base angle = 70°.'
+      },
+      {
+        id: 'L3-06',
+        level: 3,
+        skill: 'Equation & Angle Sum',
+        type: 'dual',
+        labels: { A: 'U', B: 'V', C: 'W' },
+        angles: { A: '(x+10)°', B: '(2x+5)°', C: '45°' },
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 40 },
+          { key: 'U', label: '∠U (°)', answer: 50 }
+        ],
+        prompt: 'In ΔUVW, ∠U = (x + 10)°, ∠V = (2x + 5)°, and ∠W = 45°. Find x and ∠U.',
+        hint: 'Add all terms: (x + 10) + (2x + 5) + 45 = 180 ⇒ 3x + 60 = 180.',
+        solution: '3x + 60 = 180 ⇒ 3x = 120 ⇒ x = 40\n∠U = 40 + 10 = 50°'
+      },
+      {
+        id: 'L3-07',
+        level: 3,
+        skill: 'Right Triangle & Algebra',
+        type: 'dual',
+        labels: { A: 'H', B: 'J', C: 'G' },
+        angles: { A: '90°', B: '3x°', C: '2x°' },
+        rightAngle: 'B',
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 18 },
+          { key: 'J', label: '∠J (°)', answer: 54 }
+        ],
+        prompt: 'In right triangle GHJ with ∠H = 90°, ∠G = 2x°, and ∠J = 3x°. Find x and ∠J.',
+        hint: '90 + 2x + 3x = 180 ⇒ 5x = 90.',
+        solution: '5x + 90 = 180 ⇒ 5x = 90 ⇒ x = 18\n∠J = 3(18°) = 54°'
+      },
+      {
+        id: 'L3-08',
+        level: 3,
+        skill: 'Equation & Angle Sum',
+        type: 'dual',
+        labels: { A: 'K', B: 'L', C: 'M' },
+        angles: { A: 'x°', B: 'x°', C: '2x°' },
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 45 },
+          { key: 'M', label: '∠M (°)', answer: 90 }
+        ],
+        prompt: 'In ΔKLM, ∠K = x°, ∠L = x°, and ∠M = 2x°. Find x and ∠M.',
+        hint: 'x + x + 2x = 180 ⇒ 4x = 180.',
+        solution: '4x = 180 ⇒ x = 45\n∠M = 2(45°) = 90°'
+      },
+      {
+        id: 'L3-09',
+        level: 3,
+        skill: 'Equation & Angle Sum',
+        type: 'dual',
+        labels: { A: 'S', B: 'T', C: 'U' },
+        angles: { A: '3x°', B: 'x°', C: '68°' },
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 28 },
+          { key: 'S', label: '∠S (°)', answer: 84 }
+        ],
+        prompt: 'In ΔSTU, ∠S = 3x°, ∠T = x°, and ∠U = 68°. Find x and ∠S.',
+        hint: '3x + x + 68 = 180 ⇒ 4x = 112.',
+        solution: '4x + 68 = 180 ⇒ 4x = 112 ⇒ x = 28\n∠S = 3(28°) = 84°'
+      },
+      {
+        id: 'L3-10',
+        level: 3,
+        skill: 'Equation & Angle Sum',
+        type: 'dual',
+        labels: { A: 'A', B: 'B', C: 'C' },
+        angles: { A: '(x+20)°', B: '(x+10)°', C: '30°' },
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 60 },
+          { key: 'A', label: '∠A (°)', answer: 80 }
+        ],
+        prompt: 'In ΔABC, ∠A = (x + 20)°, ∠B = (x + 10)°, and ∠C = 30°. Find x and ∠A.',
+        hint: 'Add: (x + 20) + (x + 10) + 30 = 180 ⇒ 2x + 60 = 180.',
+        solution: '2x + 60 = 180 ⇒ 2x = 120 ⇒ x = 60\n∠A = 60 + 20 = 80°'
+      },
+      {
+        id: 'L3-11',
+        level: 3,
+        skill: 'Equation & Angle Sum',
+        type: 'dual',
+        labels: { A: 'N', B: 'O', C: 'P' },
+        angles: { A: '5x°', B: 'x°', C: '36°' },
+        justification: 'algebra-sum',
+        fields: [
+          { key: 'x', label: 'x', answer: 24 },
+          { key: 'N', label: '∠N (°)', answer: 120 }
+        ],
+        prompt: 'In ΔNOP, ∠N = 5x°, ∠O = x°, and ∠P = 36°. Find x and ∠N.',
+        hint: '5x + x + 36 = 180 ⇒ 6x = 144.',
+        solution: '6x + 36 = 180 ⇒ 6x = 144 ⇒ x = 24\n∠N = 5(24°) = 120°'
+      },
+
+      // Level 4: Composite Figures, Straight Lines & Error Analysis (matching photo styles)
+      {
+        id: 'L4-01',
+        level: 4,
+        skill: 'Composite & Straight Line',
+        type: 'dual',
+        composite: 'equilateral-isosceles',
+        justification: 'straight-line',
+        fields: [
+          { key: 'DBC', label: '∠DBC (°)', answer: 120 },
+          { key: 'C', label: '∠C (°)', answer: 30 }
+        ],
+        prompt: 'Points A, B, and C lie on a straight line. ΔABD is equilateral, and BD = BC. Find ∠DBC and ∠C.',
+        hint: '1. ΔABD is equilateral ⇒ ∠ABD = 60°. 2. Straight line ABC ⇒ ∠DBC = 180° − 60° = 120°. 3. In isosceles ΔDBC (BD = BC), remaining 60° splits equally.',
+        solution: '1. Equilateral ΔABD ⇒ ∠ABD = 60°.\n2. Straight line ABC ⇒ ∠DBC = 180° − 60° = 120°.\n3. Isosceles ΔDBC (BD = BC): ∠C = (180° − 120°) ÷ 2 = 30°.'
+      },
+      {
+        id: 'L4-02',
+        level: 4,
+        skill: 'Error Analysis',
+        type: 'choice',
+        errorScenario: true,
+        justification: 'triangle-sum',
+        options: [
+          'Noah is wrong: two 100° angles sum to 200° (> 180°). The two equal angles are 40° and 40° (100° + 40° + 40° = 180°).',
+          'Noah is correct because 100° + 100° + 20° works for an obtuse isosceles triangle.',
+          'Noah is wrong: the other two angles must be 50° and 50°.',
+          'Noah is wrong: the other two angles must be 80° and 80°.'
+        ],
+        correctIndex: 0,
+        prompt: 'Error Analysis: Noah says, “I drew an isosceles triangle with one angle measuring 100°. Since two angles in an isosceles triangle are equal, the other two angles could be 100° and 20°.” Which diagnosis is accurate?',
+        hint: 'Check 100° + 100° + 20°, then try making 100° the vertex angle: (180° − 100°) ÷ 2.',
+        solution: '100° + 100° = 200°, which exceeds 180°.\nWith 100° as the vertex angle, each base angle is (180° − 100°) ÷ 2 = 40°.'
+      },
+      {
+        id: 'L4-03',
+        level: 4,
+        skill: 'Error Analysis',
+        type: 'choice',
+        errorScenario: true,
+        justification: 'isosceles',
+        options: [
+          'Maya is incomplete: if 70° is a base angle, the other base angle is 70° and vertex is 40° (70°, 70°, 40°); if 70° is the vertex angle, base angles are 55° each (70°, 55°, 55°).',
+          'Maya is wrong because an isosceles triangle cannot have a 70° angle.',
+          'Maya is completely right: the third angle is always 40°.',
+          'If 70° is the vertex angle, the other two angles are 70° and 70°.'
+        ],
+        correctIndex: 0,
+        prompt: 'Error Analysis: Maya claims, “In an isosceles triangle with two equal sides, if one angle is 70°, the third angle must be 40°.” Why is this incomplete?',
+        hint: 'Consider two cases: 70° as a base angle vs. 70° as the vertex angle.',
+        solution: 'Case 1 (70° base angle): 70°, 70°, 40°.\nCase 2 (70° vertex angle): base angles = (180° − 70°) ÷ 2 = 55° each (70°, 55°, 55°).'
+      },
+      {
+        id: 'L4-04',
+        level: 4,
+        skill: 'Composite & Straight Line',
+        type: 'dual',
+        composite: 'equilateral-isosceles',
+        justification: 'isosceles',
+        fields: [
+          { key: 'BDC', label: '∠BDC (°)', answer: 30 },
+          { key: 'ADB', label: '∠ADB (°)', answer: 60 }
+        ],
+        prompt: 'Points A, B, and C lie on a straight line. ΔABD is equilateral, and BD = BC. If ∠DBC = 120°, what is ∠BDC?',
+        hint: 'In ΔABD, each angle is 60°. In ΔDBC, BD = BC makes ∠BDC = ∠C = (180° − 120°) ÷ 2.',
+        solution: '∠ADB = 60° (equilateral ΔABD).\nIn isosceles ΔDBC, ∠BDC = ∠C = (180° − 120°) ÷ 2 = 30°.'
+      },
+      {
+        id: 'L4-05',
+        level: 4,
+        skill: 'Error Analysis',
+        type: 'choice',
+        errorScenario: true,
+        justification: 'right-triangle',
+        options: [
+          'A non-degenerate triangle has three positive angles (> 0°), and two 90° angles would make two sides parallel without meeting at a third vertex.',
+          'Leo is correct because 90 + 90 + 0 = 180.',
+          'A right triangle can have two 90° angles if it is equilateral.',
+          'Right triangles have angles summing to 90°.'
+        ],
+        correctIndex: 0,
+        prompt: 'Error Analysis: Leo argues a right triangle can have two 90° angles and a 0° angle because 90° + 90° + 0° = 180°. What is wrong with Leo’s argument?',
+        hint: 'Can a closed triangle have a 0° angle or two 90° angles?',
+        solution: 'Every interior angle of a triangle must be strictly greater than 0° and less than 180°.'
+      },
+      {
+        id: 'L4-06',
+        level: 4,
+        skill: 'Composite & Straight Line',
+        type: 'dual',
+        composite: 'exterior-chain',
+        justification: 'straight-line',
+        fields: [
+          { key: 'ACB', label: '∠ACB (°)', answer: 60 },
+          { key: 'ACD', label: '∠ACD (°)', answer: 120 }
+        ],
+        prompt: 'In ΔABC, ∠A = 50° and ∠B = 70°. Ray BC extends to D so A-C-D is a straight line. Find ∠ACB and ∠ACD.',
+        hint: 'First find ∠ACB = 180° − (50° + 70°). Then on straight line A-C-D, ∠ACD = 180° − ∠ACB.',
+        solution: '∠ACB = 180° − 120° = 60°.\n∠ACD = 180° − 60° = 120°.'
+      },
+      {
+        id: 'L4-07',
+        level: 4,
+        skill: 'Error Analysis',
+        type: 'choice',
+        errorScenario: true,
+        justification: 'algebra-sum',
+        options: [
+          'Sam added 55 to 180 instead of subtracting 55 from both sides. 180 − 55 = 125, so 5x = 125 and x = 25.',
+          'Sam combined 2x and 3x incorrectly; 2x + 3x = 6x.',
+          'Sam forgot that triangle angles sum to 360°.',
+          'Sam is correct: 180 + 55 = 235.'
+        ],
+        correctIndex: 0,
+        prompt: 'Error Analysis: To solve 2x + 3x + 55 = 180, Sam writes: “5x + 55 = 180, so 5x = 235, so x = 47.” What mistake did Sam make?',
+        hint: 'To isolate 5x in 5x + 55 = 180, subtract 55 from 180.',
+        solution: '5x + 55 = 180 ⇒ 5x = 180 − 55 = 125 ⇒ x = 25.'
+      },
+      {
+        id: 'L4-08',
+        level: 4,
+        skill: 'Composite & Straight Line',
+        type: 'dual',
+        composite: 'equilateral-isosceles',
+        justification: 'straight-line',
+        fields: [
+          { key: 'DBC', label: '∠DBC (°)', answer: 120 },
+          { key: 'BDC', label: '∠BDC (°)', answer: 30 }
+        ],
+        prompt: 'Points A, B, and C lie on a straight line. ΔABD is equilateral, and BD = BC. Find ∠DBC and ∠BDC.',
+        hint: '∠ABD = 60°, so along straight line ABC, ∠DBC = 120°. Since BD = BC, ∠BDC = ∠C = 30°.',
+        solution: '∠DBC = 180° − 60° = 120°.\nSince BD = BC, ∠BDC = ∠C = (180° − 120°) ÷ 2 = 30°.'
+      },
+      {
+        id: 'L4-09',
+        level: 4,
+        skill: 'Error Analysis',
+        type: 'choice',
+        errorScenario: true,
+        justification: 'equilateral',
+        options: [
+          'A non-equilateral triangle can have one 60° angle, such as angles measuring 60°, 50°, and 70°.',
+          'Talia is wrong because equilateral triangles have 90° angles.',
+          'Talia is wrong because equilateral angles add to 90°.',
+          'Talia is wrong because a triangle cannot have a 60° angle.'
+        ],
+        correctIndex: 0,
+        prompt: 'Error Analysis: Talia says, “If a triangle has a 60° angle, it must be equilateral.” Why is Talia incorrect?',
+        hint: 'Think of a counterexample containing a 60° angle where not all three angles are 60°.',
+        solution: 'A triangle with angles 60°, 50°, and 70° contains a 60° angle, yet is not equilateral.'
+      },
+      {
+        id: 'L4-10',
+        level: 4,
+        skill: 'Composite & Straight Line',
+        type: 'dual',
+        composite: 'exterior-chain',
+        justification: 'straight-line',
+        fields: [
+          { key: 'ACB', label: '∠ACB (°)', answer: 70 },
+          { key: 'ACD', label: '∠ACD (°)', answer: 110 }
+        ],
+        prompt: 'In ΔABC, ∠A = 65° and ∠B = 45°. Point D is on ray BC past C so A-C-D is a straight line. Find ∠ACB and ∠ACD.',
+        hint: '∠ACB = 180° − (65° + 45°) = 70°. Then ∠ACD = 180° − 70° = 110°.',
+        solution: '∠ACB = 180° − 110° = 70°.\n∠ACD = 180° − 70° = 110°.'
+      },
+      {
+        id: 'L4-11',
+        level: 4,
+        skill: 'Error Analysis',
+        type: 'choice',
+        errorScenario: true,
+        justification: 'isosceles',
+        options: [
+          'Devon only subtracted one 54° angle instead of both equal base angles (∠L = 54° and ∠M = 54°). The correct calculation is 180° − (54° + 54°) = 72°.',
+          'Devon thought angles in a triangle sum to 90°.',
+          'Devon should have added 54° + 54° + 180°.',
+          'Devon is right because ∠K and ∠L are supplementary.'
+        ],
+        correctIndex: 0,
+        prompt: 'Error Analysis: In ΔKLM, KL = KM and ∠L = 54°. Devon calculates ∠K = 180° − 54° = 126°. What did Devon miss?',
+        hint: 'Since KL = KM, both ∠L and ∠M equal 54°.',
+        solution: '∠M = ∠L = 54°.\n∠K = 180° − (54° + 54°) = 180° − 108° = 72°.'
+      }
+    ];
+
+    // French translations for vocabulary cards and mini-checks
+    const VOCAB_ITEMS_FR = {
+      'interior-angle': {
+        term: 'Angle intérieur',
+        badge: 'Angle de base',
+        definition: 'Angle formé à l’intérieur d’un polygone entre deux côtés adjacents. Dans tout triangle, la somme des trois angles intérieurs est toujours égale à 180°.',
+        ruleNote: 'm∠1 + m∠2 + m∠3 = 180°',
+        checkQuestion: 'Un triangle a deux angles intérieurs de 48° et 72°. Quelle est la mesure du troisième angle intérieur ?',
+        options: ['50°', '60°', '70°', '120°'],
+        explanation: '180° − (48° + 72°) = 180° − 120° = 60°.'
+      },
+      'straight-line-angle': {
+        term: 'Angle plat / Angles supplémentaires',
+        badge: 'Droite = 180°',
+        definition: 'Des angles adjacents sur une ligne droite ont une somme de 180°. Prolonger un côté ou placer des triangles sur une droite forme des angles supplémentaires.',
+        ruleNote: 'Angles sur une droite = 180°',
+        checkQuestion: 'Les points A, B et C sont alignés sur une droite. Si ∠ABD = 60°, combien mesure ∠DBC ?',
+        options: ['30°', '60°', '120°', '180°'],
+        explanation: 'Comme A, B et C forment une droite, ∠ABD + ∠DBC = 180°, donc ∠DBC = 180° − 60° = 120°.'
+      },
+      'isosceles-triangle': {
+        term: 'Triangle isocèle',
+        badge: 'Côtés égaux',
+        definition: 'Triangle ayant au moins deux côtés de même longueur (indiqués par des traits identiques). Les angles opposés à ces côtés égaux sont aussi égaux.',
+        ruleNote: 'Côtés égaux ⇒ Angles opposés égaux',
+        checkQuestion: 'Dans un triangle isocèle à deux côtés égaux, un angle mesure 40° et les deux autres sont égaux. Quelles sont les mesures des deux angles égaux ?',
+        options: ['40° et 40°', '70° et 70°', '80° et 80°', '140° et 140°'],
+        explanation: '180° − 40° = 140° partagés également entre les deux angles à la base : 140° ÷ 2 = 70° chacun.'
+      },
+      'base-vertex-angles': {
+        term: 'Angle au sommet et angles à la base',
+        badge: 'Parties d’un isocèle',
+        definition: 'Dans un triangle isocèle, l’angle au sommet se trouve entre les deux côtés égaux, tandis que les angles à la base sont opposés aux côtés égaux.',
+        ruleNote: 'Sommet + 2 × (Angle à la base) = 180°',
+        checkQuestion: 'Si chaque angle à la base d’un triangle isocèle mesure 54°, quelle est la mesure de l’angle au sommet ?',
+        options: ['54°', '63°', '72°', '126°'],
+        explanation: 'Deux angles de 54° donnent 108°. En soustrayant de 180°, on obtient 180° − 108° = 72°.'
+      },
+      'equilateral-triangle': {
+        term: 'Triangle équilatéral',
+        badge: 'Triangle régulier',
+        definition: 'Triangle dont les trois côtés ont la même longueur. Comme les trois côtés sont égaux, les trois angles intérieurs sont égaux et mesurent chacun 60°.',
+        ruleNote: '3 côtés égaux ⇒ Chaque angle = 60°',
+        checkQuestion: 'Quelle est la mesure de chaque angle intérieur dans un triangle équilatéral ?',
+        options: ['45°', '60°', '90°', '120°'],
+        explanation: '180° ÷ 3 = 60° pour chacun des trois angles intérieurs congrus.'
+      },
+      'right-triangle': {
+        term: 'Triangle rectangle',
+        badge: 'Angle de 90°',
+        definition: 'Triangle qui possède un angle droit de 90° (souvent marqué par un petit carré). Les deux autres angles aigus ont une somme de 90°.',
+        ruleNote: 'Angle droit = 90° ⇒ Deux angles aigus = 90°',
+        checkQuestion: 'Dans un triangle rectangle, un angle aigu mesure 35°. Quelle est la mesure de l’autre angle aigu ?',
+        options: ['45°', '55°', '65°', '145°'],
+        explanation: '180° − (90° + 35°) = 55° (ou 90° − 35° = 55°).'
+      },
+      'angle-justification': {
+        term: 'Justification et analyse d’erreur',
+        badge: 'Raisonnement',
+        definition: 'Expliquer pourquoi une mesure d’angle est vraie à l’aide de propriétés géométriques et vérifier si une affirmation est possible (par exemple, deux angles de 100° dépasseraient 180°).',
+        ruleNote: 'Nommer la propriété + Montrer le calcul',
+        checkQuestion: 'Pourquoi un triangle isocèle NE peut-il PAS avoir deux angles de 100° ?',
+        options: [
+          '100° + 100° = 200°, ce qui dépasse la somme de 180° des angles intérieurs',
+          'Un triangle isocèle ne peut pas avoir d’angle obtus',
+          'Les angles à la base mesurent toujours 45°',
+          '180° moins 100° ne laisse que 40°'
+        ],
+        correctIndex: 0,
+        explanation: 'Deux angles de 100° donnent déjà 200° > 180°, ce qui est impossible dans un triangle.'
+      }
+    };
+
+    // French translations for guided mastery, game, and exit slip questions
+    const QUESTION_BANK_FR = {
+      'L1-01': {
+        skill: 'Somme des angles intérieurs',
+        prompt: 'Dans ΔPQR, ∠P = 65° et ∠Q = 48°. Trouve la mesure de ∠R.',
+        hint: 'Additionne les deux angles connus (65° + 48°), puis soustrais cette somme de 180°.',
+        solution: '∠P + ∠Q + ∠R = 180°\n65° + 48° + ∠R = 180°\n113° + ∠R = 180° ⇒ ∠R = 67°'
+      },
+      'L1-02': {
+        skill: 'Somme des angles intérieurs',
+        prompt: 'Dans ΔMNO, ∠M = 37° et ∠O = 82°. Détermine la mesure de ∠N.',
+        hint: 'Calcule d’abord 37° + 82° = 119°, puis soustrais de 180°.',
+        solution: '37° + ∠N + 82° = 180°\n119° + ∠N = 180° ⇒ ∠N = 61°'
+      },
+      'L1-03': {
+        skill: 'Triangle rectangle',
+        prompt: 'Le triangle rectangle GHJ a un angle droit en H et ∠G = 42°. Quelle est la mesure de ∠J ?',
+        hint: 'L’angle droit en H mesure 90°. Soustrais 90° et 42° de 180° (ou soustrais 42° de 90°).',
+        solution: '90° + 42° + ∠J = 180°\n132° + ∠J = 180° ⇒ ∠J = 48°'
+      },
+      'L1-04': {
+        skill: 'Triangle rectangle',
+        prompt: 'Dans le triangle rectangle UVW, ∠V = 90° et ∠W = 29°. Trouve ∠U.',
+        hint: 'Comme ∠V = 90°, les angles ∠U et ∠W ont une somme de 90°.',
+        solution: '∠U + 90° + 29° = 180°\n∠U + 119° = 180° ⇒ ∠U = 61°'
+      },
+      'L1-05': {
+        skill: 'Triangle équilatéral',
+        prompt: 'Le triangle ABC est équilatéral (les trois côtés sont égaux). Quelle est la mesure de ∠B ?',
+        hint: 'Les trois angles intérieurs d’un triangle équilatéral sont égaux. Divise 180° par 3.',
+        solution: '3 × ∠B = 180° ⇒ ∠B = 180° ÷ 3 = 60°'
+      },
+      'L1-06': {
+        skill: 'Somme des angles intérieurs',
+        prompt: 'Dans ΔSTU, ∠S = 74° et ∠T = 51°. Calcule ∠U.',
+        hint: 'Additionne 74° et 51° pour obtenir 125°, puis soustrais de 180°.',
+        solution: '74° + 51° + ∠U = 180°\n125° + ∠U = 180° ⇒ ∠U = 55°'
+      },
+      'L1-07': {
+        skill: 'Somme des angles intérieurs',
+        prompt: 'Dans le triangle obtus DEF, ∠D = 112° et ∠E = 33°. Trouve ∠F.',
+        hint: 'Même avec un angle obtus de 112°, la somme des trois angles intérieurs reste 180°.',
+        solution: '112° + 33° + ∠F = 180°\n145° + ∠F = 180° ⇒ ∠F = 35°'
+      },
+      'L1-08': {
+        skill: 'Triangle rectangle',
+        prompt: 'Dans le triangle rectangle KLM ayant un angle droit en L, ∠K = 53°. Trouve ∠M.',
+        hint: '90° − 53° donne la mesure de l’autre angle aigu.',
+        solution: '90° + 53° + ∠M = 180° ⇒ ∠M = 37°'
+      },
+      'L1-09': {
+        skill: 'Somme des angles intérieurs',
+        prompt: 'Dans ΔPQR, ∠P = 84° et ∠R = 46°. Quelle est la mesure de ∠Q ?',
+        hint: '84° + 46° = 130°. Soustrais 130° de 180°.',
+        solution: '84° + ∠Q + 46° = 180°\n130° + ∠Q = 180° ⇒ ∠Q = 50°'
+      },
+      'L1-10': {
+        skill: 'Triangle équilatéral',
+        prompt: 'ΔXYZ a trois côtés égaux (XY = YZ = ZX). Trouve la mesure de ∠Z.',
+        hint: 'Trois côtés égaux signifient trois angles intérieurs égaux dont la somme est 180°.',
+        solution: 'Les trois angles sont égaux : 180° ÷ 3 = 60°.'
+      },
+      'L1-11': {
+        skill: 'Somme des angles intérieurs',
+        prompt: 'Dans ΔABC, ∠A = 28° et ∠B = 96°. Trouve ∠C.',
+        hint: 'Additionne d’abord 28° et 96° (124°), puis soustrais de 180°.',
+        solution: '28° + 96° + ∠C = 180°\n124° + ∠C = 180° ⇒ ∠C = 56°'
+      },
+      'L2-01': {
+        skill: 'Isocèle (sommet connu)',
+        prompt: 'Dans ΔDEF, DE = DF et l’angle au sommet ∠D = 40°. Détermine les mesures des angles à la base ∠E et ∠F.',
+        hint: 'Comme DE = DF, ∠E = ∠F. Soustrais 40° de 180°, puis divise par 2.',
+        solution: '∠E = ∠F (angles à la base du triangle isocèle DEF)\n40° + 2(∠E) = 180° ⇒ 2(∠E) = 140° ⇒ ∠E = 70°, ∠F = 70°'
+      },
+      'L2-02': {
+        skill: 'Isocèle (base connue)',
+        prompt: 'Dans ΔKLM, KL = KM et l’angle à la base ∠L = 54°. Trouve la mesure de l’angle au sommet ∠K (y).',
+        hint: 'Comme KL = KM, ∠M mesure aussi 54°. Soustrais les deux angles de 54° de 180°.',
+        solution: '∠M = ∠L = 54° (angles opposés à des côtés égaux)\ny + 54° + 54° = 180° ⇒ y + 108° = 180° ⇒ y = 72°'
+      },
+      'L2-03': {
+        skill: 'Rectangle isocèle',
+        prompt: 'Dans le triangle rectangle XYZ avec un angle droit en Y, XY = YZ. Détermine les mesures de ∠X et ∠Z.',
+        hint: 'Comme XY = YZ, les angles opposés (∠Z et ∠X) sont égaux et se partagent les 90° restants.',
+        solution: '∠X = ∠Z (opposés aux côtés égaux XY = YZ)\n90° + ∠X + ∠Z = 180° ⇒ 2(∠X) = 90° ⇒ ∠X = 45°, ∠Z = 45°'
+      },
+      'L2-04': {
+        skill: 'Isocèle (sommet connu)',
+        prompt: 'Dans ΔPQR, PQ = PR et ∠P = 68°. Trouve ∠Q et ∠R.',
+        hint: '180° − 68° = 112°. Partage 112° également entre ∠Q et ∠R.',
+        solution: '∠Q = ∠R\n68° + 2(∠Q) = 180° ⇒ 2(∠Q) = 112° ⇒ ∠Q = 56°, ∠R = 56°'
+      },
+      'L2-05': {
+        skill: 'Isocèle (base connue)',
+        prompt: 'Dans ΔABC, AB = AC et ∠B = 63°. Calcule ∠A.',
+        hint: '∠C mesure aussi 63°. Additionne 63° + 63° = 126°, puis soustrais de 180°.',
+        solution: '∠C = ∠B = 63°\n∠A = 180° − (63° + 63°) = 180° − 126° = 54°'
+      },
+      'L2-06': {
+        skill: 'Isocèle (sommet connu)',
+        prompt: 'Dans ΔTUV, TU = TV et l’angle obtus au sommet ∠T = 104°. Trouve ∠U et ∠V.',
+        hint: '180° − 104° = 76° restants pour les deux angles égaux ∠U et ∠V.',
+        solution: '∠U = ∠V\n104° + 2(∠U) = 180° ⇒ 2(∠U) = 76° ⇒ ∠U = 38°, ∠V = 38°'
+      },
+      'L2-07': {
+        skill: 'Isocèle (base connue)',
+        prompt: 'Dans ΔHJK, HJ = HK et l’angle à la base ∠J = 71°. Trouve ∠H.',
+        hint: 'Les deux angles à la base valent 71°. Soustrais 2 × 71° = 142° de 180°.',
+        solution: '∠K = ∠J = 71°\n∠H = 180° − 142° = 38°'
+      },
+      'L2-08': {
+        skill: 'Isocèle (sommet connu)',
+        prompt: 'Dans ΔMNP, MN = MP et ∠M = 26°. Trouve ∠N et ∠P.',
+        hint: '180° − 26° = 154°. Divise 154° par 2.',
+        solution: '∠N = ∠P = (180° − 26°) ÷ 2 = 154° ÷ 2 = 77°'
+      },
+      'L2-09': {
+        skill: 'Isocèle (base connue)',
+        prompt: 'Dans ΔRST, RS = RT et ∠S = 49°. Trouve ∠R.',
+        hint: '∠T = 49°. Soustrais 49° + 49° = 98° de 180°.',
+        solution: '∠T = ∠S = 49°\n∠R = 180° − 98° = 82°'
+      },
+      'L2-10': {
+        skill: 'Isocèle (sommet connu)',
+        prompt: 'Dans ΔWXY, WX = WY et ∠W = 88°. Trouve ∠X et ∠Y.',
+        hint: '180° − 88° = 92°. Divise 92° également entre ∠X et ∠Y.',
+        solution: '∠X = ∠Y = (180° − 88°) ÷ 2 = 92° ÷ 2 = 46°'
+      },
+      'L2-11': {
+        skill: 'Isocèle (base connue)',
+        prompt: 'Dans le triangle isocèle BDE, BD = BE et l’angle à la base ∠D = 60°. Quelle est la mesure du troisième angle ?',
+        hint: 'Les deux angles à la base valent 60°, il reste donc 180° − 120° = 60° pour le troisième angle.',
+        solution: 'Le deuxième angle à la base vaut 60° ; le troisième angle vaut 180° − (60° + 60°) = 60°.'
+      },
+      'L3-01': {
+        skill: 'Équation et somme d’angles',
+        fields: [
+          { key: 'x', label: 'x', answer: 25 },
+          { key: 'A', label: '∠A (°)', answer: 50 }
+        ],
+        prompt: 'Dans ΔABC, ∠A = 2x°, ∠B = 3x° et ∠C = 55°. Résous pour x et trouve ∠A.',
+        hint: 'Pose 2x + 3x + 55 = 180. Réduis les termes semblables : 5x + 55 = 180, donc 5x = 125.',
+        solution: '2x + 3x + 55 = 180\n5x = 125 ⇒ x = 25\n∠A = 2(25°) = 50° (et ∠B = 75°)'
+      },
+      'L3-02': {
+        skill: 'Équation et somme d’angles',
+        fields: [
+          { key: 'x', label: 'x', answer: 25 },
+          { key: 'B', label: '∠B (°)', answer: 75 }
+        ],
+        prompt: 'Dans ΔABC, ∠A = 2x°, ∠B = 3x° et ∠C = 55°. Trouve x et la mesure de ∠B.',
+        hint: '5x + 55 = 180 ⇒ x = 25. Calcule ensuite ∠B = 3x.',
+        solution: '5x + 55 = 180 ⇒ x = 25\n∠B = 3(25°) = 75°'
+      },
+      'L3-03': {
+        skill: 'Équation et somme d’angles',
+        fields: [
+          { key: 'x', label: 'x', answer: 40 },
+          { key: 'Q', label: '∠Q (°)', answer: 80 }
+        ],
+        prompt: 'Dans ΔPQR, ∠P = x°, ∠Q = 2x° et ∠R = 60°. Résous pour x et trouve ∠Q.',
+        hint: 'x + 2x + 60 = 180 ⇒ 3x + 60 = 180 ⇒ 3x = 120.',
+        solution: '3x + 60 = 180 ⇒ 3x = 120 ⇒ x = 40\n∠Q = 2(40°) = 80°'
+      },
+      'L3-04': {
+        skill: 'Équation et somme d’angles',
+        fields: [
+          { key: 'x', label: 'x', answer: 24 },
+          { key: 'D', label: '∠D (°)', answer: 96 }
+        ],
+        prompt: 'Dans ΔDEF, ∠D = 4x°, ∠E = 2x° et ∠F = 36°. Trouve x et ∠D.',
+        hint: '4x + 2x + 36 = 180 ⇒ 6x = 144.',
+        solution: '6x + 36 = 180 ⇒ 6x = 144 ⇒ x = 24\n∠D = 4(24°) = 96°'
+      },
+      'L3-05': {
+        skill: 'Isocèle et algèbre',
+        fields: [
+          { key: 'x', label: 'x', answer: 70 },
+          { key: 'base', label: 'Angle à la base (°)', answer: 70 }
+        ],
+        prompt: 'Dans le triangle isocèle ABC (AB = AC), l’angle au sommet ∠A = 40° et les angles à la base valent x°. Trouve x et chaque angle à la base.',
+        hint: '40 + x + x = 180 ⇒ 2x = 140.',
+        solution: '40 + 2x = 180 ⇒ 2x = 140 ⇒ x = 70\nChaque angle à la base mesure 70°.'
+      },
+      'L3-06': {
+        skill: 'Équation et somme d’angles',
+        fields: [
+          { key: 'x', label: 'x', answer: 40 },
+          { key: 'U', label: '∠U (°)', answer: 50 }
+        ],
+        prompt: 'Dans ΔUVW, ∠U = (x + 10)°, ∠V = (2x + 5)° et ∠W = 45°. Trouve x et ∠U.',
+        hint: 'Additionne : (x + 10) + (2x + 5) + 45 = 180 ⇒ 3x + 60 = 180.',
+        solution: '3x + 60 = 180 ⇒ 3x = 120 ⇒ x = 40\n∠U = 40 + 10 = 50°'
+      },
+      'L3-07': {
+        skill: 'Triangle rectangle et algèbre',
+        fields: [
+          { key: 'x', label: 'x', answer: 18 },
+          { key: 'J', label: '∠J (°)', answer: 54 }
+        ],
+        prompt: 'Dans le triangle rectangle GHJ avec ∠H = 90°, ∠G = 2x° et ∠J = 3x°. Trouve x et ∠J.',
+        hint: '90 + 2x + 3x = 180 ⇒ 5x = 90.',
+        solution: '5x + 90 = 180 ⇒ 5x = 90 ⇒ x = 18\n∠J = 3(18°) = 54°'
+      },
+      'L3-08': {
+        skill: 'Équation et somme d’angles',
+        fields: [
+          { key: 'x', label: 'x', answer: 45 },
+          { key: 'M', label: '∠M (°)', answer: 90 }
+        ],
+        prompt: 'Dans ΔKLM, ∠K = x°, ∠L = x° et ∠M = 2x°. Trouve x et ∠M.',
+        hint: 'x + x + 2x = 180 ⇒ 4x = 180.',
+        solution: '4x = 180 ⇒ x = 45\n∠M = 2(45°) = 90°'
+      },
+      'L3-09': {
+        skill: 'Équation et somme d’angles',
+        fields: [
+          { key: 'x', label: 'x', answer: 28 },
+          { key: 'S', label: '∠S (°)', answer: 84 }
+        ],
+        prompt: 'Dans ΔSTU, ∠S = 3x°, ∠T = x° et ∠U = 68°. Trouve x et ∠S.',
+        hint: '3x + x + 68 = 180 ⇒ 4x = 112.',
+        solution: '4x + 68 = 180 ⇒ 4x = 112 ⇒ x = 28\n∠S = 3(28°) = 84°'
+      },
+      'L3-10': {
+        skill: 'Équation et somme d’angles',
+        fields: [
+          { key: 'x', label: 'x', answer: 60 },
+          { key: 'A', label: '∠A (°)', answer: 80 }
+        ],
+        prompt: 'Dans ΔABC, ∠A = (x + 20)°, ∠B = (x + 10)° et ∠C = 30°. Trouve x et ∠A.',
+        hint: 'Additionne : (x + 20) + (x + 10) + 30 = 180 ⇒ 2x + 60 = 180.',
+        solution: '2x + 60 = 180 ⇒ 2x = 120 ⇒ x = 60\n∠A = 60 + 20 = 80°'
+      },
+      'L3-11': {
+        skill: 'Équation et somme d’angles',
+        fields: [
+          { key: 'x', label: 'x', answer: 24 },
+          { key: 'N', label: '∠N (°)', answer: 120 }
+        ],
+        prompt: 'Dans ΔNOP, ∠N = 5x°, ∠O = x° et ∠P = 36°. Trouve x et ∠N.',
+        hint: '5x + x + 36 = 180 ⇒ 6x = 144.',
+        solution: '6x + 36 = 180 ⇒ 6x = 144 ⇒ x = 24\n∠N = 5(24°) = 120°'
+      },
+      'L4-01': {
+        skill: 'Figure composée et droite',
+        prompt: 'Les points A, B et C sont alignés sur une droite. ΔABD est équilatéral et BD = BC. Trouve ∠DBC et ∠C.',
+        hint: '1. ΔABD est équilatéral ⇒ ∠ABD = 60°. 2. Droite ABC ⇒ ∠DBC = 180° − 60° = 120°. 3. Dans ΔDBC isocèle (BD = BC), les 60° restants se partagent également.',
+        solution: '1. ΔABD équilatéral ⇒ ∠ABD = 60°.\n2. Droite ABC ⇒ ∠DBC = 180° − 60° = 120°.\n3. ΔDBC isocèle (BD = BC) : ∠C = (180° − 120°) ÷ 2 = 30°.'
+      },
+      'L4-02': {
+        skill: 'Analyse d’erreur',
+        options: [
+          'Noé a tort : deux angles de 100° donneraient 200° (> 180°). Les deux angles égaux mesurent 40° et 40° (100° + 40° + 40° = 180°).',
+          'Noé a raison car 100° + 100° + 20° fonctionne pour un triangle obtus isocèle.',
+          'Noé a tort : les deux autres angles doivent mesurer 50° et 50°.',
+          'Noé a tort : les deux autres angles doivent mesurer 80° et 80°.'
+        ],
+        prompt: 'Analyse d’erreur : Noé dit : « J’ai tracé un triangle isocèle avec un angle de 100°. Comme deux angles sont égaux, les deux autres pourraient être 100° et 20°. » Quel diagnostic est exact ?',
+        hint: 'Vérifie 100° + 100° + 20°, puis essaie de placer 100° comme angle au sommet : (180° − 100°) ÷ 2.',
+        solution: '100° + 100° = 200°, ce qui dépasse 180°.\nAvec 100° comme angle au sommet, chaque angle à la base vaut (180° − 100°) ÷ 2 = 40°.'
+      },
+      'L4-03': {
+        skill: 'Analyse d’erreur',
+        options: [
+          'Maya est incomplète : si 70° est un angle à la base, l’autre angle à la base vaut 70° et le sommet 40° (70°, 70°, 40°) ; si 70° est l’angle au sommet, les angles à la base valent 55° chacun (70°, 55°, 55°).',
+          'Maya a tort car un triangle isocèle ne peut pas avoir un angle de 70°.',
+          'Maya a tout à fait raison : le troisième angle vaut toujours 40°.',
+          'Si 70° est l’angle au sommet, les deux autres angles valent 70° et 70°.'
+        ],
+        prompt: 'Analyse d’erreur : Maya affirme : « Dans un triangle isocèle à deux côtés égaux, si un angle vaut 70°, le troisième angle vaut forcément 40°. » Pourquoi est-ce incomplet ?',
+        hint: 'Examine deux cas : 70° comme angle à la base ou 70° comme angle au sommet.',
+        solution: 'Cas 1 (70° à la base) : 70°, 70°, 40°.\nCas 2 (70° au sommet) : angles à la base = (180° − 70°) ÷ 2 = 55° chacun (70°, 55°, 55°).'
+      },
+      'L4-04': {
+        skill: 'Figure composée et droite',
+        fields: [
+          { key: 'BDC', label: '∠BDC (°)', answer: 30 },
+          { key: 'ADB', label: '∠ADB (°)', answer: 60 }
+        ],
+        prompt: 'Les points A, B et C sont alignés sur une droite. ΔABD est équilatéral et BD = BC. Si ∠DBC = 120°, combien mesure ∠BDC ?',
+        hint: 'Dans ΔABD, chaque angle vaut 60°. Dans ΔDBC, BD = BC donne ∠BDC = ∠C = (180° − 120°) ÷ 2.',
+        solution: '∠ADB = 60° (ΔABD équilatéral).\nDans ΔDBC isocèle, ∠BDC = ∠C = (180° − 120°) ÷ 2 = 30°.'
+      },
+      'L4-05': {
+        skill: 'Analyse d’erreur',
+        options: [
+          'Un vrai triangle a trois angles strictement positifs (> 0°), et deux angles de 90° rendraient deux côtés parallèles sans se rejoindre en un troisième sommet.',
+          'Léo a raison car 90 + 90 + 0 = 180.',
+          'Un triangle rectangle peut avoir deux angles de 90° s’il est équilatéral.',
+          'Les angles d’un triangle rectangle ont une somme de 90°.'
+        ],
+        prompt: 'Analyse d’erreur : Léo soutient qu’un triangle rectangle peut avoir deux angles de 90° et un angle de 0° car 90° + 90° + 0° = 180°. Quelle est l’erreur de Léo ?',
+        hint: 'Un triangle fermé peut-il avoir un angle de 0° ou deux angles de 90° ?',
+        solution: 'Chaque angle intérieur d’un triangle doit être strictement supérieur à 0° et inférieur à 180°.'
+      },
+      'L4-06': {
+        skill: 'Figure composée et droite',
+        fields: [
+          { key: 'ACB', label: '∠ACB (°)', answer: 60 },
+          { key: 'ACD', label: '∠ACD (°)', answer: 120 }
+        ],
+        prompt: 'Dans ΔABC, ∠A = 50° et ∠B = 70°. La demi-droite BC se prolonge jusqu’à D de sorte que A-C-D est une droite. Trouve ∠ACB et ∠ACD.',
+        hint: 'Trouve d’abord ∠ACB = 180° − (50° + 70°). Puis sur la droite A-C-D, ∠ACD = 180° − ∠ACB.',
+        solution: '∠ACB = 180° − 120° = 60°.\n∠ACD = 180° − 60° = 120°.'
+      },
+      'L4-07': {
+        skill: 'Analyse d’erreur',
+        options: [
+          'Sam a additionné 55 à 180 au lieu de soustraire 55 des deux côtés. 180 − 55 = 125, donc 5x = 125 et x = 25.',
+          'Sam a mal regroupé 2x et 3x ; 2x + 3x = 6x.',
+          'Sam a oublié que la somme des angles d’un triangle est 360°.',
+          'Sam a raison : 180 + 55 = 235.'
+        ],
+        prompt: 'Analyse d’erreur : Pour résoudre 2x + 3x + 55 = 180, Sam écrit : « 5x + 55 = 180, donc 5x = 235, donc x = 47. » Quelle erreur a commise Sam ?',
+        hint: 'Pour isoler 5x dans 5x + 55 = 180, soustrais 55 de 180.',
+        solution: '5x + 55 = 180 ⇒ 5x = 180 − 55 = 125 ⇒ x = 25.'
+      },
+      'L4-08': {
+        skill: 'Figure composée et droite',
+        fields: [
+          { key: 'DBC', label: '∠DBC (°)', answer: 120 },
+          { key: 'BDC', label: '∠BDC (°)', answer: 30 }
+        ],
+        prompt: 'Les points A, B et C sont alignés sur une droite. ΔABD est équilatéral et BD = BC. Trouve ∠DBC et ∠BDC.',
+        hint: '∠ABD = 60°, donc sur la droite ABC, ∠DBC = 120°. Comme BD = BC, ∠BDC = ∠C = 30°.',
+        solution: '∠DBC = 180° − 60° = 120°.\nComme BD = BC, ∠BDC = ∠C = (180° − 120°) ÷ 2 = 30°.'
+      },
+      'L4-09': {
+        skill: 'Analyse d’erreur',
+        options: [
+          'Un triangle non équilatéral peut avoir un angle de 60°, par exemple avec des angles de 60°, 50° et 70°.',
+          'Talia a tort car les triangles équilatéraux ont des angles de 90°.',
+          'Talia a tort car les angles d’un triangle équilatéral ont une somme de 90°.',
+          'Talia a tort car un triangle ne peut pas avoir un angle de 60°.'
+        ],
+        prompt: 'Analyse d’erreur : Talia dit : « Si un triangle a un angle de 60°, il est forcément équilatéral. » Pourquoi Talia a-t-elle tort ?',
+        hint: 'Cherche un contre-exemple avec un angle de 60° où les trois angles ne valent pas tous 60°.',
+        solution: 'Un triangle ayant des angles de 60°, 50° et 70° contient un angle de 60° sans être équilatéral.'
+      },
+      'L4-10': {
+        skill: 'Figure composée et droite',
+        fields: [
+          { key: 'ACB', label: '∠ACB (°)', answer: 70 },
+          { key: 'ACD', label: '∠ACD (°)', answer: 110 }
+        ],
+        prompt: 'Dans ΔABC, ∠A = 65° et ∠B = 45°. Le point D est sur la demi-droite BC au-delà de C de sorte que A-C-D est une droite. Trouve ∠ACB et ∠ACD.',
+        hint: '∠ACB = 180° − (65° + 45°) = 70°. Puis ∠ACD = 180° − 70° = 110°.',
+        solution: '∠ACB = 180° − 110° = 70°.\n∠ACD = 180° − 70° = 110°.'
+      },
+      'L4-11': {
+        skill: 'Analyse d’erreur',
+        options: [
+          'Devon n’a soustrait qu’un seul angle de 54° au lieu des deux angles égaux à la base (∠L = 54° et ∠M = 54°). Le bon calcul est 180° − (54° + 54°) = 72°.',
+          'Devon pensait que la somme des angles d’un triangle est 90°.',
+          'Devon aurait dû additionner 54° + 54° + 180°.',
+          'Devon a raison car ∠K et ∠L sont supplémentaires.'
+        ],
+        prompt: 'Analyse d’erreur : Dans ΔKLM, KL = KM et ∠L = 54°. Devon calcule ∠K = 180° − 54° = 126°. Qu’a oublié Devon ?',
+        hint: 'Comme KL = KM, ∠L et ∠M mesurent tous deux 54°.',
+        solution: '∠M = ∠L = 54°.\n∠K = 180° − (54° + 54°) = 180° − 108° = 72°.'
+      }
+    };
+
+    function getLocalizedQuestion(q) {
+      if (state.lang === 'fr' && QUESTION_BANK_FR[q.id]) {
+        const fr = QUESTION_BANK_FR[q.id];
+        return {
+          ...q,
+          skill: fr.skill || q.skill,
+          prompt: fr.prompt || q.prompt,
+          hint: fr.hint || q.hint,
+          solution: fr.solution || q.solution,
+          fields: fr.fields || q.fields,
+          options: fr.options || q.options
+        };
+      }
+      return q;
+    }
+
+    function getLocalizedVocab(item) {
+      if (state.lang === 'fr' && VOCAB_ITEMS_FR[item.id]) {
+        return { ...item, ...VOCAB_ITEMS_FR[item.id] };
+      }
+      return item;
+    }
+
+    function setLanguage(lang) {
+      if (lang !== 'en' && lang !== 'fr') return;
+      state.lang = lang;
+
+      const btnEn = document.getElementById('btn-lang-en');
+      const btnFr = document.getElementById('btn-lang-fr');
+      if (lang === 'en') {
+        btnEn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition cursor-pointer';
+        btnFr.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-950 transition cursor-pointer';
+      } else {
+        btnFr.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition cursor-pointer';
+        btnEn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-950 transition cursor-pointer';
+      }
+
+      applyStaticTranslations();
+      renderExplorer();
+      renderVocabCards();
+      renderGuidedLevelTabs();
+      renderGuidedQuestion();
+      if (state.game.questions.length > 0 && !state.game.finished) {
+        renderGameQuestion();
+      } else if (state.game.finished) {
+        finishGameRun(state.game.lives > 0 && state.game.index >= state.game.questions.length - 1);
+      }
+      if (state.exitQuestions.length > 0) {
+        renderExitSlipQuestions();
+      }
+    }
+
+    function applyStaticTranslations() {
+      const t = UI_COPY[state.lang];
+      document.getElementById('tab-vocab').innerHTML = `<span>${t.tabVocab}</span>`;
+      document.getElementById('tab-guided').innerHTML = `<span>${t.tabGuided}</span>`;
+      document.getElementById('tab-game').innerHTML = `<span>${t.tabGame}</span>`;
+      document.getElementById('nav-exit-slip-label').textContent = t.exitSlip;
+
+      document.getElementById('vocab-core-badge').textContent = t.vocabCoreBadge;
+      document.getElementById('vocab-hero-title').textContent = t.vocabHeroTitle;
+      document.getElementById('vocab-hero-desc').innerHTML = t.vocabHeroDesc;
+      document.getElementById('btn-vocab-start-guided').textContent = t.startGuided;
+      document.getElementById('btn-vocab-open-exit').textContent = t.openExitSlip;
+
+      document.getElementById('explorer-title').textContent = t.explorerTitle;
+      document.getElementById('explorer-subtitle').textContent = t.explorerSubtitle;
+      document.getElementById('preset-eq').textContent = t.presetEq;
+      document.getElementById('preset-iso').textContent = t.presetIso;
+      document.getElementById('preset-right-iso').textContent = t.presetRightIso;
+      document.getElementById('preset-right-scal').textContent = t.presetRightScal;
+      document.getElementById('label-slider-a').textContent = t.sliderA;
+      document.getElementById('label-slider-b').textContent = t.sliderB;
+      document.getElementById('label-val-c-title').textContent = t.valCTitle;
+      document.getElementById('label-val-c-sub').textContent = t.valCSub;
+      document.getElementById('explorer-line-title').textContent = t.explorerLineTitle;
+
+      document.getElementById('vocab-section-title').textContent = t.vocabSectionTitle;
+      document.getElementById('vocab-section-sub').innerHTML = t.vocabSectionSub;
+
+      document.getElementById('guided-kicker').textContent = t.guidedKicker;
+      document.getElementById('guided-title').textContent = t.guidedTitle;
+      document.getElementById('guided-desc').textContent = t.guidedDesc;
+      document.getElementById('btn-guided-reshuffle').querySelector('span').textContent = t.newQuestionSet;
+      document.getElementById('guided-diagram-caption').textContent = t.diagramCaption;
+      document.getElementById('toolkit-heading').innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span>${t.toolkitHeading}`;
+      document.getElementById('toolkit-list').innerHTML = t.toolkitItems.map((li) => `<li>${li}</li>`).join('');
+      document.getElementById('label-guided-just').textContent = t.guidedJustLabel;
+
+      const justSelect = document.getElementById('guided-justification-select');
+      const prevJustVal = justSelect.value;
+      justSelect.innerHTML = t.justOptions.map((o) => `<option value="${o.val}">${o.text}</option>`).join('');
+      justSelect.value = prevJustVal;
+
+      document.getElementById('btn-guided-check').textContent = t.checkAnswer;
+      document.getElementById('btn-guided-hint').textContent = t.showHint;
+      document.getElementById('btn-guided-next').textContent = t.nextQuestion;
+      document.getElementById('guided-hint-label').textContent = t.hintLabel;
+
+      document.getElementById('game-kicker-badge').innerHTML = `<span>${t.gameKicker}</span>`;
+      document.getElementById('game-title').textContent = t.gameTitle;
+      document.getElementById('game-subtitle').textContent = t.gameSubtitle;
+      document.getElementById('hud-label-tier').textContent = t.hudTier;
+      document.getElementById('hud-label-score').textContent = t.hudScore;
+      document.getElementById('hud-label-streak').textContent = t.hudStreak;
+      document.getElementById('hud-label-lives').textContent = t.hudLives;
+      document.getElementById('game-timer-prefix').textContent = t.timerPrefix;
+      document.getElementById('game-timer-label').textContent = state.game.timerEnabled ? t.timerOn : t.timerOff;
+      document.getElementById('btn-game-shuffle').textContent = t.shuffleRun;
+      document.getElementById('game-ascent-label').textContent = t.ascentLabel;
+      document.getElementById('btn-game-submit').textContent = t.lockAnswer;
+      document.getElementById('btn-game-next').textContent = t.continueAscent;
+      document.getElementById('game-summary-pill').textContent = t.summaryPill;
+      document.getElementById('game-summary-xp-label').textContent = t.totalEarned;
+      document.getElementById('btn-game-play-again').textContent = t.playAgain;
+      document.getElementById('btn-game-exit-slip').textContent = t.completeExitSlip;
+
+      document.getElementById('exit-modal-title').textContent = t.exitModalTitle;
+      document.getElementById('exit-modal-sub').textContent = t.exitModalSub;
+      document.getElementById('btn-exit-new-q').textContent = t.newExitQuestions;
+      document.getElementById('btn-exit-copy').textContent = t.copySummary;
+      document.getElementById('btn-exit-print').textContent = t.printPdf;
+      document.getElementById('btn-exit-close').textContent = t.closeBtn;
+      document.getElementById('exit-sheet-title').textContent = t.exitSheetTitle;
+      document.getElementById('exit-sheet-sub').textContent = t.exitSheetSub;
+      document.getElementById('label-exit-name').textContent = t.studentName;
+      document.getElementById('exit-student-name').placeholder = t.namePlaceholder;
+      document.getElementById('label-exit-date').textContent = t.dateLabel;
+      document.getElementById('label-exit-reflection').textContent = t.reflectionLabel;
+      document.getElementById('exit-reflection').placeholder = t.reflectionPlaceholder;
+
+      document.getElementById('footer-left').textContent = t.footerLeft;
+      document.getElementById('footer-right').textContent = t.footerRight;
+    }
+
+    /* =======================================================================
+     * NAVIGATION & TOAST UTILITIES
+     * ======================================================================= */
+    function showToast(message, tone = 'info') {
+      const banner = document.getElementById('toast-banner');
+      const inner = document.getElementById('toast-inner');
+      const text = document.getElementById('toast-text');
+      text.textContent = message;
+
+      inner.className = 'rounded-xl px-4 py-3 text-sm font-semibold shadow-lg border flex items-center gap-2.5 ';
+      if (tone === 'success') {
+        inner.className += 'bg-emerald-900 text-emerald-50 border-emerald-700';
+      } else if (tone === 'warn') {
+        inner.className += 'bg-amber-900 text-amber-50 border-amber-700';
+      } else {
+        inner.className += 'bg-slate-900 text-white border-slate-700';
+      }
+
+      banner.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    function switchMode(mode) {
+      state.activeMode = mode;
+
+      ['vocab', 'guided', 'game'].forEach((m) => {
+        document.getElementById(`mode-${m}`).classList.toggle('hidden', m !== mode);
+        const tabBtn = document.getElementById(`tab-${m}`);
+        tabBtn.className = `${m === mode ? 'tab-btn-active' : 'tab-btn-inactive'} px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5`;
+      });
+
+      if (mode === 'guided') {
+        renderGuidedLevelTabs();
+        renderGuidedQuestion();
+      } else if (mode === 'game') {
+        if (state.game.questions.length === 0) {
+          startNewGameRun();
+        }
+      }
+    }
+
+    /* =======================================================================
+     * MODE 1: VOCABULARY & INTERACTIVE 180° EXPLORER
+     * ======================================================================= */
+    function applyExplorerPreset(a, b) {
+      state.explorer.a = a;
+      state.explorer.b = b;
+      document.getElementById('slider-a').value = a;
+      document.getElementById('slider-b').value = b;
+      renderExplorer();
+    }
+
+    function updateExplorerFromSliders() {
+      let a = parseInt(document.getElementById('slider-a').value, 10);
+      let b = parseInt(document.getElementById('slider-b').value, 10);
+
+      if (a + b > 165) {
+        if (a >= 15 && b > 15) {
+          b = 165 - a;
+          document.getElementById('slider-b').value = b;
+        } else {
+          a = 165 - b;
+          document.getElementById('slider-a').value = a;
+        }
+      }
+
+      state.explorer.a = a;
+      state.explorer.b = b;
+      renderExplorer();
+    }
+
+    function renderExplorer() {
+      const t = UI_COPY[state.lang];
+      const a = state.explorer.a;
+      const b = state.explorer.b;
+      const c = 180 - a - b;
+
+      document.getElementById('val-a').textContent = `${a}°`;
+      document.getElementById('val-b').textContent = `${b}°`;
+      document.getElementById('val-c').textContent = `${c}°`;
+
+      document.getElementById('badge-angle-a').textContent = t.badgeA(a);
+      document.getElementById('badge-angle-b').textContent = t.badgeB(b);
+      document.getElementById('badge-angle-c').textContent = t.badgeC(c);
+      document.getElementById('explorer-equation').textContent = `${a}° + ${b}° + ${c}° = 180°`;
+
+      const radA = (a * Math.PI) / 180;
+      const radB = (b * Math.PI) / 180;
+      const radC = (c * Math.PI) / 180;
+
+      const baseLen = 230;
+      const lenAC = baseLen * (Math.sin(radB) / Math.sin(radC));
+      const rawHeight = lenAC * Math.sin(radA);
+      const scale = rawHeight > 155 ? 155 / rawHeight : 1;
+
+      const ax = 210 - (baseLen * scale) / 2;
+      const ay = 215;
+      const bx = 210 + (baseLen * scale) / 2;
+      const by = 215;
+      const cx = ax + lenAC * scale * Math.cos(radA);
+      const cy = ay - lenAC * scale * Math.sin(radA);
+
+      const svg = document.getElementById('explorer-triangle-svg');
+      svg.innerHTML = `
+        <polygon points="${ax},${ay} ${bx},${by} ${cx},${cy}" fill="#eef2ff" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" />
+        ${drawAngleSector(ax, ay, bx, by, cx, cy, 28, '#e11d48', 'rgba(225,29,72,0.22)', a === 90)}
+        ${drawAngleSector(bx, by, cx, cy, ax, ay, 28, '#4f46e5', 'rgba(79,70,229,0.22)', b === 90)}
+        ${drawAngleSector(cx, cy, ax, ay, bx, by, 28, '#0d9488', 'rgba(13,148,136,0.22)', c === 90)}
+        <text x="${ax - 16}" y="${ay + 6}" font-size="14" font-weight="700" fill="#be123c" text-anchor="middle">A</text>
+        <text x="${bx + 16}" y="${by + 6}" font-size="14" font-weight="700" fill="#4338ca" text-anchor="middle">B</text>
+        <text x="${cx}" y="${cy - 12}" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">C</text>
+      `;
+
+      const lineSvg = document.getElementById('explorer-line-svg');
+      const centerX = 210;
+      const centerY = 86;
+      const radius = 64;
+
+      const pStart = { x: centerX - radius, y: centerY };
+      const pAfterA = polarPoint(centerX, centerY, radius, 180 - a);
+      const pAfterAB = polarPoint(centerX, centerY, radius, 180 - a - b);
+      const pEnd = { x: centerX + radius, y: centerY };
+
+      lineSvg.innerHTML = `
+        <line x1="35" y1="${centerY}" x2="385" y2="${centerY}" stroke="#334155" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M ${centerX} ${centerY} L ${pStart.x} ${pStart.y} A ${radius} ${radius} 0 0 1 ${pAfterA.x} ${pAfterA.y} Z" fill="rgba(225,29,72,0.26)" stroke="#e11d48" stroke-width="1.8" />
+        <path d="M ${centerX} ${centerY} L ${pAfterA.x} ${pAfterA.y} A ${radius} ${radius} 0 0 1 ${pAfterAB.x} ${pAfterAB.y} Z" fill="rgba(79,70,229,0.26)" stroke="#4f46e5" stroke-width="1.8" />
+        <path d="M ${centerX} ${centerY} L ${pAfterAB.x} ${pAfterAB.y} A ${radius} ${radius} 0 0 1 ${pEnd.x} ${pEnd.y} Z" fill="rgba(13,148,136,0.26)" stroke="#0d9488" stroke-width="1.8" />
+        <circle cx="${centerX}" cy="${centerY}" r="3.5" fill="#0f172a" />
+      `;
+    }
+
+    function polarPoint(cx, cy, r, degFromRightCCW) {
+      const rad = (degFromRightCCW * Math.PI) / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy - r * Math.sin(rad)
+      };
+    }
+
+    function drawAngleSector(vx, vy, p1x, p1y, p2x, p2y, r, stroke, fill, isRight) {
+      const ang1 = Math.atan2(p1y - vy, p1x - vx);
+      const ang2 = Math.atan2(p2y - vy, p2x - vx);
+
+      let diff = ang2 - ang1;
+      while (diff <= -Math.PI) diff += Math.PI * 2;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+
+      if (isRight) {
+        const s = 14;
+        const u1x = Math.cos(ang1), u1y = Math.sin(ang1);
+        const u2x = Math.cos(ang2), u2y = Math.sin(ang2);
+        const c1x = vx + u1x * s, c1y = vy + u1y * s;
+        const c2x = vx + (u1x + u2x) * s, c2y = vy + (u1y + u2y) * s;
+        const c3x = vx + u2x * s, c3y = vy + u2y * s;
+        return `<polyline points="${c1x},${c1y} ${c2x},${c2y} ${c3x},${c3y}" fill="none" stroke="${stroke}" stroke-width="2" />`;
+      }
+
+      const x1 = vx + r * Math.cos(ang1);
+      const y1 = vy + r * Math.sin(ang1);
+      const x2 = vx + r * Math.cos(ang2);
+      const y2 = vy + r * Math.sin(ang2);
+      const largeArc = Math.abs(diff) > Math.PI ? 1 : 0;
+      const sweep = diff >= 0 ? 1 : 0;
+
+      return `<path d="M ${vx} ${vy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} ${sweep} ${x2} ${y2} Z" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+    }
+
+    function renderVocabCards() {
+      const t = UI_COPY[state.lang];
+      const grid = document.getElementById('vocab-grid');
+      grid.innerHTML = VOCAB_ITEMS.map((rawItem) => {
+        const item = getLocalizedVocab(rawItem);
+        const isDone = state.vocabCompleted.has(item.id);
+        return `
+          <div class="card-surface rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  ${item.badge}
+                </span>
+                ${isDone ? `<span class="text-xs font-bold text-emerald-700">${t.checkedLabel}</span>` : ''}
+              </div>
+              <h4 class="text-lg font-extrabold text-slate-900">${item.term}</h4>
+              <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-2.5 flex items-center justify-center">
+                ${renderVocabMiniSvg(item.diagramType)}
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">${item.definition}</p>
+              <div class="text-xs font-mono-code font-semibold px-3 py-1.5 rounded-lg bg-teal-50 text-teal-900 border border-teal-200/70">
+                ${item.ruleNote}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-3">
+              <button
+                type="button"
+                onclick="toggleVocabCheck('${item.id}')"
+                class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-100 hover:text-indigo-800 text-slate-800 transition cursor-pointer"
+              >
+                ${t.quickCheckBtn}
+              </button>
+              <div id="vocab-check-${item.id}" class="hidden rounded-xl bg-indigo-50/60 border border-indigo-200 p-3 space-y-2 text-xs">
+                <p class="font-semibold text-slate-800">${item.checkQuestion}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  ${item.options.map((opt, idx) => `
+                    <button
+                      type="button"
+                      onclick="answerVocabCheck('${item.id}', ${idx})"
+                      class="text-left px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 border border-slate-200 font-medium text-slate-800 transition cursor-pointer"
+                    >
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="vocab-result-${item.id}" class="hidden pt-1 font-semibold"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('vocab-check-progress').textContent =
+        t.vocabProgress(state.vocabCompleted.size, VOCAB_ITEMS.length);
+    }
+
+    function renderVocabMiniSvg(type) {
+      if (type === 'interior') {
+        return `<svg viewBox="0 0 220 95" class="w-48 h-20">
+          <polygon points="35,82 185,82 115,16" fill="#eef2ff" stroke="#1e293b" stroke-width="2" />
+          <text x="115" y="64" font-size="11" font-weight="700" fill="#4338ca" text-anchor="middle">a + b + c = 180°</text>
+          <text x="52" y="76" font-size="11" font-weight="700" fill="#be123c">a</text>
+          <text x="160" y="76" font-size="11" font-weight="700" fill="#0f766e">b</text>
+          <text x="115" y="31" font-size="11" font-weight="700" fill="#4338ca" text-anchor="middle">c</text>
+        </svg>`;
+      }
+      if (type === 'straight-line') {
+        const lineSub = state.lang === 'fr' ? 'Droite = 180°' : 'Straight Line = 180°';
+        return `<svg viewBox="0 0 220 95" class="w-48 h-20">
+          <line x1="20" y1="74" x2="200" y2="74" stroke="#0f172a" stroke-width="2.2" />
+          <line x1="110" y1="74" x2="155" y2="22" stroke="#4f46e5" stroke-width="2.2" />
+          <text x="82" y="64" font-size="11" font-weight="700" fill="#0f766e">60°</text>
+          <text x="132" y="64" font-size="11" font-weight="700" fill="#4338ca">120°</text>
+          <text x="110" y="90" font-size="10" font-weight="600" fill="#475569" text-anchor="middle">${lineSub}</text>
+        </svg>`;
+      }
+      if (type === 'isosceles') {
+        return `<svg viewBox="0 0 220 95" class="w-48 h-20">
+          <polygon points="45,82 175,82 110,16" fill="#f0fdfa" stroke="#0f172a" stroke-width="2" />
+          <line x1="74" y1="46" x2="82" y2="52" stroke="#0d9488" stroke-width="2" />
+          <line x1="146" y1="46" x2="138" y2="52" stroke="#0d9488" stroke-width="2" />
+          <text x="64" y="75" font-size="11" font-weight="700" fill="#0f766e">70°</text>
+          <text x="144" y="75" font-size="11" font-weight="700" fill="#0f766e">70°</text>
+          <text x="110" y="33" font-size="11" font-weight="700" fill="#1e293b" text-anchor="middle">40°</text>
+        </svg>`;
+      }
+      if (type === 'vertex-base') {
+        const vLbl = state.lang === 'fr' ? 'Sommet' : 'Vertex';
+        const bLbl = state.lang === 'fr' ? 'Base' : 'Base ∠';
+        return `<svg viewBox="0 0 220 95" class="w-48 h-20">
+          <polygon points="45,82 175,82 110,16" fill="#eef2ff" stroke="#1e293b" stroke-width="2" />
+          <text x="110" y="13" font-size="10" font-weight="700" fill="#4338ca" text-anchor="middle">${vLbl}</text>
+          <text x="45" y="93" font-size="10" font-weight="700" fill="#be123c" text-anchor="middle">${bLbl}</text>
+          <text x="175" y="93" font-size="10" font-weight="700" fill="#be123c" text-anchor="middle">${bLbl}</text>
+        </svg>`;
+      }
+      if (type === 'equilateral') {
+        // Place each 60° label clearly inside its respective corner with angle arcs (no multiplication dot)
+        return `<svg viewBox="0 0 220 95" class="w-48 h-20">
+          <polygon points="36,84 184,84 110,12" fill="#fefce8" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
+          ${drawTickOnSegment(36, 84, 184, 84, 1, '#b45309')}
+          ${drawTickOnSegment(110, 12, 36, 84, 1, '#b45309')}
+          ${drawTickOnSegment(110, 12, 184, 84, 1, '#b45309')}
+          ${drawAngleSector(110, 12, 36, 84, 184, 84, 16, '#b45309', 'rgba(217,119,6,0.22)', false)}
+          ${drawAngleSector(36, 84, 184, 84, 110, 12, 16, '#b45309', 'rgba(217,119,6,0.22)', false)}
+          ${drawAngleSector(184, 84, 110, 12, 36, 84, 16, '#b45309', 'rgba(217,119,6,0.22)', false)}
+          <text x="110" y="34" font-size="10" font-weight="800" fill="#92400e" text-anchor="middle">60°</text>
+          <text x="61" y="78" font-size="10" font-weight="800" fill="#92400e" text-anchor="middle">60°</text>
+          <text x="159" y="78" font-size="10" font-weight="800" fill="#92400e" text-anchor="middle">60°</text>
+        </svg>`;
+      }
+      if (type === 'right') {
+        return `<svg viewBox="0 0 220 95" class="w-48 h-20">
+          <polygon points="55,82 175,82 55,18" fill="#eef2ff" stroke="#1e293b" stroke-width="2" />
+          <polyline points="55,70 67,70 67,82" fill="none" stroke="#4338ca" stroke-width="1.8" />
+          <text x="78" y="75" font-size="11" font-weight="700" fill="#4338ca">90°</text>
+        </svg>`;
+      }
+      const line1 = state.lang === 'fr' ? 'Vérifiez chaque affirmation !' : 'Check Every Claim!';
+      const line2 = state.lang === 'fr' ? 'La somme fait-elle 180° ?' : 'Does sum = 180°?';
+      return `<svg viewBox="0 0 220 95" class="w-48 h-20">
+        <rect x="20" y="18" width="180" height="58" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" />
+        <text x="110" y="43" font-size="11" font-weight="700" fill="#9f1239" text-anchor="middle">${line1}</text>
+        <text x="110" y="60" font-size="10" font-weight="600" fill="#881337" text-anchor="middle">${line2}</text>
+      </svg>`;
+    }
+
+    function toggleVocabCheck(id) {
+      document.getElementById(`vocab-check-${id}`).classList.toggle('hidden');
+    }
+
+    function answerVocabCheck(id, chosenIdx) {
+      const t = UI_COPY[state.lang];
+      const rawItem = VOCAB_ITEMS.find((v) => v.id === id);
+      const item = getLocalizedVocab(rawItem);
+      const resEl = document.getElementById(`vocab-result-${id}`);
+      resEl.classList.remove('hidden');
+
+      if (chosenIdx === rawItem.correctIndex) {
+        state.vocabCompleted.add(id);
+        resEl.className = 'pt-1 font-bold text-emerald-700';
+        resEl.textContent = `${t.vocabCorrectPrefix} ${item.explanation}`;
+        document.getElementById('vocab-check-progress').textContent =
+          t.vocabProgress(state.vocabCompleted.size, VOCAB_ITEMS.length);
+      } else {
+        resEl.className = 'pt-1 font-bold text-rose-700';
+        resEl.textContent = `${t.vocabWrongPrefix} ${item.explanation}`;
+      }
+    }
+
+    /* =======================================================================
+     * DYNAMIC GEOMETRY DIAGRAM RENDERER (FOR GUIDED, GAME & EXIT SLIP)
+     * ======================================================================= */
+    function renderQuestionDiagram(svgEl, q) {
+      if (!svgEl) return;
+
+      if (q.composite === 'equilateral-isosceles') {
+        svgEl.innerHTML = `
+          <rect x="6" y="6" width="368" height="218" rx="14" fill="#ffffff" stroke="#e2e8f0" />
+          <line x1="35" y1="175" x2="345" y2="175" stroke="#0f172a" stroke-width="2.5" />
+          <polygon points="55,175 155,175 105,88" fill="#eef2ff" fill-opacity="0.65" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
+          <polygon points="155,175 315,175 105,88" fill="#f0fdfa" fill-opacity="0.45" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
+          ${drawTickOnSegment(55, 175, 155, 175, 1, '#4338ca')}
+          ${drawTickOnSegment(105, 88, 55, 175, 1, '#4338ca')}
+          ${drawTickOnSegment(105, 88, 155, 175, 1, '#4338ca')}
+          ${drawTickOnSegment(105, 88, 155, 175, 2, '#0d9488')}
+          ${drawTickOnSegment(155, 175, 315, 175, 2, '#0d9488')}
+          <text x="44" y="194" font-size="14" font-weight="700" fill="#0f172a">A</text>
+          <text x="155" y="194" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">B</text>
+          <text x="322" y="194" font-size="14" font-weight="700" fill="#0f172a">C</text>
+          <text x="105" y="76" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">D</text>
+        `;
+        return;
+      }
+
+      if (q.composite === 'exterior-chain') {
+        const aVal = q.prompt.includes('50°') || q.prompt.includes('50°') ? '50°' : '65°';
+        const bVal = q.prompt.includes('70°') || q.prompt.includes('70°') ? '70°' : '45°';
+        svgEl.innerHTML = `
+          <rect x="6" y="6" width="368" height="218" rx="14" fill="#ffffff" stroke="#e2e8f0" />
+          <line x1="45" y1="175" x2="345" y2="175" stroke="#0f172a" stroke-width="2.5" />
+          <polygon points="65,175 245,175 155,65" fill="#eef2ff" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
+          <text x="58" y="194" font-size="14" font-weight="700" fill="#0f172a">A</text>
+          <text x="155" y="54" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">B</text>
+          <text x="245" y="194" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">C</text>
+          <text x="335" y="194" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">D</text>
+          <text x="92" y="166" font-size="12" font-weight="700" fill="#be123c">${aVal}</text>
+          <text x="155" y="86" font-size="12" font-weight="700" fill="#4338ca" text-anchor="middle">${bVal}</text>
+        `;
+        return;
+      }
+
+      if (q.errorScenario) {
+        const title = state.lang === 'fr' ? 'ANALYSE D’ERREUR' : 'ERROR ANALYSIS';
+        const line2 = state.lang === 'fr' ? 'Vérifiez la somme = 180°' : 'Verify Angle Sum = 180°';
+        const line3 = state.lang === 'fr' ? 'et les côtés isométriques' : '& Congruent Side Rules';
+        svgEl.innerHTML = `
+          <rect x="6" y="6" width="368" height="218" rx="14" fill="#fffbeb" stroke="#fde68a" />
+          <polygon points="85,175 295,175 190,48" fill="#ffffff" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 4" />
+          <text x="190" y="118" font-size="14" font-weight="800" fill="#92400e" text-anchor="middle">${title}</text>
+          <text x="190" y="140" font-size="12" font-weight="600" fill="#b45309" text-anchor="middle">${line2}</text>
+          <text x="190" y="158" font-size="11" font-weight="600" fill="#78350f" text-anchor="middle">${line3}</text>
+        `;
+        return;
+      }
+
+      const lblA = q.labels?.A || 'A';
+      const lblB = q.labels?.B || 'B';
+      const lblC = q.labels?.C || 'C';
+
+      const ax = 75, ay = 178;
+      const bx = 305, by = 178;
+      const isRightB = q.rightAngle === 'B';
+      const cx = isRightB ? 75 : 190;
+      const cy = 54;
+
+      const angA = q.angles?.A != null ? `${q.angles.A}` : '';
+      const angB = q.angles?.B != null ? `${q.angles.B}` : '';
+      const angC = q.angles?.C != null ? `${q.angles.C}` : '';
+
+      const eqSet = new Set(q.sidesEqual || []);
+      const hasAB = eqSet.has('AB');
+      const hasAC = eqSet.has('AC');
+      const hasBC = eqSet.has('BC');
+      const hasCA = eqSet.has('CA');
+
+      let rightSquare = '';
+      if (isRightB) {
+        const s = 14;
+        rightSquare = `<polyline points="${ax},${ay - s} ${ax + s},${ay - s} ${ax + s},${ay}" fill="none" stroke="#4338ca" stroke-width="2" />`;
+      }
+
+      svgEl.innerHTML = `
+        <rect x="6" y="6" width="368" height="218" rx="14" fill="#ffffff" stroke="#e2e8f0" />
+        <polygon points="${ax},${ay} ${bx},${by} ${cx},${cy}" fill="#eef2ff" fill-opacity="0.55" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round" />
+        ${rightSquare}
+        ${hasAB ? drawTickOnSegment(ax, ay, bx, by, 1, '#0d9488') : ''}
+        ${hasAC ? drawTickOnSegment(cx, cy, ax, ay, 1, '#0d9488') : ''}
+        ${hasBC ? drawTickOnSegment(cx, cy, bx, by, 1, '#0d9488') : ''}
+        ${hasCA ? drawTickOnSegment(cx, cy, ax, ay, 1, '#0d9488') : ''}
+
+        <text x="${ax - 16}" y="${ay + 6}" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">${lblA}</text>
+        <text x="${bx + 16}" y="${by + 6}" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">${lblB}</text>
+        <text x="${cx}" y="${cy - 12}" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">${lblC}</text>
+
+        ${angA ? `<text x="${ax + 24}" y="${ay - 10}" font-size="12" font-weight="700" fill="#be123c">${angA}</text>` : ''}
+        ${angB ? `<text x="${bx - 24}" y="${by - 10}" font-size="12" font-weight="700" fill="#4338ca" text-anchor="end">${angB}</text>` : ''}
+        ${angC ? `<text x="${cx}" y="${cy + 24}" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">${angC}</text>` : ''}
+      `;
+    }
+
+    function drawTickOnSegment(x1, y1, x2, y2, count, color) {
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = (-dy / len) * 6;
+      const ny = (dx / len) * 6;
+      const tx = (dx / len) * 4;
+      const ty = (dy / len) * 4;
+
+      if (count === 2) {
+        return `
+          <line x1="${mx - tx - nx}" y1="${my - ty - ny}" x2="${mx - tx + nx}" y2="${my - ty + ny}" stroke="${color}" stroke-width="2" />
+          <line x1="${mx + tx - nx}" y1="${my + ty - ny}" x2="${mx + tx + nx}" y2="${my + ty + ny}" stroke="${color}" stroke-width="2" />
+        `;
+      }
+      return `<line x1="${mx - nx}" y1="${my - ny}" x2="${mx + nx}" y2="${my + ny}" stroke="${color}" stroke-width="2" />`;
+    }
+
+    /* =======================================================================
+     * MODE 2: GUIDED MASTERY PATH LOGIC
+     * ======================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildLevelQuestionSet(level) {
+      const pool = QUESTION_BANK.filter((q) => q.level === level);
+      const fresh = pool.filter((q) => !state.guidedRecentIds.includes(q.id));
+      const source = fresh.length >= 5 ? fresh : pool;
+      const picked = shuffleArray(source).slice(0, 5);
+      state.guidedRecentIds = [...state.guidedRecentIds.slice(-10), ...picked.map((p) => p.id)];
+      return picked;
+    }
+
+    function initGuidedSets() {
+      [1, 2, 3, 4].forEach((lvl) => {
+        state.guidedSets[lvl] = buildLevelQuestionSet(lvl);
+      });
+    }
+
+    function selectGuidedLevel(lvl) {
+      state.guidedLevel = lvl;
+      state.guidedIndex = 0;
+      state.guidedAnswered = false;
+      renderGuidedLevelTabs();
+      renderGuidedQuestion();
+    }
+
+    function reshuffleGuidedLevel() {
+      const t = UI_COPY[state.lang];
+      state.guidedSets[state.guidedLevel] = buildLevelQuestionSet(state.guidedLevel);
+      state.guidedIndex = 0;
+      state.guidedAnswered = false;
+      renderGuidedQuestion();
+      showToast(t.toastNewSet(state.guidedLevel), 'info');
+    }
+
+    function renderGuidedLevelTabs() {
+      const t = UI_COPY[state.lang];
+      const container = document.getElementById('guided-level-tabs');
+      container.innerHTML = [1, 2, 3, 4].map((lvl) => {
+        const active = state.guidedLevel === lvl;
+        const meta = t.levels[lvl];
+        return `
+          <button
+            type="button"
+            onclick="selectGuidedLevel(${lvl})"
+            class="text-left p-3.5 rounded-xl border transition cursor-pointer ${
+              active
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
+            }"
+          >
+            <div class="text-xs font-extrabold uppercase tracking-wider ${active ? 'text-indigo-100' : 'text-indigo-700'}">
+              ${meta.title}
+            </div>
+            <div class="text-xs mt-0.5 ${active ? 'text-white/90' : 'text-slate-600'}">
+              ${meta.desc}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderGuidedQuestion() {
+      const t = UI_COPY[state.lang];
+      const list = state.guidedSets[state.guidedLevel];
+      const q = getLocalizedQuestion(list[state.guidedIndex]);
+      state.guidedAnswered = false;
+
+      document.getElementById('guided-q-badge').textContent =
+        t.guidedBadge(state.guidedLevel, state.guidedIndex, list.length);
+      document.getElementById('guided-q-tag').textContent = q.skill;
+      document.getElementById('guided-q-title').textContent = t.guidedPracticeTitle(q.skill);
+      document.getElementById('guided-q-prompt').textContent = q.prompt;
+
+      renderQuestionDiagram(document.getElementById('guided-diagram-svg'), q);
+
+      document.getElementById('guided-hint-box').classList.add('hidden');
+      document.getElementById('guided-hint-text').textContent = q.hint;
+      document.getElementById('guided-feedback-box').classList.add('hidden');
+      document.getElementById('guided-justification-select').value = '';
+
+      const area = document.getElementById('guided-answer-area');
+      if (q.type === 'single') {
+        area.innerHTML = `
+          <div>
+            <label for="guided-single-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              ${t.singleInputLabel(q.unit || '°')}
+            </label>
+            <div class="flex items-center gap-2 max-w-xs">
+              <input
+                id="guided-single-input"
+                type="number"
+                step="any"
+                placeholder="${t.enterNumber}"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base font-mono-code font-bold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+              />
+              <span class="text-lg font-bold text-slate-600">${q.unit || '°'}</span>
+            </div>
+          </div>
+        `;
+      } else if (q.type === 'dual') {
+        area.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${q.fields.map((f) => `
+              <div>
+                <label for="guided-dual-${f.key}" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  ${f.label}
+                </label>
+                <input
+                  id="guided-dual-${f.key}"
+                  type="number"
+                  step="any"
+                  placeholder="${t.valuePlaceholder}"
+                  class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base font-mono-code font-bold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+                />
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'choice') {
+        area.innerHTML = `
+          <div class="space-y-2.5" id="guided-choice-group">
+            ${q.options.map((opt, i) => `
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition">
+                <input type="radio" name="guided-choice" value="${i}" class="mt-1 accent-indigo-600" />
+                <span class="text-sm text-slate-800 font-medium leading-snug">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function toggleGuidedHint() {
+      document.getElementById('guided-hint-box').classList.toggle('hidden');
+    }
+
+    function checkGuidedAnswer() {
+      const t = UI_COPY[state.lang];
+      const q = getLocalizedQuestion(state.guidedSets[state.guidedLevel][state.guidedIndex]);
+      const chosenJust = document.getElementById('guided-justification-select').value;
+      const fbBox = document.getElementById('guided-feedback-box');
+      const fbHeading = document.getElementById('guided-feedback-heading');
+      const fbMsg = document.getElementById('guided-feedback-message');
+      const fbSol = document.getElementById('guided-worked-solution');
+
+      let numericOrChoiceCorrect = false;
+      let missingInput = false;
+
+      if (q.type === 'single') {
+        const raw = document.getElementById('guided-single-input').value.trim();
+        if (raw === '') missingInput = true;
+        numericOrChoiceCorrect = Math.abs(parseFloat(raw) - q.answer) < 0.01;
+      } else if (q.type === 'dual') {
+        let allMatch = true;
+        for (const f of q.fields) {
+          const raw = document.getElementById(`guided-dual-${f.key}`).value.trim();
+          if (raw === '') {
+            missingInput = true;
+            allMatch = false;
+          } else if (Math.abs(parseFloat(raw) - f.answer) >= 0.01) {
+            allMatch = false;
+          }
+        }
+        numericOrChoiceCorrect = allMatch;
+      } else if (q.type === 'choice') {
+        const checked = document.querySelector('input[name="guided-choice"]:checked');
+        if (!checked) {
+          missingInput = true;
+        } else {
+          numericOrChoiceCorrect = parseInt(checked.value, 10) === q.correctIndex;
+        }
+      }
+
+      if (missingInput) {
+        showToast(t.toastMissing, 'warn');
+        return;
+      }
+
+      const justMatch = chosenJust === q.justification;
+      fbBox.classList.remove('hidden');
+      fbSol.textContent = q.solution;
+
+      if (numericOrChoiceCorrect && justMatch) {
+        fbBox.className = 'rounded-xl border border-emerald-300 bg-emerald-50/90 p-4 space-y-2 animate-pop';
+        fbHeading.className = 'font-bold text-base text-emerald-900';
+        fbHeading.textContent = t.fbBothCorrectHeading;
+        fbMsg.className = 'text-sm text-emerald-800 leading-relaxed';
+        fbMsg.textContent = t.fbBothCorrectMsg;
+      } else if (numericOrChoiceCorrect && !justMatch) {
+        fbBox.className = 'rounded-xl border border-amber-300 bg-amber-50/90 p-4 space-y-2 animate-pop';
+        fbHeading.className = 'font-bold text-base text-amber-900';
+        fbHeading.textContent = t.fbNumCorrectHeading;
+        fbMsg.className = 'text-sm text-amber-800 leading-relaxed';
+        fbMsg.textContent = chosenJust ? t.fbNumCorrectMsgWithChoice : t.fbNumCorrectMsgNoChoice;
+      } else {
+        fbBox.className = 'rounded-xl border border-rose-300 bg-rose-50/90 p-4 space-y-2 animate-pop';
+        fbHeading.className = 'font-bold text-base text-rose-900';
+        fbHeading.textContent = t.fbWrongHeading;
+        fbMsg.className = 'text-sm text-rose-800 leading-relaxed';
+        fbMsg.textContent = t.fbWrongMsg;
+      }
+    }
+
+    function nextGuidedQuestion() {
+      const list = state.guidedSets[state.guidedLevel];
+      if (state.guidedIndex + 1 < list.length) {
+        state.guidedIndex += 1;
+        renderGuidedQuestion();
+      } else if (state.guidedLevel < 4) {
+        const nextLvl = state.guidedLevel + 1;
+        selectGuidedLevel(nextLvl);
+      } else {
+        reshuffleGuidedLevel();
+      }
+    }
+
+    /* =======================================================================
+     * MODE 3: LEVEL-UP CHALLENGE GAME ("ANGLE ASCENT")
+     * ======================================================================= */
+    function startNewGameRun() {
+      const t = UI_COPY[state.lang];
+      clearInterval(state.game.timerInterval);
+
+      const run = [];
+      [1, 2, 3, 4].forEach((lvl) => {
+        const pool = QUESTION_BANK.filter((q) => q.level === lvl);
+        const fresh = pool.filter((q) => !state.guidedRecentIds.includes(q.id));
+        const chosen = shuffleArray(fresh.length >= 3 ? fresh : pool).slice(0, 3);
+        run.push(...chosen);
+      });
+
+      state.game.questions = run;
+      state.game.index = 0;
+      state.game.score = 0;
+      state.game.streak = 0;
+      state.game.maxStreak = 0;
+      state.game.lives = 3;
+      state.game.answered = false;
+      state.game.finished = false;
+      state.game.skillStats = {};
+
+      document.getElementById('game-summary-panel').classList.add('hidden');
+      document.getElementById('game-play-panel').classList.remove('hidden');
+
+      updateGameHud();
+      renderGameQuestion();
+      showToast(t.toastNewRun, 'info');
+    }
+
+    function toggleGameTimerMode() {
+      const t = UI_COPY[state.lang];
+      state.game.timerEnabled = !state.game.timerEnabled;
+      document.getElementById('game-timer-label').textContent =
+        state.game.timerEnabled ? t.timerOn : t.timerOff;
+      document.getElementById('game-timer-display').classList.toggle('hidden', !state.game.timerEnabled);
+
+      if (!state.game.finished) {
+        if (state.game.timerEnabled && !state.game.answered) {
+          startQuestionTimer();
+        } else {
+          clearInterval(state.game.timerInterval);
+        }
+      }
+    }
+
+    function startQuestionTimer() {
+      clearInterval(state.game.timerInterval);
+      state.game.timeLeft = 30;
+      const disp = document.getElementById('game-timer-display');
+      disp.textContent = `00:${String(state.game.timeLeft).padStart(2, '0')}`;
+
+      state.game.timerInterval = setInterval(() => {
+        if (state.game.answered || state.game.finished) {
+          clearInterval(state.game.timerInterval);
+          return;
+        }
+        state.game.timeLeft -= 1;
+        disp.textContent = `00:${String(Math.max(0, state.game.timeLeft)).padStart(2, '0')}`;
+
+        if (state.game.timeLeft <= 0) {
+          clearInterval(state.game.timerInterval);
+          handleGameTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleGameTimeout() {
+      const t = UI_COPY[state.lang];
+      const q = getLocalizedQuestion(state.game.questions[state.game.index]);
+      state.game.answered = true;
+      state.game.streak = 0;
+      state.game.lives = Math.max(0, state.game.lives - 1);
+      recordSkillStat(q.skill, false);
+      updateGameHud();
+
+      const fbBox = document.getElementById('game-feedback-box');
+      fbBox.className = 'rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-1.5 animate-pop';
+      document.getElementById('game-feedback-title').className = 'font-bold text-amber-900';
+      document.getElementById('game-feedback-title').textContent = t.gameTimeoutTitle;
+      document.getElementById('game-feedback-detail').className = 'text-sm text-amber-800';
+      document.getElementById('game-feedback-detail').textContent = q.solution.replace(/\n/g, ' • ');
+
+      document.getElementById('btn-game-submit').classList.add('hidden');
+      document.getElementById('btn-game-next').classList.remove('hidden');
+
+      if (state.game.lives <= 0) {
+        finishGameRun(false);
+      }
+    }
+
+    function updateGameHud() {
+      const t = UI_COPY[state.lang];
+      const q = state.game.questions[state.game.index] || state.game.questions[0];
+      const tier = q ? q.level : 1;
+      document.getElementById('game-hud-tier').textContent = t.hudTierVal(tier);
+      document.getElementById('game-hud-score').textContent = `${state.game.score} XP`;
+
+      const streakEl = document.getElementById('game-hud-streak');
+      streakEl.innerHTML = `${state.game.streak} &#128293;`;
+      document.getElementById('game-streak-card').classList.remove('streak-pop');
+      void document.getElementById('game-streak-card').offsetWidth;
+      document.getElementById('game-streak-card').classList.add('streak-pop');
+
+      const hearts = '♥'.repeat(state.game.lives) + '♡'.repeat(Math.max(0, 3 - state.game.lives));
+      document.getElementById('game-hud-lives').textContent = hearts;
+
+      const pct = Math.round((state.game.index / Math.max(1, state.game.questions.length)) * 100);
+      document.getElementById('game-ascent-pct').textContent = `${pct}%`;
+      document.getElementById('game-ascent-bar').style.width = `${pct}%`;
+    }
+
+    function renderGameQuestion() {
+      const t = UI_COPY[state.lang];
+      const q = getLocalizedQuestion(state.game.questions[state.game.index]);
+      state.game.answered = false;
+
+      document.getElementById('game-q-progress').textContent =
+        t.gameProgress(state.game.index, state.game.questions.length);
+      document.getElementById('game-q-skill').textContent = q.skill;
+      const lvlTitle = t.levels[q.level].title.split(': ')[1] || '';
+      document.getElementById('game-tier-banner').textContent = t.gameTierBanner(q.level, lvlTitle);
+      document.getElementById('game-q-prompt').textContent = q.prompt;
+
+      renderQuestionDiagram(document.getElementById('game-diagram-svg'), q);
+
+      document.getElementById('game-feedback-box').classList.add('hidden');
+      document.getElementById('btn-game-submit').classList.remove('hidden');
+      document.getElementById('btn-game-next').classList.add('hidden');
+
+      const area = document.getElementById('game-answer-area');
+      if (q.type === 'single') {
+        area.innerHTML = `
+          <label for="game-single-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+            ${t.gameInputLabel(q.unit || '°')}
+          </label>
+          <input
+            id="game-single-input"
+            type="number"
+            step="any"
+            placeholder="${t.gameTypePlaceholder}"
+            class="w-full max-w-xs rounded-xl border border-slate-300 px-4 py-2.5 text-base font-mono-code font-bold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+          />
+        `;
+      } else if (q.type === 'dual') {
+        area.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${q.fields.map((f) => `
+              <div>
+                <label for="game-dual-${f.key}" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  ${f.label}
+                </label>
+                <input
+                  id="game-dual-${f.key}"
+                  type="number"
+                  step="any"
+                  placeholder="${t.valuePlaceholder}"
+                  class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base font-mono-code font-bold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+                />
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'choice') {
+        area.innerHTML = `
+          <div class="space-y-2">
+            ${q.options.map((opt, i) => `
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition">
+                <input type="radio" name="game-choice" value="${i}" class="mt-1 accent-indigo-600" />
+                <span class="text-sm text-slate-800 font-medium">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      updateGameHud();
+      if (state.game.timerEnabled) {
+        startQuestionTimer();
+      }
+    }
+
+    function recordSkillStat(skill, correct) {
+      if (!state.game.skillStats[skill]) {
+        state.game.skillStats[skill] = { correct: 0, total: 0 };
+      }
+      state.game.skillStats[skill].total += 1;
+      if (correct) state.game.skillStats[skill].correct += 1;
+    }
+
+    function submitGameAnswer() {
+      const t = UI_COPY[state.lang];
+      if (state.game.answered) return;
+      const q = getLocalizedQuestion(state.game.questions[state.game.index]);
+
+      let isCorrect = false;
+      let missing = false;
+
+      if (q.type === 'single') {
+        const raw = document.getElementById('game-single-input').value.trim();
+        if (raw === '') missing = true;
+        isCorrect = Math.abs(parseFloat(raw) - q.answer) < 0.01;
+      } else if (q.type === 'dual') {
+        let ok = true;
+        for (const f of q.fields) {
+          const raw = document.getElementById(`game-dual-${f.key}`).value.trim();
+          if (raw === '') {
+            missing = true;
+            ok = false;
+          } else if (Math.abs(parseFloat(raw) - f.answer) >= 0.01) {
+            ok = false;
+          }
+        }
+        isCorrect = ok;
+      } else if (q.type === 'choice') {
+        const checked = document.querySelector('input[name="game-choice"]:checked');
+        if (!checked) missing = true;
+        else isCorrect = parseInt(checked.value, 10) === q.correctIndex;
+      }
+
+      if (missing) {
+        showToast(t.toastMissing, 'warn');
+        return;
+      }
+
+      clearInterval(state.game.timerInterval);
+      state.game.answered = true;
+      recordSkillStat(q.skill, isCorrect);
+
+      const fbBox = document.getElementById('game-feedback-box');
+      const fbTitle = document.getElementById('game-feedback-title');
+      const fbDetail = document.getElementById('game-feedback-detail');
+      fbBox.classList.remove('hidden');
+
+      if (isCorrect) {
+        state.game.streak += 1;
+        state.game.maxStreak = Math.max(state.game.maxStreak, state.game.streak);
+        const earned = q.level * 50 + (state.game.streak - 1) * 15;
+        state.game.score += earned;
+
+        fbBox.className = 'rounded-xl border border-emerald-300 bg-emerald-50 p-4 space-y-1.5 animate-pop';
+        fbTitle.className = 'font-bold text-emerald-900';
+        fbTitle.textContent = t.gameCorrectTitle(earned, state.game.streak);
+        fbDetail.className = 'text-sm text-emerald-800';
+        fbDetail.textContent = q.solution.replace(/\n/g, ' • ');
+      } else {
+        state.game.streak = 0;
+        state.game.lives = Math.max(0, state.game.lives - 1);
+
+        fbBox.className = 'rounded-xl border border-rose-300 bg-rose-50 p-4 space-y-1.5 animate-pop';
+        fbTitle.className = 'font-bold text-rose-900';
+        fbTitle.textContent = t.gameWrongTitle;
+        fbDetail.className = 'text-sm text-rose-800';
+        fbDetail.textContent = q.solution.replace(/\n/g, ' • ');
+      }
+
+      updateGameHud();
+      document.getElementById('btn-game-submit').classList.add('hidden');
+
+      if (state.game.lives <= 0) {
+        setTimeout(() => finishGameRun(false), 750);
+      } else {
+        document.getElementById('btn-game-next').classList.remove('hidden');
+      }
+    }
+
+    function advanceGameQuestion() {
+      if (state.game.index + 1 < state.game.questions.length) {
+        state.game.index += 1;
+        renderGameQuestion();
+      } else {
+        finishGameRun(true);
+      }
+    }
+
+    function finishGameRun(reachedSummit) {
+      const t = UI_COPY[state.lang];
+      clearInterval(state.game.timerInterval);
+      state.game.finished = true;
+
+      document.getElementById('game-ascent-pct').textContent = '100%';
+      document.getElementById('game-ascent-bar').style.width = '100%';
+
+      document.getElementById('game-play-panel').classList.add('hidden');
+      document.getElementById('game-summary-panel').classList.remove('hidden');
+
+      document.getElementById('game-summary-heading').textContent = reachedSummit
+        ? t.summarySummitHeading
+        : t.summaryEndedHeading;
+      document.getElementById('game-summary-subtext').textContent =
+        t.summarySubtext(state.game.maxStreak, state.game.lives);
+      document.getElementById('game-summary-xp').textContent = `${state.game.score} XP`;
+
+      const breakdownEl = document.getElementById('game-skill-breakdown');
+      const entries = Object.entries(state.game.skillStats);
+      breakdownEl.innerHTML = entries.map(([skill, st]) => {
+        const pct = Math.round((st.correct / st.total) * 100);
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+            <div class="flex items-center justify-between text-sm font-bold text-slate-900">
+              <span>${skill}</span>
+              <span class="font-mono-code text-indigo-700">${st.correct}/${st.total}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-teal-600" style="width: ${pct}%"></div>
+            </div>
+            <div class="text-xs text-slate-500 font-semibold">${pct}%</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =======================================================================
+     * PRINTABLE EXIT SLIP FOR TEACHER
+     * ======================================================================= */
+    function openExitSlipModal() {
+      if (state.exitQuestions.length === 0) {
+        generateFreshExitSlip();
+      }
+      const dateInput = document.getElementById('exit-date');
+      if (!dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+      }
+      document.getElementById('exit-slip-modal').classList.remove('hidden');
+    }
+
+    function closeExitSlipModal() {
+      document.getElementById('exit-slip-modal').classList.add('hidden');
+    }
+
+    function generateFreshExitSlip() {
+      const q1 = shuffleArray(QUESTION_BANK.filter((q) => q.level === 1))[0];
+      const q2 = shuffleArray(QUESTION_BANK.filter((q) => q.level === 2))[0];
+      const q3 = shuffleArray(QUESTION_BANK.filter((q) => q.level === 3))[0];
+      const q4 = shuffleArray(QUESTION_BANK.filter((q) => q.level === 4))[0];
+
+      state.exitQuestions = [q1, q2, q3, q4];
+      renderExitSlipQuestions();
+    }
+
+    function renderExitSlipQuestions() {
+      const t = UI_COPY[state.lang];
+      const container = document.getElementById('exit-slip-questions');
+      container.innerHTML = state.exitQuestions.map((rawQ, idx) => {
+        const q = getLocalizedQuestion(rawQ);
+        return `
+          <div class="page-break-avoid border border-slate-200 rounded-xl p-4 bg-white space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+                ${t.exitQHeader(idx, q.skill)}
+              </span>
+              <span class="text-xs font-semibold text-slate-400">ID: ${q.id}</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-4 bg-slate-50 rounded-lg border border-slate-200 p-2 flex items-center justify-center">
+                <svg id="exit-svg-${idx}" viewBox="0 0 380 230" class="w-full h-auto"></svg>
+              </div>
+              <div class="md:col-span-8 space-y-3">
+                <p class="text-sm font-semibold text-slate-900 leading-snug">${q.prompt}</p>
+                <div>
+                  <label for="exit-ans-${idx}" class="block text-xs font-bold text-slate-600 mb-1">
+                    ${t.exitYourAns}
+                  </label>
+                  <input
+                    id="exit-ans-${idx}"
+                    type="text"
+                    placeholder="${t.exitAnsPlaceholder}"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="exit-just-${idx}" class="block text-xs font-bold text-slate-600 mb-1">
+                    ${t.exitYourJust}
+                  </label>
+                  <input
+                    id="exit-just-${idx}"
+                    type="text"
+                    placeholder="${t.exitJustPlaceholder}"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-500 outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      state.exitQuestions.forEach((q, idx) => {
+        renderQuestionDiagram(document.getElementById(`exit-svg-${idx}`), q);
+      });
+    }
+
+    function copyExitSlipSummary() {
+      const t = UI_COPY[state.lang];
+      const name = document.getElementById('exit-student-name').value.trim() || (state.lang === 'fr' ? 'Élève' : 'Student');
+      const date = document.getElementById('exit-date').value || '';
+      const reflection = document.getElementById('exit-reflection').value.trim();
+
+      const headerLine = state.lang === 'fr'
+        ? 'BILLET DE SORTIE — SOMME DES ANGLES D’UN TRIANGLE'
+        : 'EXIT SLIP — TRIANGLE ANGLE SUM & REASONING';
+      const metaLine = state.lang === 'fr'
+        ? `Nom : ${name} | Date : ${date}`
+        : `Name: ${name} | Date: ${date}`;
+
+      const lines = [headerLine, metaLine, '----------------------------------------'];
+
+      state.exitQuestions.forEach((rawQ, idx) => {
+        const q = getLocalizedQuestion(rawQ);
+        const ans = document.getElementById(`exit-ans-${idx}`)?.value.trim() || '—';
+        const just = document.getElementById(`exit-just-${idx}`)?.value.trim() || '—';
+        lines.push(`Q${idx + 1} [${q.skill}]: ${q.prompt}`);
+        lines.push(`   ${t.exitYourAns} ${ans}`);
+        lines.push(`   ${t.exitYourJust} ${just}`);
+      });
+
+      if (reflection) {
+        lines.push('----------------------------------------');
+        lines.push(`${t.reflectionLabel}: ${reflection}`);
+      }
+
+      const fullText = lines.join('\n');
+
+      const temp = document.createElement('textarea');
+      temp.value = fullText;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(t.toastCopied, 'success');
+      } catch (err) {
+        showToast(t.toastMissing, 'warn');
+      }
+      document.body.removeChild(temp);
+    }
+
+    /* =======================================================================
+     * INITIALIZATION
+     * ======================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderExplorer();
+      renderVocabCards();
+      initGuidedSets();
+      renderGuidedLevelTabs();
+      renderGuidedQuestion();
+      generateFreshExitSlip();
+      applyStaticTranslations();
+    });
+  </script>
+</body>
+</html>
