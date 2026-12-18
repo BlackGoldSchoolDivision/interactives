@@ -1531,8 +1531,8 @@
         <h3 style="font-size:1.05rem; font-weight:800; margin-top:0.5rem;">📊 End-of-Day Financial &amp; Sales Report</h3>
         <div class="report-kpis">
           <div class="rep-stat">
-            <span>Passersby / Sold</span>
-            <strong id="rep-traffic">25 / 18</strong>
+            <span>Sold / Passersby</span>
+            <strong id="rep-traffic">18 / 25</strong>
           </div>
           <div class="rep-stat">
             <span>Day Revenue</span>
@@ -3254,13 +3254,20 @@
           }
         }
 
+        // Random Bug Infestation Event (15% chance if sugar is left overnight)
+        let bugInfestedSugar = 0;
+        if (state.inventory.sugar > 0 && Math.random() < 0.15) {
+          bugInfestedSugar = state.inventory.sugar;
+          state.inventory.sugar = 0;
+        }
+
         const fb = evaluateCustomerRatings(weather, stand, hours, soldOutEarly, cupsSold > 0);
         const dayAvgRating = (fb.flavourScore + fb.costScore + fb.serviceScore) / 3;
         state.reputation = Number(Math.max(1.0, Math.min(5.0, (state.reputation * 0.7) + (dayAvgRating * 0.3))).toFixed(2));
 
         const netDayCash = dayRevenue - locationFee;
         document.getElementById("sim-modal-title").textContent = `🏁 Day ${state.day} Complete!`;
-        document.getElementById("rep-traffic").textContent = `${passersby} / ${cupsSold} sold`;
+        document.getElementById("rep-traffic").textContent = `${cupsSold} / ${passersby}`;
         document.getElementById("rep-rev").textContent = "+" + fmtMoney(dayRevenue);
         document.getElementById("rep-fee").textContent = locationFee > 0 ? "-" + fmtMoney(locationFee) : "$0.00";
 
@@ -3271,6 +3278,9 @@
         let spoilText = `🧊 Overnight Report: ${meltedIce} unused ice cube${meltedIce === 1 ? "" : "s"} melted.`;
         if (spoiledLemons > 0) {
           spoilText += ` 🍋 ${spoiledLemons} older lemon${spoiledLemons === 1 ? "" : "s"} spoiled overnight.`;
+        }
+        if (bugInfestedSugar > 0) {
+          spoilText += ` 🐜 Oh no! Bugs infested your sugar and ruined all ${bugInfestedSugar} remaining cup${bugInfestedSugar === 1 ? "" : "s"} of sugar!`;
         }
         if (soldOutEarly) {
           spoilText += ` ⚠️ You sold out of supplies early!`;
